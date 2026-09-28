@@ -5,11 +5,11 @@ Vihara Thewmika Wijesingha Wijesingha Mudiyanselage
 Norbert Siemens Harder  
 Ruijie Lin  
 
-##SUMMARY
+## SUMMARY
 Scene-It is a system designed to keep track of movies that users have already watched, as well as to provide a more efficient way to find new movies that users are interested in. Users will be able to browse movies, rate them, search by title or a variety of categories such as genre, year, actors/directors, awards the movie obtained and more .
 
 
-##VISION STATEMENT
+## VISION STATEMENT
 
 Scene-It is a movie review, tracking, and discovery system that helps movie lovers decide what movies to watch.
 
