@@ -1,86 +1,24 @@
-# Introduction
+# Scene It
 
-This is a template for doing Android development using GitLab and [fastlane](https://fastlane.tools/).
-It is based on the tutorial for Android apps in general that can be found [here](https://developer.android.com/training/basics/firstapp/). 
-If you're learning Android at the same time, you can also follow along that
-tutorial and learn how to do everything all at once.
+## Group members:
+Carter Holbrow  
+Kate Nabo  
+Vihara Thewmika Wijesingha Wijesingha Mudiyanselage  
+Norbert Siemens Harder  
+Ruijie Lin  
 
-# Reference links
+## Vision statment:
 
-- [GitLab CI Documentation](https://docs.gitlab.com/ee/ci/)
-- [Blog post: Android publishing with GitLab and fastlane](https://about.gitlab.com/2019/01/28/android-publishing-with-gitlab-and-fastlane/)
+Scene It is a movie review, tracking, and discovery system that helps movie lovers decide what movies to watch.
 
-You'll definitely want to read through the blog post since that walks you in detail
-through a working production configuration using this model.
+Scene It is a system designed to keep track of movies that users have already watched, as well as to provide a way to find new movies that users are interested in. Users will be able to browse movies, including a search bar to search by title or a variety of categories such as genre, year, actors/directors, awards the movie obtained and more.
 
-# Getting started
+Our system is designed for use by any level of movie lover. Whether you casually watch or are a hardcore movie buff, Scene It is designed to help everyone find an easy way to find new movies. 
 
-First thing is to follow the [Android tutorial](https://developer.android.com/training/basics/firstapp/) and
-get Android Studio installed on your machine, so you can do development using
-the Android IDE. Other IDE options are possible, but not directly described or
-supported here. If you're using your own IDE, it should be fairly straightforward
-to convert these instructions to use with your preferred toolchain.
+Scene It has a review feature on each movie, where user accounts can rate movies using a star system that goes from one to five stars and provide a description of their thoughts on the movie. Other users will be able to interact with reviews, allowing them to like or dislike the review and provide their own follow-up comment. Additionally, users can view other accounts to see a history of movies watched and reviewed, to potentially find users with similar tastes. The review system allows community engagement, as well as quality assurance to help users determine which movies are good or not by user ratings.
 
-## What's contained in this project
+Additionally, our unique feature the Discovery Queue provides a way for users to find movies specifically tailored to the user’s tastes. As users show interest in various movies by way of liking, wishlisting, or reviewing, our system will keep tabs on their interactions. When the user enters the queue, our system will hand-pick a selection of movies based on the user’s interests. The Discovery Queue will give a tailored collection of different movies that users can then either add to their wishlist or mark as “Not Interested”, at which point the algorithm will take into account going further and avoid recommending that movie. 
 
-### Android code
+Scene It is designed to solve a key issue in personal entertainment: When you want to watch a movie, how do you decide what to watch? Often we will mindlessly scroll, flipping through several options before either settling on something subpar or losing our desire to watch anything entirely. Through the power of Scene It, our system should help users find more accurate recommendations to combat this problem. Scene It aims to have ways for users to self-organize and to have a vast variety of movies to help users find their new favourites.
 
-The state of this project is as if you followed the first few steps in the linked
-[Android tutorial](https://developer.android.com/training/basics/firstapp/) and
-have created your project. You're definitely going to want to open up the
-project and change the settings to match what you plan to build. In particular,
-you're at least going to want to change the following:
-
-- Application Name: "My First App"
-- Company Domain: "example.com"
-
-### Fastlane files
-
-It also has fastlane setup per our [blog post](https://about.gitlab.com/2019/01/28/android-publishing-with-gitlab-and-fastlane/) on
-getting GitLab CI set up with fastlane. Note that you may want to update your
-fastlane bundle to the latest version; if a newer version is available, the pipeline
-job output will tell you.
-
-### Dockerfile build environment
-
-In the root there is a Dockerfile which defines a build environment which will be
-used to ensure consistent and reliable builds of your Android application using
-the correct Android SDK and other details you expect. Feel free to add any
-build-time tools or whatever else you need here.
-
-We generate this environment as needed because installing the Android SDK
-for every pipeline run would be very slow.
-
-### Gradle configuration
-
-The gradle configuration is exactly as output by Android Studio except for the
-version name being updated to 
-
-Instead of:
-
-`versionName "1.0"`
-
-It is now set to:
-
-`versionName "1.0-${System.env.VERSION_SHA}"`
-
-You'll want to update this for whatever versioning scheme you prefer.
-
-### Build configuration (`.gitlab-ci.yml`)
-
-The sample project also contains a basic `.gitlab-ci.yml` which will successfully 
-build the Android application.
-
-Note that for publishing to the test channels or production, you'll need to set
-up your secret API key. The stub code is here for that, but please see our
-[blog post](https://about.gitlab.com/2019/01/28/android-publishing-with-gitlab-and-fastlane/) for
-details on how to set this up completely. In the meantime, publishing steps will fail.
-
-The build script also handles automatic versioning by relying on the CI pipeline
-ID to generate a unique, ever increasing number. If you have a different versioning
-scheme you may want to change this.
-
-```yaml
-    - "export VERSION_CODE=$(($CI_PIPELINE_IID)) && echo $VERSION_CODE"
-    - "export VERSION_SHA=`echo ${CI_COMMIT_SHA:0:8}` && echo $VERSION_SHA"
-```
+Our project will be considered successful if most users prefer our software as opposed to other methods of browsing movies (measured by network traffic/account creation), and our algorithms to help recommend movies are effective and efficient.
