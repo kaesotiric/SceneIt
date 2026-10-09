@@ -11,7 +11,7 @@
         android:theme="@style/Theme.SceneIt">
 
         <activity
-            android:name="com.example.sceneit.MainActivity"
+            android:name="com.example.sceneit.presentation.MainActivity"
             android:exported="true">
 
             <intent-filter>
