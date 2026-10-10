@@ -1,14 +1,14 @@
 package com.example.sceneit.persistence;
 
-import com.example.sceneit.application.MovieTags;
-import com.example.sceneit.application.Movie;
+import com.example.sceneit.domain.MovieTag;
+import com.example.sceneit.domain.Movie;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
-public class MoviePersistenceStub {
+public class MoviePersistenceStub implements MoviePersistence {
     public final ArrayList<Movie> movies;
-    public final ArrayList<MovieTags> tags;
+    public final ArrayList<MovieTag> tags;
 
     public MoviePersistenceStub(){
         this.movies = new ArrayList<>();
@@ -16,14 +16,14 @@ public class MoviePersistenceStub {
 
         // Hardcoded genres - multiple movies will ref the same MovieTags and will make it easier for testing later for retrieving and
         // filtering movies by genre without a real db yet
-        tags.add(new MovieTags(1, "Sci-Fi"));
-        tags.add(new MovieTags(2, "Action"));
-        tags.add(new MovieTags(3, "Adventure"));
-        tags.add(new MovieTags(4, "Comedy"));
-        tags.add(new MovieTags(5, "Fantasy"));
-        tags.add(new MovieTags(6, "Crime"));
-        tags.add(new MovieTags(7, "Romance"));
-        tags.add(new MovieTags(8, "Drama"));
+        tags.add(new MovieTag(1, "Sci-Fi"));
+        tags.add(new MovieTag(2, "Action"));
+        tags.add(new MovieTag(3, "Adventure"));
+        tags.add(new MovieTag(4, "Comedy"));
+        tags.add(new MovieTag(5, "Fantasy"));
+        tags.add(new MovieTag(6, "Crime"));
+        tags.add(new MovieTag(7, "Romance"));
+        tags.add(new MovieTag(8, "Drama"));
 
 
         // Hardcoded Movies!!
