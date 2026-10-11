@@ -8,16 +8,19 @@ public class Movie {
 
     private int id; // unique id for each movie so we can link movies to genres using their IDS on the real DB
     private String title; // title of movie
+
+    private int posterId; // poster for the movie
     private String director; // main director of movie for now
     private float duration;
     private ArrayList<String> castList;
     private String plotSummary;
     private ArrayList<MovieTags> genreList;
 
-    public Movie(int id, String title, String director, float duration, String plotSummary, ArrayList<MovieTags>genreList,
+    public Movie(int id, String title, int posterId, String director, float duration, String plotSummary, ArrayList<MovieTags>genreList,
                  ArrayList<String>castList){
         this.id = id;
         this.title = title;
+        this.posterId = posterId;
         this.director = director;
         this.duration = duration;
         this.plotSummary = plotSummary;
@@ -29,6 +32,7 @@ public class Movie {
         return title;
     }
 
+    public int getPosterId() { return  posterId; }
     public String getDirector() {
         return director;
     }
