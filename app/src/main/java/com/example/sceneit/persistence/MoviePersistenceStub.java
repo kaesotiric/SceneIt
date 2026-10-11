@@ -1,5 +1,6 @@
 package com.example.sceneit.persistence;
 
+import com.example.sceneit.R;
 import com.example.sceneit.application.MovieTags;
 import com.example.sceneit.application.Movie;
 
@@ -28,28 +29,28 @@ public class MoviePersistenceStub {
 
         // Hardcoded Movies!!
         movies.add(new Movie(
-                1, "Interstellar", "Christopher Nolan", 169.0f, // Id, Title, Director, duration
+                1, "Interstellar", R.drawable.interstellar, "Christopher Nolan", 169.0f, // Id, Title, Director, duration
                 "A group of astronauts travels through a wormhole to find a new home for humanity.", // PlotSummary
                 new ArrayList<>(Arrays.asList(tags.get(0), tags.get(2))), // MovieTags
                 new ArrayList<>(Arrays.asList("Matthew McConaughey", "Anne Hathaway", "Jessica Chastain")) // Main actors
         ));
 
         movies.add(new Movie(
-                2, "Inception", "Christopher Nolan", 148.0f,
+                2, "Inception", R.drawable.inception, "Christopher Nolan", 148.0f,
                 "A thief enters people's dreams to steal secrets.",
                 new ArrayList<>(Arrays.asList(tags.get(0), tags.get(1))),
                 new ArrayList<>(Arrays.asList("Leonardo DiCaprio", "Joseph Gordon-Levitt", "Tom Hardy"))
         ));
 
         movies.add(new Movie(
-                3, "Titanic", "James Cameron", 195.0f,
+                3, "Titanic", R.drawable.titanic, "James Cameron", 195.0f,
                 "Two passengers from different social classes fall in love aboard the Titanic.",
                 new ArrayList<>(Arrays.asList(tags.get(6), tags.get(7))),
                 new ArrayList<>(Arrays.asList("Leonardo DiCaprio", "Kate Winslet", "Billy Zane"))
         ));
 
         movies.add(new Movie(
-                4, "Barbie", "Greta Gerwig", 114.0f,
+                4, "Barbie", R.drawable.barbie, "Greta Gerwig", 114.0f,
                 "Barbie leaves Barbieland and discovers the real world.",
                 new ArrayList<>(Arrays.asList(tags.get(3), tags.get(4))),
                 new ArrayList<>(Arrays.asList("Margot Robbie", "Ryan Gosling", "America Ferrera"))
