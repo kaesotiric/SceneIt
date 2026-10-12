@@ -16,6 +16,8 @@ public class Movie {
     private Duration plannedDuration; // turn into seconds or milliseconds when stored in data base
     private String plotSummary;
 
+    private int posterId; // poster for the movie
+
     @Deprecated
     /**
      * @deprecated should use long since SQLite auto increment gives you long
@@ -44,7 +46,7 @@ public class Movie {
      * @deprecated should not use tagList and castList to construct
      */
     @Deprecated
-    public Movie(long id, String title, String director, float duration,
+    public Movie(long id, String title, int posterId, String director, float duration,
                  String plotSummary, List<MovieTag> tagList, List<String> castList){
         this.movieId = id;
         this.title = Objects.requireNonNull(title);
@@ -66,9 +68,10 @@ public class Movie {
      * @param duration the movie's duration
      * @param plotSummary the movie's plot summary
      */
-    public Movie(long movieId, String title, String director, Duration duration, String plotSummary){
+    public Movie(long movieId, String title, int posterId, String director, Duration duration, String plotSummary){
         this.movieId = movieId;
         this.title = title;
+        this.posterId = posterId;
         this.director = director;
         this.plannedDuration = duration;
         this.plotSummary = plotSummary;
@@ -81,6 +84,10 @@ public class Movie {
 
     public String getTitle() {
         return title;
+    }
+
+    public int getPosterId() {
+        return posterId;
     }
 
     public String getDirector() {
@@ -100,6 +107,8 @@ public class Movie {
             throw new IllegalArgumentException("Movie's id must be greater or equal to 1, but is " + movieId);
         if(title == null || title.isEmpty())
             throw new IllegalArgumentException("Movie's title must not be empty, but is empty");
+        if(posterId < 1)
+            throw new IllegalArgumentException("Movie's poster id must be positive, but is negative");
         if(director == null || director.isEmpty())
             throw new IllegalArgumentException("Movie's director must not be empty, but is empty");
         if(plannedDuration == null)
