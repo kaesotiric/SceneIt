@@ -6,6 +6,7 @@ import java.util.ArrayList;
  */
 public class Movie {
 
+    public static final int MAX_REVIEWS = 99;
     private int id; // unique id for each movie so we can link movies to genres using their IDS on the real DB
     private String title; // title of movie
     private String director; // main director of movie for now
@@ -13,6 +14,7 @@ public class Movie {
     private ArrayList<String> castList;
     private String plotSummary;
     private ArrayList<MovieTags> genreList;
+    private Review reviewList[]; //Each review on the movie so far
 
     public Movie(int id, String title, String director, float duration, String plotSummary, ArrayList<MovieTags>genreList,
                  ArrayList<String>castList){
@@ -23,6 +25,7 @@ public class Movie {
         this.plotSummary = plotSummary;
         this.castList = castList;
         this.genreList = genreList;
+        this.reviewList = new Review[MAX_REVIEWS]; //Starts null
     }
 
     public String getTitle() {
