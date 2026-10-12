@@ -5,16 +5,15 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.sceneit.application.Movie;
-import com.example.sceneit.application.MovieManager;
+import com.example.sceneit.domain.Movie;
+import com.example.sceneit.application.MovieService;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.R;
 
-import java.util.ArrayList;
+import java.util.List;
 
 
 //Testing activity
@@ -30,10 +29,10 @@ public class MainActivity extends AppCompatActivity {
 //        });
 
         LinearLayout movieContainer = findViewById(R.id.movieContainer);
-        MovieManager movieManager = new MovieManager(new MoviePersistenceStub());
+        MovieService movieService = new MovieService(new MoviePersistenceStub());
 
         loginButton.setOnClickListener(v -> {
-            ArrayList<Movie> movies = movieManager.getAllMovies();
+            List<Movie> movies = movieService.getAllMovies();
             movieContainer.removeAllViews();
 
             for(Movie movie: movies){
