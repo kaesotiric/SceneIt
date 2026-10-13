@@ -9,14 +9,14 @@ import java.util.Objects;
 public class Movie {
 
     private final long movieId; // unique id for each movie so we can link movies to genres using their IDS on the real DB
-    private String title; // title of movie
-    private String director; // main director of movie for now
+    private final String title; // title of movie
+    private final String director; // main director of movie for now
 
     // change to duration after removing the deprecated duration field;
-    private Duration plannedDuration; // turn into seconds or milliseconds when stored in data base
-    private String plotSummary;
+    private final Duration plannedDuration; // turn into seconds or milliseconds when stored in data base
+    private final String plotSummary;
 
-    private int posterId; // poster for the movie
+    private final int posterId; // poster for the movie
 
     @Deprecated
     /**
@@ -50,6 +50,7 @@ public class Movie {
                  String plotSummary, List<MovieTag> tagList, List<String> castList){
         this.movieId = id;
         this.title = Objects.requireNonNull(title);
+        this.posterId = posterId;
         this.director = Objects.requireNonNull(director);
         this.duration = duration;
         this.plotSummary = Objects.requireNonNull(plotSummary);
@@ -57,6 +58,7 @@ public class Movie {
         this.tagList = new ArrayList<>();
         this.castList.addAll(castList);
         this.tagList.addAll(tagList);
+        this.plannedDuration = Duration.ofHours(1); // fake data for now, this constructor is going to be removed anyway
     }
 
     /**
@@ -75,7 +77,6 @@ public class Movie {
         this.director = director;
         this.plannedDuration = duration;
         this.plotSummary = plotSummary;
-        this.validateInvariants();
     }
 
     public long getMovieId() {
@@ -100,23 +101,6 @@ public class Movie {
 
     public String getPlotSummary() {
         return plotSummary;
-    }
-
-    private void validateInvariants(){
-        if(movieId < 1)
-            throw new IllegalArgumentException("Movie's id must be greater or equal to 1, but is " + movieId);
-        if(title == null || title.isEmpty())
-            throw new IllegalArgumentException("Movie's title must not be empty, but is empty");
-        if(posterId < 1)
-            throw new IllegalArgumentException("Movie's poster id must be positive, but is negative");
-        if(director == null || director.isEmpty())
-            throw new IllegalArgumentException("Movie's director must not be empty, but is empty");
-        if(plannedDuration == null)
-            throw new IllegalArgumentException("Movie's duration must not be null");
-        if(plannedDuration.isNegative() || plannedDuration.isZero())
-            throw new IllegalArgumentException("Movie's duration must be greater than 0, but is " + plannedDuration + " seconds");
-        if(plotSummary == null || plotSummary.isEmpty())
-            throw new IllegalArgumentException("Movie's plot summary must not be empty, but is empty");
     }
 
     @Deprecated

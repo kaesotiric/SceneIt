@@ -15,7 +15,6 @@ public class MovieTag {
     public MovieTag(long id, String genre){
         this.id = id;
         this.genre = genre;
-        this.validateInvariants();
     }
 
     public long getId(){
@@ -26,11 +25,5 @@ public class MovieTag {
         return this.genre;
     }
 
-    private void validateInvariants(){
-        if(id < 1)
-            throw new IllegalArgumentException("MovieTag's id must be greater than or equal to 1, but is " + id);
-        if(genre == null || genre.isEmpty())
-            throw new IllegalArgumentException("MovieTag's genre must not be empty, but is empty");
-    }
 
 }

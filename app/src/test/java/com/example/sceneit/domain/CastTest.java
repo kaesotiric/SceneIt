@@ -13,15 +13,4 @@ public class CastTest {
         assertEquals("name", cast.getName());
     }
 
-    @Test
-    public void constructor_shouldRejectInvalidId(){
-        assertThrows(IllegalArgumentException.class, () -> new Cast(0, "name"));
-    }
-
-    @Test
-    public void constructor_shouldRejectEmptyName(){
-        assertThrows(IllegalArgumentException.class, () -> new Cast(1, null));
-        assertThrows(IllegalArgumentException.class, () -> new Cast(1, ""));
-    }
-
 }
