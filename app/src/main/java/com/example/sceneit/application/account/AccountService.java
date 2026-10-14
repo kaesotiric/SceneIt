@@ -82,8 +82,7 @@ public class AccountService {
 
         // password hashing is not implemented for now, therefore using direct comparison here
         if(loginRequest.getPasswordRaw().equals(account.getPasswordHash())){
-            // TODO: change to custom exceptions and give clearer error messages
-            throw new RuntimeException();
+            throw new AuthenticationException("Incorrect username or password");
         }
 
         AccountInfo accountInfo = new AccountInfo(account.getId(), account.getUsername(), account.getNickname());
