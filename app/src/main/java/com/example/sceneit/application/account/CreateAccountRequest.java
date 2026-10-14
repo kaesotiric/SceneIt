@@ -1,5 +1,8 @@
 package com.example.sceneit.application.account;
 
+/**
+ * Holds the data required to register an account
+ */
 public class CreateAccountRequest {
 
     private final String username;
