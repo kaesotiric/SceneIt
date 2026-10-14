@@ -35,7 +35,7 @@ public class AccountService {
      * @throws IllegalArgumentException if parameter invalid, or username duplicated
      * @param createAccountRequest dto that carries the data needed from ui layer, or frontend
      */
-    public void createAccount(CreateAccountRequest createAccountRequest){
+    public AccountInfo createAccount(CreateAccountRequest createAccountRequest){
 
         AccountValidators.validateUsername(createAccountRequest.getUsername());
         AccountValidators.validateNickname(createAccountRequest.getNickname());
@@ -49,6 +49,8 @@ public class AccountService {
         Account account = new Account(null, createAccountRequest.getUsername(),
                 createAccountRequest.getNickname(), passwordHash);
         accountPersistence.insert(account);
+
+        return new AccountInfo(account.getId(), account.getUsername(), account.getNickname());
     }
 
     /**
