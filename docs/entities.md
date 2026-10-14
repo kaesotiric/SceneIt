@@ -3,7 +3,7 @@
 | field        | type   | description                   | database suggestion      |
 |--------------|--------|-------------------------------|--------------------------|
 | id           | long   | the account's unique id       | INTEGER PK AUTOINCREMENT |
-| username     | String | the account's username        | TEXT NOT NULL            |
+| username     | String | the account's username        | TEXT UNIQUE NOT NULL     |
 | nickname     | String | the user(account)'s nickname  | TEXT NOT NULL            |
 | passwordHash | String | the account's hashed password | TEXT NOT NULL            |
 
