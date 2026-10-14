@@ -1,5 +1,8 @@
 package com.example.sceneit.application.account;
 
+import com.example.sceneit.application.account.dto.AccountInfo;
+import com.example.sceneit.application.account.dto.CreateAccountRequest;
+import com.example.sceneit.application.account.dto.LoginRequest;
 import com.example.sceneit.application.security.PasswordEncoder;
 import com.example.sceneit.domain.entities.Account;
 import com.example.sceneit.domain.validators.AccountValidators;
@@ -12,13 +15,16 @@ public class AccountService {
 
     private final AccountPersistence accountPersistence;
     private final PasswordEncoder passwordEncoder;
+    private final SessionManager sessionManager;
 
     /**
      * Constructor for AccountService
      */
-    public AccountService(AccountPersistence accountPersistence, PasswordEncoder passwordEncoder) {
+    public AccountService(AccountPersistence accountPersistence, PasswordEncoder passwordEncoder,
+                          SessionManager sessionManager) {
         this.accountPersistence = accountPersistence;
         this.passwordEncoder = passwordEncoder;
+        this.sessionManager = sessionManager;
     }
 
     // ============================== Service API ==============================
@@ -52,6 +58,32 @@ public class AccountService {
      */
     public boolean isUsernameTaken(String username){
         return usernameExists(username);
+    }
+
+    /**
+     * Allows a user to login if the user hold correct username and password.<br/>
+     * {@link SessionManager} would store the current logged-in user's info once the login succeeded.
+     * @param loginRequest dto that carries the data needed from ui layer, or frontend
+     * @return the current logged-in user's info if the user successfully logged in
+     */
+    public AccountInfo login(LoginRequest loginRequest){
+
+        AccountValidators.validateUsername(loginRequest.getUsername());
+        AccountValidators.validatePasswordRaw(loginRequest.getPasswordRaw());
+
+        // TODO: add persistence logic, wait for persistence interface, for now assume the user did entered the correct username and password
+        Account account = new Account(1L, loginRequest.getUsername(), "nickname", loginRequest.getPasswordRaw());
+
+        // password hashing is not implemented for now, therefore using direct comparison here
+        if(loginRequest.getPasswordRaw().equals(account.getPasswordHash())){
+            // TODO: change to custom exceptions and give clearer error messages
+            throw new RuntimeException();
+        }
+
+        AccountInfo accountInfo = new AccountInfo(account.getId(), account.getUsername(), account.getNickname());
+        sessionManager.startSession(accountInfo);
+
+        return accountInfo;
     }
 
     // ============================== Private Helper Method ==============================
