@@ -50,7 +50,11 @@ public class AccountService {
                 createAccountRequest.getNickname(), passwordHash);
         accountPersistence.insert(account);
 
-        return new AccountInfo(account.getId(), account.getUsername(), account.getNickname());
+        AccountInfo accountInfo = new AccountInfo(account.getId(), account.getUsername(), account.getNickname());
+
+        sessionManager.startSession(accountInfo);
+
+        return accountInfo;
     }
 
     /**
