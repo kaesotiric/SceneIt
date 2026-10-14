@@ -1,4 +1,4 @@
-package com.example.sceneit.domain;
+package com.example.sceneit.domain.entities;
 
 public class Cast {
 

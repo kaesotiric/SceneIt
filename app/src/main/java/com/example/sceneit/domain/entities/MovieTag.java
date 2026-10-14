@@ -1,4 +1,4 @@
-package com.example.sceneit.domain;
+package com.example.sceneit.domain.entities;
 
 /* Learned from 2452 not to make genre an enum since that will make refactoring for database annoying
 */
