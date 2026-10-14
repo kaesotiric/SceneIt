@@ -88,6 +88,10 @@ public class AccountService {
         return accountInfo;
     }
 
+    public void logout(){
+        sessionManager.endSession();
+    }
+
     // ============================== Private Helper Method ==============================
 
     private boolean usernameExists(String username){
