@@ -2,8 +2,6 @@ package com.example.sceneit.persistence;
 
 import com.example.sceneit.domain.Account;
 
-import java.util.List;
-
 public interface AccountPersistence {
 
     Account insert(Account newAccount);
