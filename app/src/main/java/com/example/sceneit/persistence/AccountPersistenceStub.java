@@ -3,9 +3,10 @@ package com.example.sceneit.persistence;
 import com.example.sceneit.domain.Account;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class AccountPersistenceStub implements AccountPersistence{
-    public ArrayList<Account> accounts;
+    private final List<Account> accounts;
 
     public AccountPersistenceStub() {
         this.accounts = new ArrayList<>();

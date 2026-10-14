@@ -4,10 +4,11 @@ import com.example.sceneit.domain.Review;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.List;
 
 public class ReviewPersistenceStub implements ReviewPersistence{
 
-    public ArrayList<Review> reviews;
+    private final List<Review> reviews;
 
     public ReviewPersistenceStub() {
         reviews = new ArrayList<>();
@@ -22,8 +23,8 @@ public class ReviewPersistenceStub implements ReviewPersistence{
     }
 
     @Override
-    public ArrayList<Review> getReviewsByMovieID(int movieID) {
-        ArrayList<Review> specificReviews = new ArrayList<>();
+    public List<Review> getReviewsByMovieID(int movieID) {
+        List<Review> specificReviews = new ArrayList<>();
         for(Review review: reviews) {
             if(review.getMovieId() == movieID) {
                 specificReviews.add(review);

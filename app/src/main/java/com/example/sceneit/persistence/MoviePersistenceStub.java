@@ -6,14 +6,14 @@ import com.example.sceneit.domain.Movie;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class MoviePersistenceStub implements MoviePersistence {
-    public final ArrayList<Movie> movies;
-    public final ArrayList<MovieTag> tags;
+    private final List<Movie> movies;
 
     public MoviePersistenceStub(){
         this.movies = new ArrayList<>();
-        this.tags = new ArrayList<>();
+        List<MovieTag> tags = new ArrayList<>();
 
         // Hardcoded genres - multiple movies will ref the same MovieTags and will make it easier for testing later for retrieving and
         // filtering movies by genre without a real db yet
@@ -66,7 +66,7 @@ public class MoviePersistenceStub implements MoviePersistence {
         return null; // Change to NoMovieFoundException error later
     }
 
-    public ArrayList<Movie> getAllMovies(){
+    public List<Movie> getAllMovies(){
         return this.movies;
     }
 }
