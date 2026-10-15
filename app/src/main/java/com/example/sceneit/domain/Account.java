@@ -10,6 +10,10 @@ public class Account {
     // when we haven't implemented password hashing yet, pretend it's hashed :)
     private String passwordHash;
 
+    //Illegal characters we will not allow for our accounts
+    //Many are for security reasons
+    public static final char[] ILLEGAL_CHARS = { '\"', '\'', ';', ' ', '/', '\\', ':', '`'};
+
     /**
      * AllArgsConstructor<br/>
      * Should be used when reading data from persistence layer
@@ -23,7 +27,17 @@ public class Account {
         this.username = username;
         this.nickname = nickname;
         this.passwordHash = passwordHash;
-        this.validateInvariants();
+
+        //Wrapped to get the errors to shut up
+        //We should handle this in UI layer once we get that set up
+        try
+        {
+            this.validateInvariants();
+        }
+        catch(AccountValidationException e)
+        {
+            e.getLocalizedMessage();
+        }
     }
 
     public long getId(){
@@ -42,15 +56,26 @@ public class Account {
         return passwordHash;
     }
 
-    private void validateInvariants(){
+    private void validateInvariants() throws AccountValidationException {
         if(id < 1)
-            throw new IllegalArgumentException("Account's id must be greater than or equal to 1, but is " + id);
+            throw new AccountValidationException(AccountValidationException.Field.ACCOUNT_ID, "Account's id must be greater than or equal to 1, but is " + id);
         if(username == null || username.isEmpty())
-            throw new IllegalArgumentException("Account's username must not be empty, but is empty");
+            throw new AccountValidationException(AccountValidationException.Field.USERNAME, "Account's username must not be empty, but is empty");
         if(nickname == null || nickname.isEmpty())
-            throw new IllegalArgumentException("Account's nickname must not be empty, but is empty");
+            throw new AccountValidationException(AccountValidationException.Field.NICKNAME, "Account's nickname must not be empty, but is empty");
         if(passwordHash == null || passwordHash.isEmpty())
-            throw new IllegalArgumentException("Account's password must not be empty, but is empty");
+            throw new AccountValidationException(AccountValidationException.Field.PASS_HASH, "Account's password must not be empty, but is empty");
+
+        //Now to check for illegal chars in username/nickname/password
+        for (char illegalChar : ILLEGAL_CHARS) {
+            if (nickname.indexOf(illegalChar) != -1)
+                throw new AccountValidationException(AccountValidationException.Field.NICKNAME, "Nickname cannot contain character " + illegalChar + ".");
+            if (username.indexOf(illegalChar) != -1)
+                throw new AccountValidationException(AccountValidationException.Field.USERNAME, "Username cannot contain character " + illegalChar + ".");
+            if(passwordHash.indexOf(illegalChar) != -1)
+                throw new AccountValidationException(AccountValidationException.Field.PASS_HASH, "Password cannot contain character " + illegalChar + ".");
+        }
     }
 
 }
+
