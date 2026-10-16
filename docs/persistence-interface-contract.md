@@ -40,6 +40,13 @@
 - **Parameter**: /
 - **Return Value**: List<Movie>
 
+### getMovieById
+
+**For movie details query**
+- **Behavior**: retrieve a single movie 
+- **Parameter**: Long movieId
+- **Return Value**: Movie movie
+
 ### getMovieByTitle
 
 **For Search Bar**
