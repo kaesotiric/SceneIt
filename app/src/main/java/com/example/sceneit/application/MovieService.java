@@ -1,14 +1,14 @@
 package com.example.sceneit.application;
 
 import com.example.sceneit.domain.Movie;
-import com.example.sceneit.persistence.MoviePersistence;
+import com.example.sceneit.persistence.MoviePersistenceStub;
 
 import java.util.List;
 
 public class MovieService {
-    private final MoviePersistence movieDB;
+    private final MoviePersistenceStub movieDB;
 
-    public MovieService(MoviePersistence movieDB){
+    public MovieService(MoviePersistenceStub movieDB){
         this.movieDB = movieDB;
     }
     // Returns all the movies from our fake db

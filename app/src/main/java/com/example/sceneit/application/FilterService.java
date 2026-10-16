@@ -1,13 +1,11 @@
-package com.example.sceneit.domain;
+package com.example.sceneit.application;
 
 import com.example.sceneit.persistence.MoviePersistenceStub;
 
-import java.util.ArrayList;
-
-public class MovieFilter {
+public class FilterService {
     public MoviePersistenceStub moviePersistenceStub;
 
-    public MovieFilter(MoviePersistenceStub moviePersistenceStub) {
+    public FilterService(MoviePersistenceStub moviePersistenceStub) {
         this.moviePersistenceStub = moviePersistenceStub;
     }
 
