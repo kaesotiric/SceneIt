@@ -104,8 +104,6 @@ public class Movie {
             throw new IllegalArgumentException("Movie's id must be greater or equal to 1, but is " + movieId);
         if(title == null || title.isEmpty())
             throw new IllegalArgumentException("Movie's title must not be empty, but is empty");
-        if(movieId < 1)
-            throw new IllegalArgumentException("Movie's movie/poster id must be positive, but is negative");
         if(director == null || director.isEmpty())
             throw new IllegalArgumentException("Movie's director must not be empty, but is empty");
         if(plannedDuration == null)
