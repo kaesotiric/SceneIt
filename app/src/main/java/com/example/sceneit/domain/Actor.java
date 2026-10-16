@@ -1,13 +1,15 @@
 package com.example.sceneit.domain;
 
-public class Cast {
+public class Actor {
 
     private final long id;
     private final String name;
+    private final String knownFor;
 
-    public Cast(long id, String name){
+    public Actor(long id, String name, String knownFor){
         this.id = id;
         this.name = name;
+        this.knownFor = knownFor;
         this.validateInvariants();
     }
 

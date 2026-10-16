@@ -87,7 +87,7 @@
 
 **For Search Bar**
 
-- **Behavior**: retrieve all the movies that the specified cast participated
+- **Behavior**: retrieve all the movies that the specified actor participated
 - **Parameter**: Long castId
 - **Return Value**: List<Movie>
 
@@ -123,7 +123,7 @@
 ## Notes
 
 - If I'm correct we can dynamically make sql statements instead of writing them specifically, which allows us to perform some of the above operations, for example:
-    - when searching for movies based on genre/cast/title and we need to order by different fields we don't need to write that many sql statements
+    - when searching for movies based on genre/actor/title and we need to order by different fields we don't need to write that many sql statements
     - when querying for a lot of movies genres or casts, dynamically generate the placeholders based on the parameter's length 
 - When querying for movies, depending on what we need to show on ui, we may need another two queries for genres and casts.
 - I haven't start thinking how the discovery queue's logic should look like, add that if you want.
