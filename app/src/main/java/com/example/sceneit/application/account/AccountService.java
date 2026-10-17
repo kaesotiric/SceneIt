@@ -77,11 +77,10 @@ public class AccountService {
         AccountValidators.validateUsername(loginRequest.getUsername());
         AccountValidators.validatePasswordRaw(loginRequest.getPasswordRaw());
 
-        // TODO: add persistence logic, wait for persistence interface, for now assume the user did entered the correct username and password
-        Account account = new Account(1L, loginRequest.getUsername(), "nickname", loginRequest.getPasswordRaw());
+        Account account = accountPersistence.findByUsername(loginRequest.getUsername());
 
         // password hashing is not implemented for now, therefore using direct comparison here
-        if(loginRequest.getPasswordRaw().equals(account.getPasswordHash())){
+        if(passwordEncoder.matches(loginRequest.getPasswordRaw(), account.getPasswordHash())){
             throw new AuthenticationException("Incorrect username or password");
         }
 
