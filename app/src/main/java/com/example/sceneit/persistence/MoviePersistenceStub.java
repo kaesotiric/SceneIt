@@ -2,9 +2,8 @@ package com.example.sceneit.persistence;
 
 import com.example.sceneit.domain.entities.MovieTag;
 import com.example.sceneit.domain.entities.Movie;
-import com.example.sceneit.domain.Actor;
+import com.example.sceneit.domain.entities.Actor;
 
-import java.lang.reflect.Array;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -103,7 +102,7 @@ public class MoviePersistenceStub {
 
     public Movie getMovieByID(int id) {
         for (Movie movie : movies) {
-            if (movie.getId() == id) {
+            if (movie.getMovieId() == id) {
                 return movie;
             }
         }
@@ -129,7 +128,7 @@ public class MoviePersistenceStub {
         }
 
         for (Movie movie : movies) {
-            ArrayList<Integer> genres = movieTags.get(movie.getId()); // Take each movie's ID and gets their movie tags
+            ArrayList<Integer> genres = movieTags.get(movie.getMovieId()); // Take each movie's ID and gets their movie tags
             if (genres != null && genres.contains(genreId)) { // If the list is not null and our list does contain that ID we need
                 results.add(movie); // Then add that movie to our search result list
 

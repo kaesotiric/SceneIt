@@ -1,6 +1,6 @@
 package com.example.sceneit.persistence;
 
-import com.example.sceneit.domain.Account;
+import com.example.sceneit.domain.entities.Account;
 
 public interface AccountPersistence {
 

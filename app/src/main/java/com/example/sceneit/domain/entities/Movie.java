@@ -1,9 +1,6 @@
 package com.example.sceneit.domain.entities;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 import java.util.Objects;
 
 public class Movie {
@@ -12,33 +9,15 @@ public class Movie {
     private final String title; // title of movie
     private final String director; // main director of movie for now
 
-    // change to duration after removing the deprecated duration field;
+    // TODO: change to duration after removing the deprecated duration field;
     private final Duration plannedDuration; // turn into seconds or milliseconds when stored in data base
     private final String plotSummary;
-
-    @Deprecated
-    /**
-     * @deprecated should use long since SQLite auto increment gives you long
-     */
-    private int id;
 
     @Deprecated
     /**
      * @deprecated float have precision issues and is hard to make contract about the unit
      */
     private float duration;
-
-    /**
-     * @deprecated violation of 1NF, should be queried by join tables instead of storing them
-     */
-    @Deprecated
-    private List<String> castList;
-
-    /**
-     * @deprecated violation of 1NF, should be queried by join tables instead of storing them
-     */
-    @Deprecated
-    private List<MovieTag> tagList;
 
     /**
      * @deprecated should not use tagList and castList to construct
@@ -66,7 +45,6 @@ public class Movie {
     public Movie(long movieId, String title, String director, Duration duration, String plotSummary){
         this.movieId = movieId;
         this.title = title;
-//        this.posterId = posterId;
         this.director = director;
         this.plannedDuration = duration;
         this.plotSummary = plotSummary;
@@ -80,7 +58,6 @@ public class Movie {
         return title;
     }
 
-
     public String getDirector() {
         return director;
     }
@@ -93,65 +70,9 @@ public class Movie {
         return plotSummary;
     }
 
-    private void validateInvariants(){
-        if(movieId < 1)
-            throw new IllegalArgumentException("Movie's id must be greater or equal to 1, but is " + movieId);
-        if(title == null || title.isEmpty())
-            throw new IllegalArgumentException("Movie's title must not be empty, but is empty");
-        if(director == null || director.isEmpty())
-            throw new IllegalArgumentException("Movie's director must not be empty, but is empty");
-        if(plannedDuration == null)
-            throw new IllegalArgumentException("Movie's duration must not be null");
-        if(plannedDuration.isNegative() || plannedDuration.isZero())
-            throw new IllegalArgumentException("Movie's duration must be greater than 0, but is " + plannedDuration + " seconds");
-        if(plotSummary == null || plotSummary.isEmpty())
-            throw new IllegalArgumentException("Movie's plot summary must not be empty, but is empty");
-    }
-
-    @Deprecated
-    public int getId(){
-        return id;
-    }
-
     @Deprecated
     public float getDuration(){
         return duration;
-    }
-
-    @Deprecated
-    public List<String> getCastList() {
-        return Collections.unmodifiableList(castList);
-    }
-
-    @Deprecated
-    public void addCast(String cast){
-        this.castList.add(cast);
-    }
-
-    @Deprecated
-    public boolean removeCast(String cast){
-        return this.castList.remove(cast);
-    }
-
-    @Deprecated
-    public void setCast(List<String> castList){
-        this.castList.clear();
-        this.castList.addAll(castList);
-    }
-
-    @Deprecated
-    public List<MovieTag> getTagList() {
-        return Collections.unmodifiableList(tagList);
-    }
-
-    @Deprecated
-    public void addGenre(MovieTag movieTag){
-        this.tagList.add(movieTag);
-    }
-
-    @Deprecated
-    public boolean removeGenre(MovieTag movieTag){
-        return this.tagList.remove(movieTag);
     }
 
 }
