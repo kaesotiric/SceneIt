@@ -1,6 +1,6 @@
 package com.example.sceneit.persistence;
 
-import com.example.sceneit.domain.Account;
+import com.example.sceneit.domain.entities.Account;
 
 import java.util.ArrayList;
 import java.util.List;

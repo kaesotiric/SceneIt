@@ -1,6 +1,6 @@
 package com.example.sceneit.application;
 
-import com.example.sceneit.domain.Movie;
+import com.example.sceneit.domain.entities.Movie;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 
 import java.util.List;
