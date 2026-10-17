@@ -53,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
                 moviePoster.setScaleType(ImageView.ScaleType.CENTER_CROP);
 
                 // Turns Id into image
-                moviePoster.setImageResource(movie.getMovieId());
+                moviePoster.setImageResource((int) movie.getMovieId());
 
                 // Adds text about the movie
                 TextView movieText = new TextView(this);
