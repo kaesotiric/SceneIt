@@ -41,9 +41,7 @@ public class AccountService {
 
         Account account = new Account(null, createAccountRequest.getUsername(),
                 createAccountRequest.getNickname(), passwordHash);
-        // TODO: add persistence logic, wait for persistence interface
-
-
+        accountPersistence.insert(account);
     }
 
     /**
@@ -58,8 +56,7 @@ public class AccountService {
     // ============================== Private Helper Method ==============================
 
     private boolean usernameExists(String username){
-        // TODO: add persistence logic for query, wait for persistence interface; return false for now
-        return false;
+        return accountPersistence.findByUsername(username) != null;
     }
 
 }
