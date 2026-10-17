@@ -2,7 +2,7 @@ package com.example.sceneit.persistence;
 
 import android.util.ArrayMap;
 
-import com.example.sceneit.domain.MovieTag;
+import com.example.sceneit.domain.entities.MovieTag;
 
 import java.util.ArrayList;
 import java.util.List;

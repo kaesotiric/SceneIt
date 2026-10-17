@@ -1,6 +1,6 @@
 package com.example.sceneit.persistence;
 
-import com.example.sceneit.domain.MovieTag;
+import com.example.sceneit.domain.entities.MovieTag;
 
 import java.util.List;
 import java.util.Map;
