@@ -25,8 +25,8 @@
 
 | field       | type     | description                      | database suggestion      |
 |-------------|----------|----------------------------------|--------------------------|
-| id          | long     | the cast's unique id             | INTEGER PK AUTOINCREMENT |
-| name        | String   | the cast's name                  | TEXT NOT NULL            |
+| id          | long     | the actor's unique id             | INTEGER PK AUTOINCREMENT |
+| name        | String   | the actor's name                  | TEXT NOT NULL            |
 
 ## MovieTag
 

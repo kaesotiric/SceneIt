@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.sceneit.domain.entities.Movie;
 import com.example.sceneit.application.MovieService;
+import com.example.sceneit.persistence.MoviePersistence;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.R;
 
@@ -29,7 +30,8 @@ public class MainActivity extends AppCompatActivity {
 //        });
 
         LinearLayout movieContainer = findViewById(R.id.movieContainer);
-        MovieService movieService = new MovieService(new MoviePersistenceStub());
+        MovieService movieService = new MovieService(new MoviePersistenceStub() {
+        });
 
         loginButton.setOnClickListener(v -> {
             List<Movie> movies = movieService.getAllMovies();
@@ -49,7 +51,7 @@ public class MainActivity extends AppCompatActivity {
                 moviePoster.setScaleType(ImageView.ScaleType.CENTER_CROP);
 
                 // Turns Id into image
-                moviePoster.setImageResource(movie.getPosterId());
+                moviePoster.setImageResource(movie.getMovieId());
 
                 // Adds text about the movie
                 TextView movieText = new TextView(this);

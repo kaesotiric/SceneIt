@@ -8,4 +8,6 @@ public interface MoviePersistence {
 
     List<Movie> getAllMovies();
 
+    Movie getMovieByID(int MovieId);
+
 }
