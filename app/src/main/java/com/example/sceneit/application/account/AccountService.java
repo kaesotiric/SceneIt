@@ -1,5 +1,6 @@
 package com.example.sceneit.application.account;
 
+import com.example.sceneit.application.security.PasswordEncoder;
 import com.example.sceneit.domain.entities.Account;
 import com.example.sceneit.domain.validators.AccountValidators;
 import com.example.sceneit.persistence.AccountPersistence;
@@ -10,13 +11,14 @@ import com.example.sceneit.persistence.AccountPersistence;
 public class AccountService {
 
     private final AccountPersistence accountPersistence;
+    private final PasswordEncoder passwordEncoder;
 
     /**
      * Constructor for AccountService
-     * @deprecated Since persistence layer dependency interface hasn't implemented yet, don't always depend on this signature
      */
-    public AccountService(AccountPersistence accountPersistence) {
+    public AccountService(AccountPersistence accountPersistence, PasswordEncoder passwordEncoder) {
         this.accountPersistence = accountPersistence;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // ============================== Service API ==============================
@@ -36,8 +38,7 @@ public class AccountService {
         if(usernameExists(createAccountRequest.getUsername()))
             throw new IllegalArgumentException("Username already exists, cannot create account with the same usernames");
 
-        // TODO: hash password, maybe implement in future iterations; for now, assume it's hashed
-        String passwordHash = createAccountRequest.getPasswordRaw();
+        String passwordHash = passwordEncoder.encode(createAccountRequest.getPasswordRaw());
 
         Account account = new Account(null, createAccountRequest.getUsername(),
                 createAccountRequest.getNickname(), passwordHash);
