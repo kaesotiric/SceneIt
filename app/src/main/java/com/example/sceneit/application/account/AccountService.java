@@ -19,6 +19,8 @@ public class AccountService {
             /*AccountPersistence accountPersistence*/) {
     }
 
+    // ============================== Service API ==============================
+
     /**
      * Creates an account if the requested username is not duplicated in database.<br/>
      * An account record would be inserted into the database if parameter valid.<br/>
@@ -31,7 +33,7 @@ public class AccountService {
         AccountValidators.validateNickname(createAccountRequest.getNickname());
         AccountValidators.validatePasswordRaw(createAccountRequest.getPasswordRaw());
 
-        if(isUsernameTaken(createAccountRequest.getUsername()))
+        if(usernameExists(createAccountRequest.getUsername()))
             throw new IllegalArgumentException("Username already exists, cannot create account with the same usernames");
 
         // TODO: hash password, maybe implement in future iterations; for now, assume it's hashed
@@ -50,6 +52,12 @@ public class AccountService {
      * @return true if username is already taken, false otherwise
      */
     public boolean isUsernameTaken(String username){
+        return usernameExists(username);
+    }
+
+    // ============================== Private Helper Method ==============================
+
+    private boolean usernameExists(String username){
         // TODO: add persistence logic for query, wait for persistence interface; return false for now
         return false;
     }
