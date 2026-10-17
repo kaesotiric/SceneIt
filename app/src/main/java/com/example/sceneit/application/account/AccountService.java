@@ -2,21 +2,21 @@ package com.example.sceneit.application.account;
 
 import com.example.sceneit.domain.entities.Account;
 import com.example.sceneit.domain.validators.AccountValidators;
+import com.example.sceneit.persistence.AccountPersistence;
 
 /**
  * Service class that provides account-related operations, including account creation, login, etc.
  */
 public class AccountService {
 
-    // TODO: add persistence layer dependency (interface)
-    // private final AccountPersistence accountPersistence
+    private final AccountPersistence accountPersistence;
 
     /**
      * Constructor for AccountService
      * @deprecated Since persistence layer dependency interface hasn't implemented yet, don't always depend on this signature
      */
-    public AccountService(/*TODO: add persistence layer dependency (interface)*/
-            /*AccountPersistence accountPersistence*/) {
+    public AccountService(AccountPersistence accountPersistence) {
+        this.accountPersistence = accountPersistence;
     }
 
     // ============================== Service API ==============================
