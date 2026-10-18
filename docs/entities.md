@@ -7,8 +7,6 @@
 | nickname     | String | the user(account)'s nickname  | TEXT NOT NULL            |
 | passwordHash | String | the account's hashed password | TEXT NOT NULL            |
 
-- for passwordHash, if too complicated to do in iteration 1, then maybe save for later iterations, and pretend it is hashed for now
-
 ## Movie
 
 | field       | type     | description                      | database suggestion      |
