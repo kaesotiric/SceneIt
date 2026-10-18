@@ -2,7 +2,7 @@ package com.example.sceneit.domain.entities;
 
 public class Account {
 
-    private final long id;
+    private final Long id;
     private final String username;
     private final String nickname;
 
@@ -18,7 +18,7 @@ public class Account {
      * @param nickname the account's nickname
      * @param passwordHash the account's password, hashed
      */
-    public Account(long id, String username, String nickname, String passwordHash){
+    public Account(Long id, String username, String nickname, String passwordHash){
         this.id = id;
         this.username = username;
         this.nickname = nickname;

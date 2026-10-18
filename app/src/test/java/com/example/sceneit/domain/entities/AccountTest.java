@@ -8,7 +8,7 @@ public class AccountTest {
 
     @Test
     public void constructor_shouldAcceptValidInput(){
-        Account account = new Account(1, "username", "nickname", "password");
+        Account account = new Account(1L, "username", "nickname", "password");
         assertEquals(1, account.getId());
         assertEquals("username", account.getUsername());
         assertEquals("nickname", account.getNickname());

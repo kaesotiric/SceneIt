@@ -10,8 +10,8 @@ public class AccountPersistenceStub implements AccountPersistence{
 
     public AccountPersistenceStub() {
         this.accounts = new ArrayList<>();
-        accounts.add(new Account(1, "Dr Robotnik", "Eggman", "abc123"));
-        accounts.add(new Account(2, "Tony", "The tiger", "password"));
+        accounts.add(new Account(1L, "Dr Robotnik", "Eggman", "abc123"));
+        accounts.add(new Account(2L, "Tony", "The tiger", "password"));
     }
 
     @Override
