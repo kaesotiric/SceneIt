@@ -1,5 +1,6 @@
 package com.example.sceneit.domain.validators;
 
+import com.example.sceneit.domain.ReviewValidationException;
 import com.example.sceneit.domain.entities.Review;
 
 import org.junit.Test;
@@ -22,8 +23,8 @@ public class ReviewValidatorsTest {
 
     @Test
     public void validateRating_shouldRejectInvalidRating(){
-        assertThrows(IllegalArgumentException.class, () -> ReviewValidators.validateRating(Review.RATING_MIN -1));
-        assertThrows(IllegalArgumentException.class, () -> ReviewValidators.validateRating(Review.RATING_MAX + 1));
+        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateRating(Review.RATING_MIN -1));
+        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateRating(Review.RATING_MAX + 1));
     }
 
     @Test
@@ -34,9 +35,9 @@ public class ReviewValidatorsTest {
 
     @Test
     public void validateContent_shouldRejectEmptyContent(){
-        assertThrows(IllegalArgumentException.class, () -> ReviewValidators.validateContent(null));
-        assertThrows(IllegalArgumentException.class, () -> ReviewValidators.validateContent(""));
-        assertThrows(IllegalArgumentException.class, () -> ReviewValidators.validateContent("   "));
+        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateContent(null));
+        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateContent(""));
+        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateContent("   "));
     }
 
 }
