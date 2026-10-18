@@ -10,6 +10,11 @@ public class Account {
     // when we haven't implemented password hashing yet, pretend it's hashed :)
     private String passwordHash;
 
+    //Hard-coded illegal values for account creation. This helps with security
+    //CharSequence to use the method conttains()
+    public static final String ILLEGAL_CHARS[] = {"", " ", "\\",
+            " ' ", " \" ", ",", "\\", ":", ";", "`", ".", "(", "{", "[", ")", "}", "]"};
+
     /**
      * AllArgsConstructor<br/>
      * Should be used when reading data from persistence layer
