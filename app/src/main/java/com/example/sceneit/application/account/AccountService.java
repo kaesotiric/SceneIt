@@ -6,7 +6,7 @@ import com.example.sceneit.application.account.dto.LoginRequest;
 import com.example.sceneit.application.security.PasswordEncoder;
 import com.example.sceneit.domain.entities.Account;
 import com.example.sceneit.domain.validators.AccountValidators;
-import com.example.sceneit.persistence.AccountPersistence;
+import com.example.sceneit.persistence.interfaces.AccountPersistence;
 
 /**
  * Service class that provides account-related operations, including account creation, login, etc.
@@ -48,6 +48,7 @@ public class AccountService {
 
         Account account = new Account(null, createAccountRequest.getUsername(),
                 createAccountRequest.getNickname(), passwordHash);
+        // TODO: persistence layer should return a long representing the id instead of Account, wait for change
         accountPersistence.insert(account);
 
         AccountInfo accountInfo = new AccountInfo(account.getId(), account.getUsername(), account.getNickname());

@@ -1,24 +1,23 @@
 package com.example.sceneit.application;
 
 import com.example.sceneit.domain.entities.Movie;
-import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 
 import java.util.List;
 
 public class FilterService {
-    private final MoviePersistence moviePersistenceStub;
+    private final MoviePersistence moviePersistence;
 
-    public FilterService(MoviePersistence moviePersistenceStub) {
-        this.moviePersistenceStub = moviePersistenceStub;
+    public FilterService(MoviePersistence moviePersistence) {
+        this.moviePersistence = moviePersistence;
     }
 
     public List<Movie> filterByActor(String actor) {
-        return moviePersistenceStub.getActorsByMovie(actor);
+        return moviePersistence.getActorsByMovie(actor);
     }
 
     public List<Movie> filterByGenre(String tag) {
-        return moviePersistenceStub.getByGenres(tag);
+        return moviePersistence.getByGenres(tag);
     }
 
 //    public List<Movie> filterByRating(float rating){
