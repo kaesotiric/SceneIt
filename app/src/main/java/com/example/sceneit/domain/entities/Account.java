@@ -1,10 +1,8 @@
 package com.example.sceneit.domain.entities;
 
-import com.example.sceneit.persistence.AccountPersistenceStub;
-
 public class Account {
 
-    private Long id;
+    private final Long id;
     private final String username;
     private final String nickname;
 
@@ -15,19 +13,17 @@ public class Account {
     /**
      * AllArgsConstructor<br/>
      * Should be used when reading data from persistence layer
+     * @param id the account's unique id, primary key
      * @param username the account's username
      * @param nickname the account's nickname
      * @param passwordHash the account's password, hashed
-     * @param persistence used to add account to persistence
      */
-    public Account(String username, String nickname, String passwordHash, AccountPersistenceStub persistence){
+    public Account(Long id, String username, String nickname, String passwordHash){
+        this.id = id;
         this.username = username;
         this.nickname = nickname;
         this.passwordHash = passwordHash;
-        persistence.insert(this);
     }
-
-    public long setId(Long id) {this.id = id; return id;}
 
     public long getId(){
         return id;

@@ -3,20 +3,20 @@ package com.example.sceneit.application.account;
 import com.example.sceneit.application.security.PasswordEncoder;
 import com.example.sceneit.domain.entities.Account;
 import com.example.sceneit.domain.validators.AccountValidators;
-import com.example.sceneit.persistence.AccountPersistenceStub;
+import com.example.sceneit.persistence.AccountPersistence;
 
 /**
  * Service class that provides account-related operations, including account creation, login, etc.
  */
 public class AccountService {
 
-    private final AccountPersistenceStub accountPersistence;
+    private final AccountPersistence accountPersistence;
     private final PasswordEncoder passwordEncoder;
 
     /**
      * Constructor for AccountService
      */
-    public AccountService(AccountPersistenceStub accountPersistence, PasswordEncoder passwordEncoder) {
+    public AccountService(AccountPersistence accountPersistence, PasswordEncoder passwordEncoder) {
         this.accountPersistence = accountPersistence;
         this.passwordEncoder = passwordEncoder;
     }
@@ -40,8 +40,9 @@ public class AccountService {
 
         String passwordHash = passwordEncoder.encode(createAccountRequest.getPasswordRaw());
 
-        Account account = new Account(createAccountRequest.getUsername(),
-                createAccountRequest.getNickname(), passwordHash, accountPersistence);
+        Account account = new Account(null, createAccountRequest.getUsername(),
+                createAccountRequest.getNickname(), passwordHash);
+        accountPersistence.insert(account);
     }
 
     /**

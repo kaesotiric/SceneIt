@@ -4,7 +4,7 @@ import com.example.sceneit.domain.entities.Account;
 
 public interface AccountPersistence {
 
-    Long insert(Account newAccount); //returns ID
+    Account insert(Account newAccount);
 
     Account findByUsername(String username); // Can use to find user and check for duplicates
 
