@@ -1,12 +1,13 @@
 package com.example.sceneit.persistence;
 
 import com.example.sceneit.domain.entities.Review;
+import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ReviewPersistenceStub implements ReviewPersistence{
+public class ReviewPersistenceStub implements ReviewPersistence {
 
     private final List<Review> reviews;
 
