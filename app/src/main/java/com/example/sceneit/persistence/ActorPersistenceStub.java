@@ -3,13 +3,14 @@ package com.example.sceneit.persistence;
 import android.util.ArrayMap;
 
 import com.example.sceneit.domain.entities.Actor;
+import com.example.sceneit.persistence.interfaces.ActorPersistence;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class ActorPersistenceStub implements ActorPersistence{
-    public final ArrayList<Actor> actors;
+public class ActorPersistenceStub implements ActorPersistence {
+    public final List<Actor> actors;
 
     public ActorPersistenceStub() {
         actors = new ArrayList<>();

@@ -1,4 +1,4 @@
-package com.example.sceneit.persistence;
+package com.example.sceneit.persistence.interfaces;
 
 import com.example.sceneit.domain.entities.Movie;
 
@@ -11,7 +11,8 @@ public interface MoviePersistence {
 
     Movie getMovieByID(long movieId);
 
-    ArrayList<Movie> getByGenres(String genre);
+    List<Movie> getByGenres(String genre);
 
-    ArrayList<Movie> getActorsByMovie(String actorName);
+    List<Movie> getActorsByMovie(String actorName);
+    List<Movie> getByDirector(long directorId);
 }

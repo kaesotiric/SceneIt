@@ -1,11 +1,12 @@
 package com.example.sceneit.persistence;
 
 import com.example.sceneit.domain.entities.Account;
+import com.example.sceneit.persistence.interfaces.AccountPersistence;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class AccountPersistenceStub implements AccountPersistence{
+public class AccountPersistenceStub implements AccountPersistence {
     private final List<Account> accounts;
 
     public AccountPersistenceStub() {
