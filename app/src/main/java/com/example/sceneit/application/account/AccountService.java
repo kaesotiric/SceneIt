@@ -3,7 +3,6 @@ package com.example.sceneit.application.account;
 import com.example.sceneit.application.security.PasswordEncoder;
 import com.example.sceneit.domain.entities.Account;
 import com.example.sceneit.domain.validators.AccountValidators;
-import com.example.sceneit.persistence.AccountPersistence;
 import com.example.sceneit.persistence.AccountPersistenceStub;
 
 /**
