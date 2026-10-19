@@ -9,16 +9,21 @@ import java.util.List;
 public class AccountPersistenceStub implements AccountPersistence {
     private final List<Account> accounts;
 
+    private Long id;
+
     public AccountPersistenceStub() {
+        id = 1L;
         this.accounts = new ArrayList<>();
-        accounts.add(new Account(1L, "Dr Robotnik", "Eggman", "abc123"));
-        accounts.add(new Account(2L, "Tony", "The tiger", "password"));
+        accounts.add(new Account("Dr Robotnik", "Eggman", "abc123", this));
+        accounts.add(new Account("Tony", "The tiger", "password", this));
     }
 
     @Override
-    public Account insert(Account newAccount) {
+    public Long insert(Account newAccount) {
+        Long newAccountId = newAccount.setId(id);
         accounts.add(newAccount);
-        return newAccount;
+        id++;
+        return newAccountId;
     }
 
     @Override
