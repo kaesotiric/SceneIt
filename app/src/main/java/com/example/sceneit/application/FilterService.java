@@ -1,29 +1,32 @@
 package com.example.sceneit.application;
 
+import com.example.sceneit.domain.entities.Movie;
 import com.example.sceneit.persistence.MoviePersistenceStub;
+import com.example.sceneit.persistence.interfaces.MoviePersistence;
+
+import java.util.List;
 
 public class FilterService {
-    public MoviePersistenceStub moviePersistenceStub;
+    private final MoviePersistence moviePersistenceStub;
 
-    public FilterService(MoviePersistenceStub moviePersistenceStub) {
+    public FilterService(MoviePersistence moviePersistenceStub) {
         this.moviePersistenceStub = moviePersistenceStub;
     }
 
-//    public ArrayList<Movie> filterByActor(String actor) {
-//        return moviePersistenceStub.getActorsByMovie(actor);
-//    }
-//
-//    public ArrayList<Movie> filterByGenre(String tag) {
-//        return moviePersistenceStub.getByGenres(tag);
-//    }
+    public List<Movie> filterByActor(String actor) {
+        return moviePersistenceStub.getActorsByMovie(actor);
+    }
 
-    // @@ Methods needed for persistence
-//    public ArrayList<Movie> filterByRating(float rating){
+    public List<Movie> filterByGenre(String tag) {
+        return moviePersistenceStub.getByGenres(tag);
+    }
+
+//    public List<Movie> filterByRating(float rating){
 //        return moviePersistenceStub.getByRating(rating);
 //    }
-//
-//    public ArrayList<Movie> filterByYear(int year){
-//        return moviePersistenceStub.getByYear(year);
+
+    // TO DO: After persistence for Director is created
+//    public List<Movie> filterByDirector(String directorName) {
 //    }
 
 }

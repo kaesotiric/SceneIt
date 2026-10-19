@@ -11,7 +11,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.sceneit.domain.entities.Movie;
 import com.example.sceneit.application.MovieService;
 import com.example.sceneit.persistence.ActorPersistenceStub;
-import com.example.sceneit.persistence.MoviePersistence;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.R;
 import com.example.sceneit.persistence.TagPersistenceStub;
@@ -57,7 +56,7 @@ public class MainActivity extends AppCompatActivity {
 
                 // Adds text about the movie
                 TextView movieText = new TextView(this);
-                movieText.setText(movie.getTitle() + "\n" + "Director: " + movie.getDirector() + "\n" + "Plot: " + movie.getPlotSummary());
+                movieText.setText(movie.getTitle() + "\n" + "Director: " + movie.getDirectorId() + "\n" + "Plot: " + movie.getPlotSummary());
                 movieText.setTextSize(16);
 
                 // Add some space between the image and the text

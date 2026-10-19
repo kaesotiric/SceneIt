@@ -1,4 +1,4 @@
-package com.example.sceneit.persistence;
+package com.example.sceneit.persistence.interfaces;
 
 import com.example.sceneit.domain.entities.Review;
 
