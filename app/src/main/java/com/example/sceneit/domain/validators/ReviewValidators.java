@@ -1,17 +1,17 @@
 package com.example.sceneit.domain.validators;
 
 import com.example.sceneit.domain.ReviewValidationException;
-import com.example.sceneit.domain.entities.Review;
 
 public class ReviewValidators {
-
+    public static final int RATING_MIN = 1;
+    public static final int RATING_MAX = 5;
     public static void validateRating(int rating){
-        if(rating < Review.RATING_MIN)
+        if(rating < RATING_MIN)
             throw new ReviewValidationException(ReviewValidationException.Field.RATING,
-                    "Review's rating cannot be lower than " + Review.RATING_MIN + ", but is " + rating);
-        if(rating > Review.RATING_MAX)
+                    "Review's rating cannot be lower than " + RATING_MIN + ", but is " + rating);
+        if(rating > RATING_MAX)
             throw new ReviewValidationException(ReviewValidationException.Field.RATING,
-                    "Review's rating cannot be higher than " + Review.RATING_MAX + ", but is " + rating);
+                    "Review's rating cannot be higher than " + RATING_MAX + ", but is " + rating);
     }
 
     public static void validateContent(String content){

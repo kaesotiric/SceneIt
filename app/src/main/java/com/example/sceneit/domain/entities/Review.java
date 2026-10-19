@@ -12,8 +12,6 @@ public class Review {
     private final int rating;
     private final String content;
 
-    public static final int RATING_MIN = 1;
-    public static final int RATING_MAX = 5;
 
     /**
      * AllArgsConstructor<br/>
@@ -24,7 +22,7 @@ public class Review {
      * @param movieId   the movie's id, that the review is on
      * @param createdAt the instant when the review is created
      * @param updatedAt the last instant when the review is updated
-     * @param rating    the review's rating, ranged from {@value RATING_MIN} to {@value RATING_MAX}
+     * @param rating    the review's rating
      * @param content   the review's content
      */
     public Review(long id, long accountId, long movieId, Instant createdAt, Instant updatedAt,

@@ -1,19 +1,24 @@
 package com.example.sceneit.domain.validators;
 
 import com.example.sceneit.domain.AccountValidationException;
-import com.example.sceneit.domain.entities.Account;
 
-public class AccountValidators {
+public class AccountValidators
+{
+
+    //Hard-coded illegal values for account creation. This helps with security
+    //CharSequence to use the method conttains()
+    public static final String[] ILLEGAL_CHARS = {"", " ", "\\",
+            " ' ", " \" ", ",", "/", ":", ";", "`", ".", "(",
+            "{", "[", ")", "}", "]", "@", "="};
+
 
     public static void validateUsername(String username){
         if(username == null || username.isBlank())
             throw new AccountValidationException(AccountValidationException.Field.USERNAME, "Account's username cannot be empty, but is empty");
-        for(int i = 0; i < Account.ILLEGAL_CHARS.length; i++)
-        {
-            if(username.contains(Account.ILLEGAL_CHARS[i]))
-            {
+        for (String illegalChar : ILLEGAL_CHARS) {
+            if (username.contains(illegalChar)) {
                 throw new AccountValidationException(AccountValidationException.Field.USERNAME,
-                        "Username cannot contain " + Account.ILLEGAL_CHARS[i] + ".");
+                        "Username cannot contain " + illegalChar + ".");
             }
         }
         // TODO: add more rules, maybe like length no less or longer than certain limit
@@ -24,12 +29,10 @@ public class AccountValidators {
             throw new AccountValidationException(AccountValidationException.Field.NICKNAME,
                     "Account's nickname cannot be empty, but is empty");
 
-        for(int i = 0; i < Account.ILLEGAL_CHARS.length; i++)
-        {
-            if(nickname.contains(Account.ILLEGAL_CHARS[i]))
-            {
+        for (String illegalChar : ILLEGAL_CHARS) {
+            if (nickname.contains(illegalChar)) {
                 throw new AccountValidationException(AccountValidationException.Field.NICKNAME,
-                        "Nickname cannot contain " + Account.ILLEGAL_CHARS[i] +".");
+                        "Nickname cannot contain " + illegalChar + ".");
             }
         }
         // TODO: add more rules, maybe like length no less or longer than certain limit
@@ -40,12 +43,10 @@ public class AccountValidators {
             throw new AccountValidationException(AccountValidationException.Field.PASS_HASH,
                     "Account's password cannot be empty, but is empty");
 
-        for(int i = 0; i < Account.ILLEGAL_CHARS.length; i++)
-        {
-            if(passwordRaw.contains(Account.ILLEGAL_CHARS[i]))
-            {
+        for (String illegalChar : ILLEGAL_CHARS) {
+            if (passwordRaw.contains(illegalChar)) {
                 throw new AccountValidationException(AccountValidationException.Field.PASS_HASH,
-                        "Password cannot contain " + Account.ILLEGAL_CHARS[i] +".");
+                        "Password cannot contain " + illegalChar + ".");
             }
         }
         // TODO: add more rules, maybe like length no less or longer than certain limit
