@@ -1,5 +1,6 @@
 package com.example.sceneit.application.account;
 
+import com.example.sceneit.application.ListService;
 import com.example.sceneit.application.account.dto.AccountInfo;
 import com.example.sceneit.application.account.dto.CreateAccountRequest;
 import com.example.sceneit.application.account.dto.LoginRequest;
@@ -16,15 +17,17 @@ public class AccountService {
     private final AccountPersistence accountPersistence;
     private final PasswordEncoder passwordEncoder;
     private final SessionManager sessionManager;
+    private final ListService listService;
 
     /**
      * Constructor for AccountService
      */
     public AccountService(AccountPersistence accountPersistence, PasswordEncoder passwordEncoder,
-                          SessionManager sessionManager) {
+                          SessionManager sessionManager, ListService listService) {
         this.accountPersistence = accountPersistence;
         this.passwordEncoder = passwordEncoder;
         this.sessionManager = sessionManager;
+        this.listService = listService;
     }
 
     // ============================== Service API ==============================
@@ -51,6 +54,8 @@ public class AccountService {
         Long accountId = accountPersistence.insert(account);
 
         AccountInfo accountInfo = new AccountInfo(accountId, account.getUsername(), account.getNickname());
+
+        listService.createMainLists(accountId);
 
         sessionManager.startSession(accountInfo);
 
