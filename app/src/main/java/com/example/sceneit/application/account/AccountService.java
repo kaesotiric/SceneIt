@@ -48,10 +48,9 @@ public class AccountService {
 
         Account account = new Account(null, createAccountRequest.getUsername(),
                 createAccountRequest.getNickname(), passwordHash);
-        // TODO: persistence layer should return a long representing the id instead of Account, wait for change
-        accountPersistence.insert(account);
+        Long accountId = accountPersistence.insert(account);
 
-        AccountInfo accountInfo = new AccountInfo(account.getId(), account.getUsername(), account.getNickname());
+        AccountInfo accountInfo = new AccountInfo(accountId, account.getUsername(), account.getNickname());
 
         sessionManager.startSession(accountInfo);
 
