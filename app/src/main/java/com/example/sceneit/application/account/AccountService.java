@@ -9,6 +9,8 @@ import com.example.sceneit.domain.entities.Account;
 import com.example.sceneit.domain.validators.AccountValidators;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 
+import java.util.Objects;
+
 /**
  * Service class that provides account-related operations, including account creation, login, etc.
  */
@@ -20,14 +22,19 @@ public class AccountService {
     private final ListService listService;
 
     /**
-     * Constructor for AccountService
+     * Constructs an AccountService instance
+     *
+     * @param accountPersistence AccountPersistence interface dependency, must not be null
+     * @param passwordEncoder PasswordEncoder for password hashing, must not be null
+     * @param sessionManager SessionManager that manages the currently logged in user's session, must not be null
+     * @param listService ListService for auto-create default main lists, must not be null
      */
     public AccountService(AccountPersistence accountPersistence, PasswordEncoder passwordEncoder,
                           SessionManager sessionManager, ListService listService) {
-        this.accountPersistence = accountPersistence;
-        this.passwordEncoder = passwordEncoder;
-        this.sessionManager = sessionManager;
-        this.listService = listService;
+        this.accountPersistence = Objects.requireNonNull(accountPersistence);
+        this.passwordEncoder = Objects.requireNonNull(passwordEncoder);
+        this.sessionManager = Objects.requireNonNull(sessionManager);
+        this.listService = Objects.requireNonNull(listService);
     }
 
     // ============================== Service API ==============================
