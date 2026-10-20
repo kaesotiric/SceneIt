@@ -13,7 +13,7 @@ public class MovieTest {
         Movie movie = new Movie(1, "title", 1, Duration.ofHours(1), "plotSummary");
         assertEquals(1, movie.getMovieId());
         assertEquals("title", movie.getTitle());
-        assertEquals("director", movie.getDirectorId());
+        assertEquals(1, movie.getDirectorId());
         assertEquals(Duration.ofHours(1), movie.getPlannedDuration());
         assertEquals("plotSummary", movie.getPlotSummary());
     }

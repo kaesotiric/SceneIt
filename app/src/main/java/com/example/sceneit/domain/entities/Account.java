@@ -6,8 +6,6 @@ public class Account {
     private final String username;
     private final String nickname;
 
-    // the hash of the password, for iteration 1 if it's too complicated to do password hashing then we can leave it for later iterations
-    // when we haven't implemented password hashing yet, pretend it's hashed :)
     private final String passwordHash;
 
     /**

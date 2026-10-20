@@ -57,7 +57,7 @@ public class MovieListPersistenceStub implements MovieListPersistence {
 
     // Adds a movie to an existing list if the movie is not already included
     @Override
-    public void addMovieToList(long listId, long movieId) { // Adds movie to list and ensures the movie hasn't alreay been added
+    public void addMovieToList(long listId, long movieId) { // Adds movie to list and ensures the movie hasn't already been added
         if (listExists(listId) && !movieList.get(listId).contains(movieId)) {
             movieList.get(listId).add(movieId);
         }
@@ -90,8 +90,8 @@ public class MovieListPersistenceStub implements MovieListPersistence {
     }
     // Retrieves all lists belonging to the specified accountID
     @Override
-    public ArrayList<UserList> getListsByAccount(long accountId) {
-        ArrayList<UserList> result = new ArrayList<>();
+    public List<UserList> getListsByAccount(long accountId) {
+        List<UserList> result = new ArrayList<>();
 
         for (UserList list : lists) {
             if (list.getAccountId() == accountId) {
@@ -103,7 +103,7 @@ public class MovieListPersistenceStub implements MovieListPersistence {
     }
     // Returns a copy of all movie IDs associated with specified listID
     @Override
-    public ArrayList<Long> getMovieIdsByList(long listId) {
+    public List<Long> getMovieIdsByList(long listId) {
         if (movieList.containsKey(listId)) {
             return new ArrayList<>(movieList.get(listId));
         }
