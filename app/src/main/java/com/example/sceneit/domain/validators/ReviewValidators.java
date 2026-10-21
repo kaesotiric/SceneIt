@@ -5,6 +5,12 @@ import com.example.sceneit.domain.ReviewValidationException;
 public class ReviewValidators {
     public static final int RATING_MIN = 1;
     public static final int RATING_MAX = 5;
+
+    //We should probably have a max threshold for a review
+    //Similar applications have a techincal threshold of 100k characters
+    //But at most like 10k chars ~= 2k words which is more than enough (imo)
+    public static final int MAX_CHARS = 10000;
+
     public static void validateRating(int rating){
         if(rating < RATING_MIN)
             throw new ReviewValidationException(ReviewValidationException.Field.RATING,
@@ -18,7 +24,8 @@ public class ReviewValidators {
         if(content == null || content.isBlank())
             throw new ReviewValidationException(ReviewValidationException.Field.CONTENT,
                     "Review's content cannot be empty, but is empty");
-        // TODO: add more rules, maybe like length no less or longer than certain limit
+        if(content.length() > MAX_CHARS)
+            throw new ReviewValidationException(ReviewValidationException.Field.CONTENT, "Review body cannot exceed " + MAX_CHARS + " characters.");
     }
 
 }
