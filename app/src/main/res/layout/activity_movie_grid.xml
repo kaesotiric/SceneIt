@@ -15,4 +15,16 @@
         android:textSize="26sp"
         android:textStyle="bold"/>
 
+    <!-- Movie Grid view. 3 posters per row, with a gap below the title and gaps between cells -->
+    <GridView
+        android:id="@+id/movieGrid"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:numColumns="3"
+        android:layout_marginTop="12dp"
+        android:horizontalSpacing="8dp"
+        android:verticalSpacing="12dp"
+    />
+
+
 </LinearLayout>
