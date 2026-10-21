@@ -33,7 +33,7 @@ public class AccountValidators
     public static void validateNickname(String nickname){
         if(nickname == null || nickname.isBlank())
             throw new AccountValidationException(AccountValidationException.Field.NICKNAME,
-                    "Account's nickname cannot be empty, but is empty");;
+                    "Account's nickname cannot be empty, but is empty");
 
         for (String illegalChar : ILLEGAL_CHARS) {
             if (nickname.contains(illegalChar)) {
