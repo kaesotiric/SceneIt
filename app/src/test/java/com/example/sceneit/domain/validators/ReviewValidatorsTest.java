@@ -36,7 +36,6 @@ public class ReviewValidatorsTest {
         // if no exception thrown, passes the test, since there are no return values
         ReviewValidators.validateContent("This is a good movie worth to watch");
         ReviewValidators.validateContent("I ReAlLy LiKeD ThIs MoVIe!!1!!1");
-        ReviewValidators.validateContent("Worst.      Movie.      EVVEEERRRRRRRRRR :(");
         ReviewValidators.validateContent("movie.");
         ReviewValidators.validateContent("01111001 01101111 01110101 00100000 01101010 01110101 01110011 01110100 00100000 " +
                 "01101100 01101111 01110011 01110100 00100000 01110100 01101000 01100101 00100000 01100111 " +

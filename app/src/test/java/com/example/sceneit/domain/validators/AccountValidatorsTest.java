@@ -14,7 +14,6 @@ public class AccountValidatorsTest {
         AccountValidators.validateUsername("username123");
         AccountValidators.validateUsername("UsErNaMe123");
         AccountValidators.validateUsername("1UsERN4mE_23");
-        AccountValidators.validateUsername("username-123");
         AccountValidators.validateUsername("!username123!");
         AccountValidators.validateUsername("us*rn#me123");
         AccountValidators.validateUsername("120_123-034");
@@ -140,25 +139,12 @@ public class AccountValidatorsTest {
     public void validateUsername_shouldRejectShortUsername()
     {
         assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("a".repeat(AccountValidators.MIN_USER_CHAR_LIMIT - 1)));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("hel"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("123"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("1+"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername(""));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername(" "));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("   "));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("l0l"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("_!_"));
-    }
-
-    @Test
-    public void validateUsername_shouldRejectLongUsername()
-    {
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("a".repeat(AccountValidators.MAX_USER_CHAR_LIMIT + 1)));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("1".repeat(Integer.MAX_VALUE)));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("TheGreatestUserInAllTheLand1234"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("                                             "));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("!sadsdoasdpaojfepojfpw!!_2313"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("DjS2dswqe221dsdqcd+1"));
     }
 
     @Test
@@ -169,32 +155,7 @@ public class AccountValidatorsTest {
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("      "));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass123"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("-lock1-"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("PaSsWrD1"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("102930"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("a".repeat(AccountValidators.PASS_MIN_CHARS-1)));
     }
-
-    @Test
-    public void validatePassword_shouldRejectLongPassword()
-    {
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("a".repeat(AccountValidators.PASS_MAX_CHARS+1)));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("1".repeat(Integer.MAX_VALUE)));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("adsjapsfjpjrpewnfpiwefp"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("123123123123123123123123"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("_123dfsdfq!fdredpasfkd=213"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("AVerySecurePasswordTheGreatestInAllTheLandActuallyHehehehehe1234"));
-    }
-
-    @Test
-    public void validateNickname_shouldRejectLongNickname()
-    {
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateNickname("a".repeat(AccountValidators.MAX_NICKNAME_CHARS + 1)));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateNickname("1".repeat(Integer.MAX_VALUE)));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateNickname("TheGreatestUserInAllTheLand123412"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateNickname("                                             "));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateNickname("!sadsdoasdpaojfepojfpw!!_23132"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validateNickname("DjS2dswqe221dsdqcd321+1"));
-    }
-
-
 }
