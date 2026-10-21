@@ -1,30 +1,28 @@
 package com.example.sceneit.application;
 
 import com.example.sceneit.domain.entities.UserList;
-import com.example.sceneit.persistence.MovieListPersistenceStub;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ListService {
-    private final MovieListPersistence persistence;
+    private final MovieListPersistence movieListPersistence;
 
-    ListService(MovieListPersistence persistence){
-        this.persistence = persistence;
+    public ListService(MovieListPersistence movieListPersistence){
+        this.movieListPersistence = movieListPersistence;
     }
 
     // When an account gets created, it will automatically have 3 default lists
     public void createMainLists(long accountId){
-        persistence.createList(accountId, "Favourites");
-        persistence.createList(accountId, "Watchlist");
-        persistence.createList(accountId, "Watched");
+        movieListPersistence.createList(accountId, "Favourites");
+        movieListPersistence.createList(accountId, "Watchlist");
+        movieListPersistence.createList(accountId, "Watched");
     }
     public void createList(long userId, String name) { // Create a new custom list for a user
-        persistence.createList(userId, name);
+        movieListPersistence.createList(userId, name);
     }
     public void deleteList(long listId){
-        persistence.deleteList(listId);
+        movieListPersistence.deleteList(listId);
     }
 
 //    public void renameList(long listId, String name){ // Will add this feature a different time
@@ -33,21 +31,21 @@ public class ListService {
 
     // Add a movie to list
     public void addMovieToList(long listId, long movieId) {
-        if(!persistence.getMovieIdsByList(listId).contains(movieId)){
-            persistence.addMovieToList(listId, movieId);
+        if(!movieListPersistence.getMovieIdsByList(listId).contains(movieId)){
+            movieListPersistence.addMovieToList(listId, movieId);
         }
     }
     // Remove a movie from list
     public void removeMovieFromList(long listID, long movieID) {
-        persistence.removeMovieFromList(listID, movieID);
+        movieListPersistence.removeMovieFromList(listID, movieID);
     }
 
     // Retrieve all lists belonging to an account
     public List<UserList> getListsByAccount(long accountId) {
-        return persistence.getListsByAccount(accountId);
+        return movieListPersistence.getListsByAccount(accountId);
     }
     // Retrieve the movie IDs belonging to a list
     public List<Long> getMovieIdsByList(long listId) {
-        return persistence.getMovieIdsByList(listId);
+        return movieListPersistence.getMovieIdsByList(listId);
     }
 }

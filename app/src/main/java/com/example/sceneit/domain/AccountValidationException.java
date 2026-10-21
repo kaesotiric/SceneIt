@@ -1,6 +1,6 @@
 package com.example.sceneit.domain;
 
-public class AccountValidationException extends Exception
+public class AccountValidationException extends RuntimeException
 {
     //Potential fields that were violated. Modelled after the Review class's content
     public enum Field {ACCOUNT_ID, USERNAME, NICKNAME, PASS_HASH}

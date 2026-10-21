@@ -2,7 +2,6 @@ package com.example.sceneit.persistence.interfaces;
 
 import com.example.sceneit.domain.entities.UserList;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public interface MovieListPersistence {

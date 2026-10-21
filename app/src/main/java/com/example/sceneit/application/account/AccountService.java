@@ -1,10 +1,15 @@
 package com.example.sceneit.application.account;
 
+import com.example.sceneit.application.ListService;
+import com.example.sceneit.application.account.dto.AccountInfo;
+import com.example.sceneit.application.account.dto.CreateAccountRequest;
+import com.example.sceneit.application.account.dto.LoginRequest;
 import com.example.sceneit.application.security.PasswordEncoder;
 import com.example.sceneit.domain.entities.Account;
 import com.example.sceneit.domain.validators.AccountValidators;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 
+import java.util.Objects;
 
 /**
  * Service class that provides account-related operations, including account creation, login, etc.
@@ -13,13 +18,23 @@ public class AccountService {
 
     private final AccountPersistence accountPersistence;
     private final PasswordEncoder passwordEncoder;
+    private final SessionManager sessionManager;
+    private final ListService listService;
 
     /**
-     * Constructor for AccountService
+     * Constructs an AccountService instance
+     *
+     * @param accountPersistence AccountPersistence interface dependency, must not be null
+     * @param passwordEncoder PasswordEncoder for password hashing, must not be null
+     * @param sessionManager SessionManager that manages the currently logged in user's session, must not be null
+     * @param listService ListService for auto-create default main lists, must not be null
      */
-    public AccountService(AccountPersistence accountPersistence, PasswordEncoder passwordEncoder) {
-        this.accountPersistence = accountPersistence;
-        this.passwordEncoder = passwordEncoder;
+    public AccountService(AccountPersistence accountPersistence, PasswordEncoder passwordEncoder,
+                          SessionManager sessionManager, ListService listService) {
+        this.accountPersistence = Objects.requireNonNull(accountPersistence);
+        this.passwordEncoder = Objects.requireNonNull(passwordEncoder);
+        this.sessionManager = Objects.requireNonNull(sessionManager);
+        this.listService = Objects.requireNonNull(listService);
     }
 
     // ============================== Service API ==============================
@@ -30,7 +45,7 @@ public class AccountService {
      * @throws IllegalArgumentException if parameter invalid, or username duplicated
      * @param createAccountRequest dto that carries the data needed from ui layer, or frontend
      */
-    public void createAccount(CreateAccountRequest createAccountRequest){
+    public AccountInfo createAccount(CreateAccountRequest createAccountRequest){
 
         AccountValidators.validateUsername(createAccountRequest.getUsername());
         AccountValidators.validateNickname(createAccountRequest.getNickname());
@@ -43,7 +58,15 @@ public class AccountService {
 
         Account account = new Account(null, createAccountRequest.getUsername(),
                 createAccountRequest.getNickname(), passwordHash);
-        accountPersistence.insert(account);
+        Long accountId = accountPersistence.insert(account);
+
+        AccountInfo accountInfo = new AccountInfo(accountId, account.getUsername(), account.getNickname());
+
+        listService.createMainLists(accountId);
+
+        sessionManager.startSession(accountInfo);
+
+        return accountInfo;
     }
 
     /**
@@ -53,6 +76,35 @@ public class AccountService {
      */
     public boolean isUsernameTaken(String username){
         return usernameExists(username);
+    }
+
+    /**
+     * Allows a user to login if the user hold correct username and password.<br/>
+     * {@link SessionManager} would store the current logged-in user's info once the login succeeded.
+     * @param loginRequest dto that carries the data needed from ui layer, or frontend
+     * @return the current logged-in user's info if the user successfully logged in
+     */
+    public AccountInfo login(LoginRequest loginRequest){
+
+        AccountValidators.validateUsername(loginRequest.getUsername());
+        AccountValidators.validatePasswordRaw(loginRequest.getPasswordRaw());
+
+        Account account = accountPersistence.findByUsername(loginRequest.getUsername());
+
+        // password hashing is not implemented for now, therefore using direct comparison here
+        if(account == null ||
+                !passwordEncoder.matches(loginRequest.getPasswordRaw(), account.getPasswordHash())){
+            throw new AuthenticationException("Incorrect username or password");
+        }
+
+        AccountInfo accountInfo = new AccountInfo(account.getId(), account.getUsername(), account.getNickname());
+        sessionManager.startSession(accountInfo);
+
+        return accountInfo;
+    }
+
+    public void logout(){
+        sessionManager.endSession();
     }
 
     // ============================== Private Helper Method ==============================

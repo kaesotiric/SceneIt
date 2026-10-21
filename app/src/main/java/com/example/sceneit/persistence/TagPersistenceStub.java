@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 public class TagPersistenceStub implements TagPersistence {
-    public final ArrayList<MovieTag> tags;
+    public final List<MovieTag> tags;
 
     public TagPersistenceStub() {
         this.tags = new ArrayList<>();
