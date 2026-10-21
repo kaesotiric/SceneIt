@@ -1,7 +1,6 @@
 package com.example.sceneit.domain.validators;
 
 import com.example.sceneit.domain.ReviewValidationException;
-import com.example.sceneit.domain.entities.Review;
 
 import org.junit.Test;
 
@@ -12,19 +11,19 @@ public class ReviewValidatorsTest {
     @Test
     public void validateRating_shouldAcceptValidRating(){
         // if no exception thrown, passes the test, since there are no return values
-        ReviewValidators.validateRating((Review.RATING_MIN + Review.RATING_MAX) / 2);
+        ReviewValidators.validateRating((ReviewValidators.RATING_MIN + ReviewValidators.RATING_MAX) / 2);
     }
 
     @Test
     public void validateRating_shouldAcceptRatingAtBoundary(){
-        ReviewValidators.validateRating(Review.RATING_MIN);
-        ReviewValidators.validateRating(Review.RATING_MAX);
+        ReviewValidators.validateRating(ReviewValidators.RATING_MIN);
+        ReviewValidators.validateRating(ReviewValidators.RATING_MAX);
     }
 
     @Test
     public void validateRating_shouldRejectInvalidRating(){
-        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateRating(Review.RATING_MIN -1));
-        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateRating(Review.RATING_MAX + 1));
+        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateRating(ReviewValidators.RATING_MIN -1));
+        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateRating(ReviewValidators.RATING_MAX + 1));
     }
 
     @Test
