@@ -135,20 +135,4 @@ public class AccountValidatorsTest {
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("P@ss123"));
 
     }
-    @Test
-    public void testSingleQuoteDetection() {
-        String input = "UserName123";
-
-        boolean found = false;
-
-        for (String illegalChar : AccountValidators.ILLEGAL_CHARS) {
-            if (input.contains(illegalChar)) {
-                found = true;
-                System.out.println("Found: [" + illegalChar + "]");
-            }
-        }
-
-        assertTrue("Single quote should be detected", found);
-    }
-
 }
