@@ -5,6 +5,7 @@ import static org.junit.Assert.*;
 
 import com.example.sceneit.domain.entities.Movie;
 import com.example.sceneit.persistence.ActorPersistenceStub;
+import com.example.sceneit.persistence.DirectorPersistenceStub;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.persistence.TagPersistenceStub;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
@@ -20,7 +21,8 @@ public class MovieServiceTest {
     public void setUp() { // Initialize MovieDB dependencies so we don't have to keep rewriting it in each test later
         TagPersistenceStub tagDB = new TagPersistenceStub();
         ActorPersistenceStub actorDB = new ActorPersistenceStub();
-        movieDB = new MoviePersistenceStub(tagDB, actorDB);
+        DirectorPersistenceStub directorDB = new DirectorPersistenceStub();
+        movieDB = new MoviePersistenceStub(tagDB, actorDB, directorDB);
 
         // Initialize MovieService
         movieService = new MovieService(movieDB);

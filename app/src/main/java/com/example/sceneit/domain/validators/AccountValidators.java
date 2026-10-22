@@ -11,11 +11,10 @@ public class AccountValidators
             "'", "\"", "," , "/", ":", ";", "`", ".", "(",
             "{", "[", ")", "}", "]", "@", "="};
 
-    //Bounds for minimum and maximum characters when creating an account
-    //Numbers are subject to change and mostly arbitrary, but I thought these were fair starting values
+    // Bounds for minimum and maximum characters when creating an account
+    // Numbers are subject to change and mostly arbitrary, but I thought these were fair starting values
     public static final int MIN_USER_CHAR_LIMIT = 4;
     public static final int PASS_MIN_CHARS = 8;
-
 
     public static void validateUsername(String username){
         if(username == null || username.isBlank())
@@ -48,8 +47,9 @@ public class AccountValidators
             throw new AccountValidationException(AccountValidationException.Field.PASS_HASH,
                     "Account's password cannot be empty, but is empty");
 
-        if(passwordRaw.length() < PASS_MIN_CHARS)
+        if(passwordRaw.length() < PASS_MIN_CHARS) {
             throw new AccountValidationException(AccountValidationException.Field.PASS_HASH, "Password must be at least " + PASS_MIN_CHARS + " characters long.");
+        }
 
         for (String illegalChar : ILLEGAL_CHARS) {
             if (passwordRaw.contains(illegalChar)) {

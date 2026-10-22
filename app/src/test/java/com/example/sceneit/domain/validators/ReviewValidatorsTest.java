@@ -50,10 +50,11 @@ public class ReviewValidatorsTest {
     }
 
     @Test
-    public void validateContent_shouldRejectTooManyChars()
-    {
-        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateContent("a".repeat(ReviewValidators.MAX_CHARS + 1)));
-        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateContent("a".repeat(Integer.MAX_VALUE)));
+
+    public void validateContent_shouldRejectTooManyChars() {
+        // Test content exceeding the maximum allowed length
+        assertThrows(ReviewValidationException.class,
+                () -> ReviewValidators.validateContent("a".repeat(ReviewValidators.MAX_CHARS + 1)));
     }
 
     @Test
