@@ -11,6 +11,7 @@ public class Review {
     private final Instant updatedAt;
     private final int rating;
     private final String content;
+    private final String title;
 
 
     /**
@@ -24,9 +25,10 @@ public class Review {
      * @param updatedAt the last instant when the review is updated
      * @param rating    the review's rating
      * @param content   the review's content
+     * @param title the review's title
      */
     public Review(long id, long accountId, long movieId, Instant createdAt, Instant updatedAt,
-                  int rating, String content) {
+                  int rating, String content, String title) {
         this.id = id;
         this.accountId = accountId;
         this.movieId = movieId;
@@ -34,6 +36,7 @@ public class Review {
         this.updatedAt = updatedAt;
         this.rating = rating;
         this.content = content;
+        this.title = title;
     }
 
     public long getId() {
@@ -63,5 +66,7 @@ public class Review {
     public String getContent() {
         return content;
     }
+
+    public String getTitle() {return title; }
 
 }

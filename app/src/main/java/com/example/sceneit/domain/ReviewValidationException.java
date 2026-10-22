@@ -4,7 +4,7 @@ package com.example.sceneit.domain;
 public class ReviewValidationException extends RuntimeException
 {
     //Potential fields that were violated. Modelled after the Review class's content
-    public enum Field {ID, ACCOUNT_ID, MOVIE_ID, CREATION_TIME, UPDATE_TIME, RATING, CONTENT}
+    public enum Field {ID, ACCOUNT_ID, MOVIE_ID, CREATION_TIME, UPDATE_TIME, RATING, CONTENT, TITLE}
 
     private final Field field;
     public ReviewValidationException(Field field, String message)

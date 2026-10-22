@@ -55,4 +55,22 @@ public class ReviewValidatorsTest {
         assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateContent("a".repeat(ReviewValidators.MAX_CHARS + 1)));
         assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateContent("a".repeat(Integer.MAX_VALUE)));
     }
+
+    @Test
+    public void validateTitle_shouldAcceptValidTitle()
+    {
+        ReviewValidators.validateTitle("That was a movie");
+        ReviewValidators.validateTitle("The greatest movie of all time");
+        ReviewValidators.validateTitle("A");
+        ReviewValidators.validateTitle("Movie Mov1e");
+        ReviewValidators.validateTitle("       A        ");
+    }
+
+    @Test
+    public void validateTitle_shouldRejectEmptyTitle()
+    {
+        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateTitle(null));
+        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateTitle(""));
+        assertThrows(ReviewValidationException.class, () -> ReviewValidators.validateTitle("   "));
+    }
 }

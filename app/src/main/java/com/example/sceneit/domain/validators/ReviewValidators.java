@@ -6,9 +6,7 @@ public class ReviewValidators {
     public static final int RATING_MIN = 1;
     public static final int RATING_MAX = 5;
 
-    //We should probably have a max threshold for a review
-    //Similar applications have a techincal threshold of 100k characters
-    //But at most like 10k chars ~= 2k words which is more than enough (imo)
+    //10k characters ~= 2k words, which should be enough
     public static final int MAX_CHARS = 10000;
 
     public static void validateRating(int rating){
@@ -26,6 +24,12 @@ public class ReviewValidators {
                     "Review's content cannot be empty, but is empty");
         if(content.length() > MAX_CHARS)
             throw new ReviewValidationException(ReviewValidationException.Field.CONTENT, "Review body cannot exceed " + MAX_CHARS + " characters.");
+    }
+
+    public static void validateTitle(String title)
+    {
+        if(title == null || title.isBlank())
+            throw new ReviewValidationException(ReviewValidationException.Field.TITLE, "Reviews must have a title.");
     }
 
 }
