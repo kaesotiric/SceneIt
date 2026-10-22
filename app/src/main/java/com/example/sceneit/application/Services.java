@@ -2,6 +2,7 @@ package com.example.sceneit.application;
 
 
 import com.example.sceneit.persistence.ActorPersistenceStub;
+import com.example.sceneit.persistence.DirectorPersistenceStub;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.persistence.TagPersistenceStub;
 
@@ -13,7 +14,11 @@ public class Services {
     //creates the service the first time, then hands it to every screen the same one
     public static synchronized MovieService getMovieService(){
         if(movieService == null){
-            movieService = new MovieService(new MoviePersistenceStub(new TagPersistenceStub(), new ActorPersistenceStub()));
+            //one of each stub, shared so movie service and movie stub use the same data
+            TagPersistenceStub tags = new TagPersistenceStub();
+            ActorPersistenceStub actors = new ActorPersistenceStub();
+            DirectorPersistenceStub directors = new DirectorPersistenceStub();
+            movieService = new MovieService(new MoviePersistenceStub(tags, actors, directors), tags, actors, directors);
         }
 
         return movieService;
