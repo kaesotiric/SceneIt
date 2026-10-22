@@ -1,6 +1,6 @@
-package com.example.sceneit.application;
+package com.example.sceneit.business.services;
 
-import com.example.sceneit.domain.entities.UserList;
+import com.example.sceneit.business.domain.entities.UserList;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
 import java.util.List;

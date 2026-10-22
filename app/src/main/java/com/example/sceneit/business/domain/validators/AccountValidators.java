@@ -1,6 +1,6 @@
-package com.example.sceneit.domain.validators;
+package com.example.sceneit.business.domain.validators;
 
-import com.example.sceneit.domain.AccountValidationException;
+import com.example.sceneit.business.domain.AccountValidationException;
 
 public class AccountValidators
 {

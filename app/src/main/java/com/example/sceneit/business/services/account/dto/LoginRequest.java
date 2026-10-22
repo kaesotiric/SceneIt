@@ -1,4 +1,4 @@
-package com.example.sceneit.application.account.dto;
+package com.example.sceneit.business.services.account.dto;
 
 public class LoginRequest {
 

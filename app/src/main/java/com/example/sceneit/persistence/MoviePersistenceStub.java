@@ -1,8 +1,8 @@
 package com.example.sceneit.persistence;
 
-import com.example.sceneit.domain.entities.Actor;
-import com.example.sceneit.domain.entities.Movie;
-import com.example.sceneit.domain.entities.MovieTag;
+import com.example.sceneit.business.domain.entities.Actor;
+import com.example.sceneit.business.domain.entities.Movie;
+import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.persistence.interfaces.ActorPersistence;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 import com.example.sceneit.persistence.interfaces.TagPersistence;

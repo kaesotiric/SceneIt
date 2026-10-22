@@ -4,6 +4,8 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
+import com.example.sceneit.business.domain.entities.Account;
+
 public class AccountTest {
 
     @Test

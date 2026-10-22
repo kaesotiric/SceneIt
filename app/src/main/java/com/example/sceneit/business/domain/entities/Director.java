@@ -1,4 +1,4 @@
-package com.example.sceneit.domain.entities;
+package com.example.sceneit.business.domain.entities;
 
 public class Director {
     private long directorId;

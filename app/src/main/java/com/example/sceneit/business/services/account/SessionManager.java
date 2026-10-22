@@ -1,6 +1,6 @@
-package com.example.sceneit.application.account;
+package com.example.sceneit.business.services.account;
 
-import com.example.sceneit.application.account.dto.AccountInfo;
+import com.example.sceneit.business.services.account.dto.AccountInfo;
 
 /**
  * This class manages the login session.

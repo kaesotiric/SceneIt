@@ -6,6 +6,8 @@ import java.time.Duration;
 
 import static org.junit.Assert.*;
 
+import com.example.sceneit.business.domain.entities.Movie;
+
 public class MovieTest {
 
     @Test

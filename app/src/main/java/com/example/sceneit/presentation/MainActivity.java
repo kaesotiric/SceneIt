@@ -8,8 +8,8 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.sceneit.domain.entities.Movie;
-import com.example.sceneit.application.MovieService;
+import com.example.sceneit.business.domain.entities.Movie;
+import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.persistence.ActorPersistenceStub;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.R;

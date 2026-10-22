@@ -1,4 +1,4 @@
-package com.example.sceneit.domain;
+package com.example.sceneit.business.domain;
 
 //A special exception class for when a user breaks a rule for creating reviews
 public class ReviewValidationException extends RuntimeException

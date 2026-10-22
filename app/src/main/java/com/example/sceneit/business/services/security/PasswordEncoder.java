@@ -1,4 +1,4 @@
-package com.example.sceneit.application.security;
+package com.example.sceneit.business.services.security;
 
 import java.security.MessageDigest;
 import java.security.SecureRandom;

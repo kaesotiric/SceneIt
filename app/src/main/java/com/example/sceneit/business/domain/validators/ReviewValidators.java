@@ -1,6 +1,6 @@
-package com.example.sceneit.domain.validators;
+package com.example.sceneit.business.domain.validators;
 
-import com.example.sceneit.domain.ReviewValidationException;
+import com.example.sceneit.business.domain.ReviewValidationException;
 
 public class ReviewValidators {
     public static final int RATING_MIN = 1;

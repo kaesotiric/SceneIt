@@ -4,6 +4,8 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
+import com.example.sceneit.business.services.security.PasswordEncoder;
+
 import java.util.Base64;
 
 public class PasswordEncoderTest {
