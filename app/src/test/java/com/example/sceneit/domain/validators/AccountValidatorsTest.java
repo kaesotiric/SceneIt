@@ -132,9 +132,7 @@ public class AccountValidatorsTest {
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pas2s1:23"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw(";Pas2s123;"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("P@s32s123"));
-
     }
-
     @Test
     public void validateUsername_shouldRejectShortUsername()
     {
@@ -145,6 +143,18 @@ public class AccountValidatorsTest {
         assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("   "));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("l0l"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("_!_"));
+    }
+
+    @Test
+    public void validatePassword_shouldRejectShortPassword()
+    {
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw(""));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("  "));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("      "));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass123"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("-lock1-"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("102930"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("a".repeat(AccountValidators.PASS_MIN_CHARS-1)));
     }
 
     @Test

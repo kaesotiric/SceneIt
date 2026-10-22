@@ -6,6 +6,7 @@ public class ReviewValidators {
     public static final int RATING_MIN = 1;
     public static final int RATING_MAX = 5;
 
+
     //We should probably have a max threshold for a review
     //Similar applications have a techincal threshold of 100k characters
     //But at most like 10k chars ~= 2k words which is more than enough (imo)
