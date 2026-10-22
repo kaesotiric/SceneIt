@@ -7,8 +7,8 @@ public class AccountValidators
 
     //Hard-coded illegal values for account creation. This helps with security
     //CharSequence to use the method conttains()
-    public static final String[] ILLEGAL_CHARS = {"", " ", "\\",
-            " ' ", " \" ", ",", "/", ":", ";", "`", ".", "(",
+    public static final String[] ILLEGAL_CHARS = {" ", "\\",
+            "'", "\"", "," , "/", ":", ";", "`", ".", "(",
             "{", "[", ")", "}", "]", "@", "="};
 
     //Bounds for minimum and maximum characters when creating an account
