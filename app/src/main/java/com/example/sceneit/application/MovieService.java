@@ -1,6 +1,9 @@
 package com.example.sceneit.application;
 
+import com.example.sceneit.domain.entities.Actor;
+import com.example.sceneit.domain.entities.Director;
 import com.example.sceneit.domain.entities.Movie;
+import com.example.sceneit.domain.entities.MovieTag;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.persistence.interfaces.ActorPersistence;
 import com.example.sceneit.persistence.interfaces.DirectorPersistence;
@@ -43,6 +46,21 @@ public class MovieService {
     // Returns all the movies from our fake db
     public List<Movie> getAllMovies(){
         return moviePersistence.getAllMovies();
+    }
+    public Movie getMovieById(long movieId){
+        return moviePersistence.getMovieById(movieId);
+    }
+    public List<Movie> getMoviesByDirectorId(long directorId){
+        return moviePersistence.getMoviesByDirectorId(directorId);
+    }
+    public List<MovieTag> getGenreByMovieId(long movieId){
+        return moviePersistence.getGenreByMovieId(movieId);
+    }
+    public List<Director> getDirectorsByMovieId(long movieId){
+        return moviePersistence.getDirectorsByMovieId(movieId);
+    }
+    public List<Actor> getActorsByMovieId(long movieId){
+        return moviePersistence.getActorsByMovieId(movieId);
     }
 
 

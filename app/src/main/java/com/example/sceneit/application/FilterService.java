@@ -13,9 +13,9 @@ public class FilterService {
     }
 
     public List<Movie> filterByActor(String actor) {
-        return moviePersistence.getActorsByMovie(actor);
+        return moviePersistence.getMovieByActor(actor);
     }
-
+    // For now tag will be a keyboard input from user and will change to a selectable tag in I2
     public List<Movie> filterByGenre(String tag) {
         return moviePersistence.getByGenres(tag);
     }
