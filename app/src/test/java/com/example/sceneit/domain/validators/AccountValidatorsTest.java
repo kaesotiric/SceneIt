@@ -135,6 +135,4 @@ public class AccountValidatorsTest {
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("P@ss123"));
 
     }
-
-
 }
