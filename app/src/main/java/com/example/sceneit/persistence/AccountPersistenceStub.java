@@ -1,23 +1,29 @@
 package com.example.sceneit.persistence;
 
-import com.example.sceneit.domain.Account;
+import com.example.sceneit.domain.entities.Account;
+import com.example.sceneit.persistence.interfaces.AccountPersistence;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class AccountPersistenceStub implements AccountPersistence{
+public class AccountPersistenceStub implements AccountPersistence {
     private final List<Account> accounts;
 
+    private Long id;
+
     public AccountPersistenceStub() {
+        id = 2L; //accounts for the 2 added accounts
         this.accounts = new ArrayList<>();
-        accounts.add(new Account(1, "Dr Robotnik", "Eggman", "abc123"));
-        accounts.add(new Account(2, "Tony", "The tiger", "password"));
+        accounts.add(new Account(1L, "Dr Robotnik", "Eggman", "abc123"));
+        accounts.add(new Account(2L, "Tony", "The tiger", "password"));
     }
 
     @Override
-    public Account insert(Account newAccount) {
-        accounts.add(newAccount);
-        return newAccount;
+    public Long insert(Account newAccount) {
+        id++; //starts at one less than desired id so this makes it correct
+        Account persistedAccount = new Account(id, newAccount.getUsername(), newAccount.getNickname(), newAccount.getPasswordHash());
+        accounts.add(persistedAccount);
+        return id;
     }
 
     @Override
