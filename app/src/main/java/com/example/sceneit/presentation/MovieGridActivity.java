@@ -1,6 +1,8 @@
 package com.example.sceneit.presentation;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.GridView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,20 +15,25 @@ import java.util.List;
 
 public class MovieGridActivity extends AppCompatActivity {
 
-    //android calls this when the screen is built
+    //android calls this when the screen is built.
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
 
-        //ask the composition root for the movie service, never created stubs here
+        //ask the composition root for the movie service, never created stubs here.
         List<Movie> movies = Services.getMovieService().getAllMovies();
 
-        //find the gri in the layout by its id
+        //find the gri in the layout by its id.
         GridView movieGrid = findViewById(R.id.movieGrid);
 
-        // the adapter turns each movie into a cell, the grid shows them
+        // the adapter turns each movie into a cell, the grid shows them.
         movieGrid.setAdapter(new MovieGridAdapter(this,movies));
+
+        //opens the sign-in screen on top of the grid.
+        Button openSignInButton = findViewById(R.id.openSignInButton);
+        openSignInButton.setOnClickListener(v->
+                startActivity(new Intent(this, SignInActivity.class)));
 
     }
 

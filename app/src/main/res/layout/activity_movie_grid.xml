@@ -8,6 +8,16 @@
     <!-- pulls in view_header.xml as if it were written here -->
     <include layout="@layout/view_header" />
 
+    <!-- the sign-in button in the grid page. layout_gravity end pushes the button to the right  -->
+    <Button
+        android:id="@+id/openSignInButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginTop="8dp"
+        android:text="@string/sign_in"
+        />
+
     <!-- the "Feature films" title  -->
     <TextView
         android:layout_width="wrap_content"

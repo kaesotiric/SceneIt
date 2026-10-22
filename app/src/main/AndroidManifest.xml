@@ -26,6 +26,10 @@
 
         </activity>
 
+        <activity
+            android:name=".presentation.SignInActivity"
+            android:exported="false"/>
+
     </application>
 
 </manifest>

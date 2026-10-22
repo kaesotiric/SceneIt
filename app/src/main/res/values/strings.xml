@@ -2,4 +2,7 @@
     <string name="app_name">SceneIt</string>
     <string name="poster_description">Movie Poster</string>
     <string name="featured_films">Featured films</string>
+    <string name="sign_in">Sign in</string>
+    <string name="username_hint">Username</string>
+    <string name="password_hint">Password</string>
 </resources>
