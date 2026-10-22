@@ -5,8 +5,8 @@ import com.example.sceneit.domain.AccountValidationException;
 public class AccountValidators
 {
 
-    // Hard-coded illegal values for account creation. This helps with security
-    // CharSequence to use the method conttains()
+    //Hard-coded illegal values for account creation. This helps with security
+    //CharSequence to use the method conttains()
     public static final String[] ILLEGAL_CHARS = {" ", "\\",
             "'", "\"", "," , "/", ":", ";", "`", ".", "(",
             "{", "[", ")", "}", "]", "@", "="};
