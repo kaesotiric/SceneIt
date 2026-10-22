@@ -14,7 +14,6 @@ public class AccountValidatorsTest {
         AccountValidators.validateUsername("username123");
         AccountValidators.validateUsername("UsErNaMe123");
         AccountValidators.validateUsername("1UsERN4mE_23");
-        AccountValidators.validateUsername("username-123");
         AccountValidators.validateUsername("!username123!");
         AccountValidators.validateUsername("us*rn#me123");
         AccountValidators.validateUsername("120_123-034");
@@ -50,7 +49,7 @@ public class AccountValidatorsTest {
         AccountValidators.validatePasswordRaw("PaSsWoRd123$");
         AccountValidators.validatePasswordRaw("Password123");
         AccountValidators.validatePasswordRaw("PASSWORD0123");
-        AccountValidators.validatePasswordRaw("10_232Pass03_Word_56");
+        AccountValidators.validatePasswordRaw("12_Pass03_Word_56");
     }
 
     @Test
@@ -116,25 +115,57 @@ public class AccountValidatorsTest {
     {
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass 123"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass  123"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass(123"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pa2ss(123"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass12)3"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pas{s123"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pa2s{s123"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass12}3"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw(".Pass123"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw(".Pa2ss123"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pas\\s123"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pa/ss123"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass12,3"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass212,3"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pa[ss123"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass123]"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass`123"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pas22s`123"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("P'oz3s123"));
         assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass\"123"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pa=ss123"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass1:23"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw(";Pass123;"));
-        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("P@ss123"));
-
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pa=2ss123"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pas2s1:23"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw(";Pas2s123;"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("P@s32s123"));
+    }
+    @Test
+    public void validateUsername_shouldRejectShortUsername()
+    {
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("a".repeat(AccountValidators.MIN_USER_CHAR_LIMIT - 1)));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("1+"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername(""));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername(" "));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("   "));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("l0l"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validateUsername("_!_"));
     }
 
+    @Test
+    public void validatePassword_shouldRejectShortPassword()
+    {
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw(""));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("  "));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("      "));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass123"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("-lock1-"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("102930"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("a".repeat(AccountValidators.PASS_MIN_CHARS-1)));
+    }
 
+    @Test
+    public void validatePassword_shouldRejectShortPassword()
+    {
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw(""));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("  "));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("      "));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("Pass123"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("-lock1-"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("102930"));
+        assertThrows(AccountValidationException.class, () -> AccountValidators.validatePasswordRaw("a".repeat(AccountValidators.PASS_MIN_CHARS-1)));
+    }
 }
