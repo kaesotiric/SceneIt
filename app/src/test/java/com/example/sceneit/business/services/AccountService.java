@@ -1,4 +1,4 @@
-package com.example.sceneit.application;
+package com.example.sceneit.business.services;
 
 public class AccountService {
 

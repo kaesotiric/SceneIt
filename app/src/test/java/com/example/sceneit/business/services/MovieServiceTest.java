@@ -1,10 +1,9 @@
-package com.example.sceneit.application;
+package com.example.sceneit.business.services;
 import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
 import com.example.sceneit.business.domain.entities.Movie;
-import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.persistence.ActorPersistenceStub;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.persistence.TagPersistenceStub;
