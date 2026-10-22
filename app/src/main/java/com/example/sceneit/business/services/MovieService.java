@@ -1,4 +1,4 @@
-package com.example.sceneit.business;
+package com.example.sceneit.business.services;
 
 import com.example.sceneit.business.domain.entities.Movie;
 import com.example.sceneit.persistence.MoviePersistenceStub;
