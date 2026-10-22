@@ -1,4 +1,4 @@
-package com.example.sceneit.business.account;
+package com.example.sceneit.business.session;
 
 import com.example.sceneit.business.account.dto.AccountInfo;
 

@@ -7,6 +7,7 @@ import com.example.sceneit.business.account.dto.LoginRequest;
 import com.example.sceneit.business.security.PasswordEncoder;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.domain.validators.AccountValidators;
+import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 
 import java.util.Objects;
