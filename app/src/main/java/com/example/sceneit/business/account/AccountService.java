@@ -1,10 +1,10 @@
-package com.example.sceneit.business.services.account;
+package com.example.sceneit.business.account;
 
-import com.example.sceneit.business.services.ListService;
-import com.example.sceneit.business.services.account.dto.AccountInfo;
-import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
-import com.example.sceneit.business.services.account.dto.LoginRequest;
-import com.example.sceneit.business.services.security.PasswordEncoder;
+import com.example.sceneit.business.ListService;
+import com.example.sceneit.business.account.dto.AccountInfo;
+import com.example.sceneit.business.account.dto.CreateAccountRequest;
+import com.example.sceneit.business.account.dto.LoginRequest;
+import com.example.sceneit.business.security.PasswordEncoder;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.domain.validators.AccountValidators;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;

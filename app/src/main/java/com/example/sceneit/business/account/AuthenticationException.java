@@ -1,4 +1,4 @@
-package com.example.sceneit.business.services.account;
+package com.example.sceneit.business.account;
 
 /**
  * Exception that should be thrown when authentication encounters some error.<br/>

@@ -4,7 +4,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
-import com.example.sceneit.business.services.security.PasswordEncoder;
+import com.example.sceneit.business.security.PasswordEncoder;
 
 import java.util.Base64;
 

@@ -1,4 +1,4 @@
-package com.example.sceneit.business.services.account.dto;
+package com.example.sceneit.business.account.dto;
 
 /**
  * Holds the data required to register an account
