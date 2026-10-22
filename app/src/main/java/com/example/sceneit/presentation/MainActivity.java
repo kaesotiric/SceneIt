@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.sceneit.business.domain.entities.Movie;
 import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.persistence.ActorPersistenceStub;
+import com.example.sceneit.persistence.DirectorPersistenceStub;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.R;
 import com.example.sceneit.persistence.TagPersistenceStub;
@@ -31,7 +32,7 @@ public class MainActivity extends AppCompatActivity {
 //        });
 
         LinearLayout movieContainer = findViewById(R.id.movieContainer);
-        MovieService movieService = new MovieService(new MoviePersistenceStub(new TagPersistenceStub(), new ActorPersistenceStub()) {
+        MovieService movieService = new MovieService(new MoviePersistenceStub(new TagPersistenceStub(), new ActorPersistenceStub(), new DirectorPersistenceStub()) {
         });
 
         loginButton.setOnClickListener(v -> {
