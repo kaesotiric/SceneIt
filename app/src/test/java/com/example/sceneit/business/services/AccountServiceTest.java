@@ -30,8 +30,8 @@ public class AccountServiceTest {
 
     @Before
     public void setUp(){
-        accountPersistence = new AccountPersistenceStub();
         passwordEncoder = new PasswordEncoder();
+        accountPersistence = new AccountPersistenceStub(passwordEncoder);
         sessionManager = new SessionManager();
         movieListPersistence = new MovieListPersistenceStub();
         listService = new ListService(movieListPersistence);
