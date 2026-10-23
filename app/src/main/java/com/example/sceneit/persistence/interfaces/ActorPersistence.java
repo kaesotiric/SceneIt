@@ -7,5 +7,4 @@ import java.util.Map;
 
 public interface ActorPersistence {
     List<Actor> getAllActors();
-    Map<Long, List<Actor>> getActorsFromMovie(List<Long> movieId);
 }

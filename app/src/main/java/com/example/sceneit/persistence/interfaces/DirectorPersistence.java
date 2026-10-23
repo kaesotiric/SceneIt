@@ -7,5 +7,4 @@ import java.util.Map;
 
 public interface DirectorPersistence {
     List<Director> getAllDirectors();
-    Map<Long, List<Director>> getDirectorsFromMovie(List<Long> movieId);
 }

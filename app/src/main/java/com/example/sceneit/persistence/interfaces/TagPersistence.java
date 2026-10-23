@@ -7,5 +7,4 @@ import java.util.Map;
 
 public interface TagPersistence {
     List<MovieTag> getAllTags();
-    Map<Long, List<MovieTag>> getGenreFromMovie(List<Long> movieIds);
 }
