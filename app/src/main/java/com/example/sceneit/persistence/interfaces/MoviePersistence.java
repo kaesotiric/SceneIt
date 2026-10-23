@@ -21,6 +21,7 @@ public interface MoviePersistence {
 
     List<MovieTag>getGenreByMovieId(long movieId);
     List<Actor>getActorsByMovieId(long movieId);
+    List<Movie> getMoviesByDirectorName(String directorName);
 
 
 }
