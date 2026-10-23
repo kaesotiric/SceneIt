@@ -5,6 +5,7 @@ import com.example.sceneit.persistence.interfaces.MoviePersistence;
 
 import java.util.List;
 
+// TO:DO Change name to MovieSearchService so after I2, this will search and filter
 public class FilterService {
     private final MoviePersistence moviePersistence;
 
@@ -20,12 +21,9 @@ public class FilterService {
         return moviePersistence.getByGenres(tag);
     }
 
-//    public List<Movie> filterByRating(float rating){
-//        return moviePersistenceStub.getByRating(rating);
-//    }
-
-    // TO DO: After persistence for Director is created
-//    public List<Movie> filterByDirector(String directorName) {
-//    }
+    // No usage yet till I2
+    public List<Movie> filterByDirector(String directorName) { // Change name later to searchByDirectorName
+        return moviePersistence.getMoviesByDirectorName(directorName);
+    }
 
 }

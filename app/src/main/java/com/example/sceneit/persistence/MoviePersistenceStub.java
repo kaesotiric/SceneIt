@@ -8,7 +8,6 @@ import com.example.sceneit.persistence.interfaces.ActorPersistence;
 import com.example.sceneit.persistence.interfaces.DirectorPersistence;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 import com.example.sceneit.persistence.interfaces.TagPersistence;
-import java.util.Objects;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -27,9 +26,9 @@ public class MoviePersistenceStub implements MoviePersistence {
 
     public MoviePersistenceStub(TagPersistence tagPersistence, ActorPersistence actorPersistence,
                                 DirectorPersistence directorPersistence) {
-        this.tagPersistence = Objects.requireNonNull(tagPersistence);
-        this.actorPersistence = Objects.requireNonNull(actorPersistence);
-        this.directorPersistence = Objects.requireNonNull(directorPersistence);
+        this.tagPersistence = tagPersistence;
+        this.actorPersistence = actorPersistence;
+        this.directorPersistence = directorPersistence;
         this.movies = new ArrayList<>();
 
         this.movieTags = new HashMap<>();
@@ -40,23 +39,23 @@ public class MoviePersistenceStub implements MoviePersistence {
 
         // Hardcoded Movies!!
         movies.add(new Movie(
-                1L, "Interstellar", 1L, Duration.ofMinutes(169), // Id, Title, Director, duration
+                1L, "Interstellar", 1L, Duration.ofHours(1), // Id, Title, Director, duration
                 "A group of astronauts travels through a wormhole to find a new home for humanity."// PlotSummary
         ));
 
         movies.add(new Movie(
-                2L, "Inception", 1L, Duration.ofMinutes(148),
+                2L, "Inception", 1L, 148.0f,
                 "A thief enters people's dreams to steal secrets."
         ));
 
         movies.add(new Movie(
-                3L, "Titanic", 2L,  Duration.ofMinutes(195),
+                3L, "Titanic", 2L, 195.0f,
                 "Two passengers from different social classes fall in love aboard the Titanic."
 
         ));
 
         movies.add(new Movie(
-                4L, "Barbie", 3L, Duration.ofMinutes(114),
+                4L, "Barbie", 3L, 114.0f,
                 "Barbie leaves Barbieland and discovers the real world."
         ));
 
@@ -75,7 +74,7 @@ public class MoviePersistenceStub implements MoviePersistence {
          * Connect each movie to actors using another HashMap
          * The key is movie ID and the value is a list of actors appearing in that movie
          * We are using actor names as Strings for now to keep the stub simple
-         * In I2, this relationship is gonna be represented using an Actor table
+         * Later, we could give actors unique IDs and create a MovieActor relationship table
          * This keeps cast information separate from Movie while still allowing us to retrieve it by movie ID
          */
 
@@ -88,7 +87,6 @@ public class MoviePersistenceStub implements MoviePersistence {
         movieActors.put(4L, new ArrayList<>(Arrays.asList(9L, 10L, 11L))); // Barbie - Margot Robbie, Ryan Gosling, America Ferrera
     }
 
-    @Override
     public Movie getMovieById(long movieId) {
         for (Movie movie : movies) {
             if (movie.getMovieId() == movieId) {
@@ -97,15 +95,13 @@ public class MoviePersistenceStub implements MoviePersistence {
         }
         return null; // Change to NoMovieFoundException error later
     }
-    @Override
-    public List<Movie> getAllMovies() {
 
-        return new ArrayList<>(movies); // Returns a copy
+    public List<Movie> getAllMovies() {
+        return this.movies;
     }
 
-
-    @Override
-    public List<MovieTag> getGenreByMovieId(long movieId) { // Retrieves all genres associated with a specific movie ID
+    // Retrieves all genres associated with a specific movie ID
+    public List<MovieTag> getGenreByMovieId(long movieId) {
         List<MovieTag> results = new ArrayList<>();
         List<Long> genreIds = movieTags.get(movieId); // Gets the list of genre IDs associated with given movieID
         if (genreIds == null) {
@@ -120,7 +116,6 @@ public class MoviePersistenceStub implements MoviePersistence {
         return results;
 
     }
-    @Override
     public List<Movie> getByGenres(String genre) { // A MovieTag is passed somewhere and converted to a string
         List<Movie> results = new ArrayList<>();
         long genreId = -1;
@@ -144,7 +139,6 @@ public class MoviePersistenceStub implements MoviePersistence {
         return results;
     }
 
-    @Override
     public List<Movie> getMovieByActor(String actorName) {
         List<Movie> results = new ArrayList<>();
         long actorId = -1;
@@ -162,8 +156,9 @@ public class MoviePersistenceStub implements MoviePersistence {
         }
         return results;
     }
-    @Override
-    public List<Movie> getMoviesByDirectorId(long directorId) { // Retrieves all movies directed by the specified director id
+
+    // Retrieves all movies directed by the specified director id
+    public List<Movie> getMoviesByDirectorId(long directorId) {
         List<Movie> results = new ArrayList<>();
 
         for (Movie movie : movies) {
@@ -171,10 +166,10 @@ public class MoviePersistenceStub implements MoviePersistence {
                 results.add(movie);
             }
         }
+
         return results;
     }
 
-    @Override
     public List<Actor> getActorsByMovieId(long movieId) {
         List<Actor> results = new ArrayList<>();
         List<Long> actorIds = movieActors.get(movieId); // Gets the list of actor IDs associated with given movieID
@@ -190,24 +185,29 @@ public class MoviePersistenceStub implements MoviePersistence {
         return results;
 
     }
-    @Override
-    public List<Director> getDirectorsByMovieId(long movieId) { // Retrieves all directors associated with a specific movie ID
+
+    // Retrieves all directors associated with a specific movie ID
+    public List<Director> getDirectorsByMovieId(long movieId) {
         List<Director> results = new ArrayList<>();
 
-        Movie movie = getMovieById(movieId); // Gets movie associated w ID
-        if(movie == null) {
-            return results; // Empty
-        }
-        long directorId = movie.getDirectorId(); // Gets director ID with associated movie
+        // Iterates through all movies to find the matching movie ID
+        for (Movie movie : movies) {
+            if (movie.getMovieId() == movieId) {
+                long directorId = movie.getDirectorId(); // Gets the director ID associated with movie
 
-        for (Director director : directorPersistence.getAllDirectors()) { // Iterates through all available directors
-            if (director.getDirectorId() == directorId) {
-                results.add(director); // Adds the matching director
+                for (Director director : directorPersistence.getAllDirectors()) { // Iterates through all available directors
+                    if (director.getDirectorId() == directorId) {
+                        results.add(director); // Adds the matching director
+                    }
+                }
             }
         }
 
         return results; // Returns the directors associated with the movie
     }
+
+    // Retrieves all genres associated with a specific movie ID
+
 
 }
 
