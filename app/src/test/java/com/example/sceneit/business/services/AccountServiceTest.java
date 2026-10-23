@@ -82,6 +82,15 @@ public class AccountServiceTest {
     }
 
     @Test
+    public void createAccount_shouldThrowIllegalArgumentException_whenUsernameAlreadyExists(){
+        Account account = new Account(null, "username", "nickname", "password123");
+        accountPersistence.insert(account);
+        CreateAccountRequest createAccountRequest = new CreateAccountRequest(account.getUsername(), account.getNickname(), account.getPasswordHash());
+
+        assertThrows(IllegalArgumentException.class, () -> accountService.createAccount(createAccountRequest));
+    }
+
+    @Test
     public void isUsernameTaken_shouldReturnTrue_whenUsernameExists(){
         Account account = new Account(null, "username", "nickname", "password123");
         accountPersistence.insert(account);
@@ -134,9 +143,7 @@ public class AccountServiceTest {
     public void login_shouldThrowAuthenticationException_whenUsernameNotFound(){
         LoginRequest loginRequest = new LoginRequest("NeverExistedUsername", "password123");
 
-        AuthenticationException authenticationException = assertThrows(
-                AuthenticationException.class,
-                () -> accountService.login(loginRequest));
+        assertThrows(AuthenticationException.class, () -> accountService.login(loginRequest));
     }
 
     @Test
@@ -146,9 +153,7 @@ public class AccountServiceTest {
         accountService.logout();
         LoginRequest loginRequest = new LoginRequest(createAccountRequest.getUsername(), "thisIsTheWrongPassword");
 
-        AuthenticationException authenticationException = assertThrows(
-                AuthenticationException.class,
-                () -> accountService.login(loginRequest));
+        assertThrows(AuthenticationException.class, () -> accountService.login(loginRequest));
     }
 
     @Test
