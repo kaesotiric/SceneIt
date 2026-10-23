@@ -71,7 +71,7 @@ public class PasswordEncoder {
      * @see java.security.MessageDigest
      */
     public boolean matches(String rawPassword, String encodedPassword){
-        // parts[] = { hashAlgorithm, numIterations, encodedSalt, encodedPassword }
+        // for reference: parts[] = { hashAlgorithm, numIterations, encodedSalt, encodedPassword }
         String[] parts = encodedPassword.split("\\" + SEPARATOR);
         int iterations = Integer.parseInt(parts[1]);
         byte[] salt = Base64.getDecoder().decode(parts[2]);
