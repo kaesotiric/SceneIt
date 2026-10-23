@@ -11,8 +11,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
-import com.example.sceneit.application.account.dto.CreateAccountRequest;
-import com.example.sceneit.domain.AccountValidationException;
+import com.example.sceneit.business.domain.AccountValidationException;
+import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
+
 
 public class CreateAccountActivity extends AppCompatActivity {
     // android calls this as well when the screen is built

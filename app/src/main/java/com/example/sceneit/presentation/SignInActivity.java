@@ -11,9 +11,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
-import com.example.sceneit.application.account.AuthenticationException;
-import com.example.sceneit.application.account.dto.LoginRequest;
-import com.example.sceneit.domain.AccountValidationException;
+import com.example.sceneit.business.domain.AccountValidationException;
+import com.example.sceneit.business.services.account.AuthenticationException;
+import com.example.sceneit.business.services.account.dto.LoginRequest;
 
 public class SignInActivity extends AppCompatActivity {
     //this gets called when the screen is built
