@@ -31,6 +31,13 @@ public class MovieGridActivity extends AppCompatActivity {
 
         // the adapter turns each movie into a cell, the grid shows them.
         movieGrid.setAdapter(new MovieGridAdapter(this, movies));
+
+        //tapping a poster opens its detailed screen, and passes which movie was tapped
+        movieGrid.setOnItemClickListener((parent, view, position, id) -> {
+            Intent intent = new Intent(this,MovieDetailsActivity.class);
+            intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, movies.get(position).getMovieId());
+            startActivity(intent);
+        });
     }
 
 
