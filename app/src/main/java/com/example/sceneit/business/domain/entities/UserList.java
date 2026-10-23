@@ -1,8 +1,5 @@
 package com.example.sceneit.business.domain.entities;
 
-import java.util.ArrayList;
-import java.util.List;
-
 // Do not change name to List
 public class UserList {
     private long listId;
