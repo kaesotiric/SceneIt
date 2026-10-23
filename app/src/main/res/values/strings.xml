@@ -16,5 +16,10 @@
     <string name="no_account">No account? Create one</string>
     <string name="create_account">Create Account</string>
 
+    <!-- movie details -->
+    <string name="directed_by">Directed by %1$s</string>
+    <string name="runtime">%1$dh %2$dm</string>
+    <string name="plot_label">Plot</string>
+    <string name="cast_label">Cast</string>
 
 </resources>

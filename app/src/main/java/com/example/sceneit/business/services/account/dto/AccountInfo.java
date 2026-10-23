@@ -1,5 +1,9 @@
 package com.example.sceneit.business.services.account.dto;
 
+/**
+ * Holds insensitive data of a user/<br/>
+ * Should be used after account creation or login to maintain the user's session.
+ */
 public class AccountInfo {
 
     private final long id;
