@@ -10,6 +10,7 @@ import com.example.sceneit.application.account.dto.AccountInfo;
 import com.example.sceneit.application.account.dto.CreateAccountRequest;
 import com.example.sceneit.application.security.PasswordEncoder;
 import com.example.sceneit.domain.AccountValidationException;
+import com.example.sceneit.domain.entities.Account;
 import com.example.sceneit.persistence.AccountPersistenceStub;
 import com.example.sceneit.persistence.MovieListPersistenceStub;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
@@ -75,6 +76,20 @@ public class AccountServiceTest {
                 AccountValidationException.class,
                 () -> accountService.createAccount(createAccountRequest));
         assertEquals(AccountValidationException.Field.PASS_HASH, accountValidationException.getField());
+    }
+
+    @Test
+    public void isUsernameTaken_shouldReturnTrue_whenUsernameExists(){
+        Account account = new Account(null, "username", "nickname", "password123");
+        accountPersistence.insert(account);
+        boolean result = accountService.isUsernameTaken(account.getUsername());
+        assertTrue(result);
+    }
+
+    @Test
+    public void isUsernameTaken_shouldReturnFalse_whenUsernameDoesNotExist(){
+        boolean result = accountService.isUsernameTaken("NeverExistedUsername");
+        assertFalse(result);
     }
 
 }
