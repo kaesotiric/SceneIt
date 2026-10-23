@@ -1,14 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:padding="16dp">
 
     <!-- pulls in view_header.xml as if it were written here -->
     <include layout="@layout/view_header" />
 
-    <!-- the "Feature films" title  -->
+    <!-- the account row: greeting on the left ( only when logged in),
+    sign-in or log out button on the right -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!--weight 1 fills the leftover space, which keeps the button on the right -->
+        <TextView
+            android:id="@+id/greetingText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:textStyle="italic"/>
+
+        <!-- the sign-in or log out button in the grid page, depending on who's logged in. -->
+        <Button
+            android:id="@+id/accountButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sign_in" />
+
+    </LinearLayout>
+
+    <!-- the thin blue line  -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:background="@color/scene_blue" />
+
+    <!-- the "Featured films" title  -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -16,18 +51,16 @@
         android:text="@string/featured_films"
         android:textColor="@color/scene_blue"
         android:textSize="20sp"
-        android:textStyle="bold"/>
+        android:textStyle="bold" />
 
     <!-- Movie Grid view. 3 posters per row, with a gap below the title and gaps between cells -->
     <GridView
         android:id="@+id/movieGrid"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:numColumns="3"
         android:layout_marginTop="12dp"
         android:horizontalSpacing="8dp"
-        android:verticalSpacing="12dp"
-    />
-
+        android:numColumns="3"
+        android:verticalSpacing="12dp" />
 
 </LinearLayout>

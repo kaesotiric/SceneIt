@@ -1,16 +1,22 @@
 package com.example.sceneit.application;
 
-
+import com.example.sceneit.business.security.PasswordEncoder;
+import com.example.sceneit.business.services.ListService;
 import com.example.sceneit.business.services.MovieService;
+import com.example.sceneit.business.services.account.AccountService;
+import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.AccountPersistenceStub;
 import com.example.sceneit.persistence.ActorPersistenceStub;
 import com.example.sceneit.persistence.DirectorPersistenceStub;
+import com.example.sceneit.persistence.MovieListPersistenceStub;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.persistence.TagPersistenceStub;
-
 
 // the one place that creates services and selects stub vs real persistence
 public class Services {
     private static MovieService movieService = null;
+    private static SessionManager sessionManager = null;
+    private static AccountService accountService = null;
 
     //creates the service the first time, then hands it to every screen the same one
     public static synchronized MovieService getMovieService(){
@@ -19,10 +25,29 @@ public class Services {
             TagPersistenceStub tags = new TagPersistenceStub();
             ActorPersistenceStub actors = new ActorPersistenceStub();
             DirectorPersistenceStub directors = new DirectorPersistenceStub();
-            movieService = new MovieService(new MoviePersistenceStub(tags, actors, directors), tags, actors, directors);
+            movieService = new MovieService(new MoviePersistenceStub(tags, actors, directors),
+                    tags, actors, directors);
         }
-
         return movieService;
     }
+
+    //one shared session, so every screen agrees on who's logged in
+    public static synchronized SessionManager getSessionManager(){
+        if(sessionManager == null){
+            sessionManager = new SessionManager();
+        }
+        return sessionManager;
+    }
+
+    // account service uses the shared session, so a login is seen by every screen
+    public static synchronized AccountService getAccountService(){
+        if(accountService == null){
+            accountService = new AccountService(new AccountPersistenceStub(),new PasswordEncoder(),
+                    getSessionManager(), new ListService(new MovieListPersistenceStub()));
+        }
+        return accountService;
+    }
+
+
 
 }
