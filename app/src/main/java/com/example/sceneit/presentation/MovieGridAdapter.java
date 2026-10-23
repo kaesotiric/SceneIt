@@ -11,7 +11,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.example.sceneit.R;
-import com.example.sceneit.domain.entities.Movie;
+import com.example.sceneit.business.domain.entities.Movie;
 
 import java.util.List;
 import java.util.Objects;

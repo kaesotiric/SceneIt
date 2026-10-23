@@ -2,7 +2,7 @@ package com.example.sceneit.persistence;
 
 import android.util.ArrayMap;
 
-import com.example.sceneit.domain.entities.Director;
+import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.persistence.interfaces.DirectorPersistence;
 
 import java.util.ArrayList;
