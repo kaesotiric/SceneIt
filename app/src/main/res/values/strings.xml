@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">SceneIt</string>
+    <string name="poster_description">Movie Poster</string>
+    <string name="featured_films">Featured films</string>
 </resources>
