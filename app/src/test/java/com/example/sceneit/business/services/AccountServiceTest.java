@@ -1,18 +1,19 @@
-package com.example.sceneit.application.account;
+package com.example.sceneit.business.services;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
 
-import com.example.sceneit.application.ListService;
-import com.example.sceneit.application.account.dto.AccountInfo;
-import com.example.sceneit.application.account.dto.CreateAccountRequest;
-import com.example.sceneit.application.account.dto.LoginRequest;
-import com.example.sceneit.application.security.PasswordEncoder;
-import com.example.sceneit.domain.AccountValidationException;
-import com.example.sceneit.domain.entities.Account;
-import com.example.sceneit.domain.validators.AccountValidators;
+import com.example.sceneit.business.domain.AccountValidationException;
+import com.example.sceneit.business.domain.entities.Account;
+import com.example.sceneit.business.security.PasswordEncoder;
+import com.example.sceneit.business.services.account.AccountService;
+import com.example.sceneit.business.services.account.AuthenticationException;
+import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
+import com.example.sceneit.business.services.account.dto.LoginRequest;
+import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.AccountPersistenceStub;
 import com.example.sceneit.persistence.MovieListPersistenceStub;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
