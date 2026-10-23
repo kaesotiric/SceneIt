@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <!-- pulls in view_header.xml as if it were written here -->
+    <include layout="@layout/view_header" />
+
+    <!-- the create account title -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/create_account"
+        android:textColor="@color/scene_blue"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        />
+
+    <!-- the username box -->
+    <EditText
+        android:id="@+id/createUsernameInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:minHeight="48dp"
+        android:hint="@string/username_hint"
+        android:textColorHint="@color/hint_grey"
+        android:autofillHints="username"
+        android:inputType="text"
+        />
+
+    <!-- the name other users see, can differ from the username-->
+    <EditText
+        android:id="@+id/createNicknameInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="48dp"
+        android:hint="@string/nickname_hint"
+        android:textColorHint="@color/hint_grey"
+        android:autofillHints="nickname"
+        android:inputType="text"
+        />
+
+    <!-- the password box -->
+    <EditText
+        android:id="@+id/createPasswordInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="48dp"
+        android:hint="@string/password_hint"
+        android:textColorHint="@color/hint_grey"
+        android:autofillHints="newPassword"
+        android:inputType="textPassword"
+        />
+
+    <!-- create account error, hidden until the account creation fails -->
+    <TextView
+        android:id="@+id/createAccountError"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/error_red"
+        android:visibility="gone"
+        />
+
+    <!-- create account button -->
+    <Button
+        android:id="@+id/createAccountButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/create_account"
+        />
+</LinearLayout>

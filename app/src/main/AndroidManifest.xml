@@ -30,6 +30,11 @@
             android:name=".presentation.SignInActivity"
             android:exported="false"/>
 
+        <activity
+            android:name=".presentation.CreateAccountActivity"
+            android:exported="false"/>
+
+
     </application>
 
 </manifest>

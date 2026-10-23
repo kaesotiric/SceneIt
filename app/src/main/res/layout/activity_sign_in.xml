@@ -53,12 +53,23 @@
         android:textColor="@color/error_red"
         android:visibility="gone"/>
 
+    <!-- the sign-in button -->
     <Button
         android:id="@+id/signInButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="@string/sign_in"/>
+
+    <!-- text only button that opens create account screen -->
+    <Button
+        android:id="@+id/openCreateAccountButton"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:text="@string/no_account"/>
 
 
 </LinearLayout>

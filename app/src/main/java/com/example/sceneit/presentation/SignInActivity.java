@@ -1,5 +1,6 @@
 package com.example.sceneit.presentation;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -56,7 +57,10 @@ public class SignInActivity extends AppCompatActivity {
             }
         });
 
-
+        //opens the create account screen on top of the sign in
+        Button openCreateAccountButton = findViewById(R.id.openCreateAccountButton);
+        openCreateAccountButton.setOnClickListener(v->
+                startActivity(new Intent(this,CreateAccountActivity.class)));
 
     }
 
