@@ -11,11 +11,6 @@
         android:theme="@style/Theme.SceneIt">
 
         <activity
-            android:name="com.example.sceneit.presentation.MainActivity"
-            android:exported="false">
-        </activity>
-
-        <activity
             android:name="com.example.sceneit.presentation.MovieGridActivity"
             android:exported="true">
 
@@ -36,7 +31,6 @@
 
         <activity android:name=".presentation.MovieDetailsActivity"
             android:exported="false"/>
-
 
     </application>
 
