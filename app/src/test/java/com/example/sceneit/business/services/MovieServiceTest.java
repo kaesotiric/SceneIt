@@ -11,26 +11,30 @@ import com.example.sceneit.persistence.ActorPersistenceStub;
 import com.example.sceneit.persistence.DirectorPersistenceStub;
 import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.persistence.TagPersistenceStub;
+import com.example.sceneit.persistence.interfaces.ActorPersistence;
+import com.example.sceneit.persistence.interfaces.DirectorPersistence;
+import com.example.sceneit.persistence.interfaces.MoviePersistence;
+import com.example.sceneit.persistence.interfaces.TagPersistence;
 
 import java.util.List;
 
 
 public class MovieServiceTest {
     private MovieService movieService;
-    private MoviePersistenceStub movieDB;
+    private MoviePersistence movieDB;
 
     @Before
     public void setUp() { // Initialize MovieDB dependencies so we don't have to keep rewriting it in each test later
-        TagPersistenceStub tagDB = new TagPersistenceStub();
-        ActorPersistenceStub actorDB = new ActorPersistenceStub();
-        DirectorPersistenceStub directorDB = new DirectorPersistenceStub();
+        TagPersistence tagDB = new TagPersistenceStub();
+        ActorPersistence actorDB = new ActorPersistenceStub();
+        DirectorPersistence directorDB = new DirectorPersistenceStub();
         movieDB = new MoviePersistenceStub(tagDB, actorDB, directorDB);
 
         // Initialize MovieService with its dependencies
         movieService = new MovieService(movieDB, tagDB, actorDB, directorDB);
     }
     @Test
-    public void getAllMoviesTest() {
+    public void getAllMovies_shouldReturnAllMovies() {
         // Tests whether MovieService retrieves all movies from persistence
         // Stub currently has 4 movies
         List<Movie> movies = movieService.getAllMovies();
@@ -67,7 +71,7 @@ public class MovieServiceTest {
     }
 
     @Test
-    public void getMovieByIdTest() {
+    public void getMovieById_shouldReturnMatchingMovie() {
         // Retrieves the movie with ID 1
         Movie movie = movieService.getMovieById(1L);
 
@@ -77,7 +81,7 @@ public class MovieServiceTest {
     }
 
     @Test
-    public void getMovieByIdNotFoundTest() {
+    public void getMovieById_shouldReturnNull_whenMovieNotFound() {
         // Checks that an invalid movie ID returns null
         Movie movie = movieService.getMovieById(999999L);
 
@@ -85,31 +89,19 @@ public class MovieServiceTest {
     }
 
     @Test
-    public void getMoviesByDirectorIdTest() {
+    public void getMoviesByDirectorId_shouldReturnMatchingMovies() {
         // Checks that Christopher Nolan directed Interstellar and Inception
         List<Movie> movies = movieService.getMoviesByDirectorId(1L);
 
         assertNotNull(movies);
         assertEquals(2, movies.size());
 
-        boolean hasInterstellar = false;
-        boolean hasInception = false;
-
-        for (Movie movie: movies) {
-            if (movie.getMovieId() == 1L) {
-                hasInterstellar = true;
-            }
-            if (movie.getMovieId() == 2L) {
-                hasInception = true;
-            }
-        }
-
-        assertTrue(hasInterstellar);
-        assertTrue(hasInception);
+        assertTrue(containsMovie(movies, 1L));
+        assertTrue(containsMovie(movies, 2L));
     }
 
     @Test
-    public void getMoviesByDirectorIdNotFoundTest() {
+    public void getMoviesByDirectorId_shouldReturnEmptyList_whenDirectorNotFound() {
 
         List<Movie> movies = movieService.getMoviesByDirectorId(99L);// Checks that an invalid director ID returns an empty list
 
@@ -118,30 +110,18 @@ public class MovieServiceTest {
     }
 
     @Test
-    public void getGenreByMovieIdTest() {
+    public void getGenreByMovieId_shouldReturnAssociatedGenres() {
         // Checks that Interstellar has Sci-Fi and Adventure genres
         List<MovieTag> genres = movieService.getGenreByMovieId(1L);
 
         assertNotNull(genres);
         assertEquals(2, genres.size());
 
-        boolean hasSciFi = false;
-        boolean hasAdventure = false;
-
-        for (MovieTag genre: genres) {
-            if (genre.getGenre().equals("Sci-Fi")) {
-                hasSciFi = true;
-            }
-            if (genre.getGenre().equals("Adventure")) {
-                hasAdventure = true;
-            }
-        }
-
-        assertTrue(hasSciFi);
-        assertTrue(hasAdventure);
+        assertTrue(containsGenre(genres, "Sci-Fi"));
+        assertTrue(containsGenre(genres, "Adventure"));
     }
     @Test
-    public void getGenreByMovieIdNotFoundTest() {
+    public void getGenreByMovieId_shouldReturnEmptyList_whenMovieNotFound() {
         // Checks if invalid movie ID returns no genres
         List<MovieTag> genres = movieService.getGenreByMovieId(99999L);
 
@@ -150,7 +130,7 @@ public class MovieServiceTest {
     }
 
     @Test
-    public void getDirectorsByMovieIdTest() {
+    public void getDirectorsByMovieId_shouldReturnAssociatedDirector() {
         // Interstellar directed by Christopher Nolan
         List<Director> directors = movieService.getDirectorsByMovieId(1L);
 
@@ -160,7 +140,7 @@ public class MovieServiceTest {
     }
 
     @Test
-    public void getDirectorsByMovieIdNotFoundTest() {
+    public void getDirectorsByMovieId_shouldReturnEmptyList_whenMovieNotFound() {
         // Checks that an invalid movie ID returns no directors
         List<Director> directors = movieService.getDirectorsByMovieId(9999L);
 
@@ -169,40 +149,66 @@ public class MovieServiceTest {
     }
 
     @Test
-    public void getActorsByMovieIdTest() {
+    public void getActorsByMovieId_shouldReturnAssociatedActors() {
         // Checks that Interstellar has the correct actors
         List<Actor> actors = movieService.getActorsByMovieId(1L);
 
         assertNotNull(actors);
         assertEquals(3, actors.size());
 
-        boolean hasMatthew = false;
-        boolean hasAnne = false;
-        boolean hasJessica = false;
-
-        for (Actor actor : actors) {
-            if (actor.getName().equals("Matthew McConaughey")) {
-                hasMatthew = true;
-            }
-            if (actor.getName().equals("Anne Hathaway")) {
-                hasAnne = true;
-            }
-            if (actor.getName().equals("Jessica Chastain")) {
-                hasJessica = true;
-            }
-        }
-
-        assertTrue(hasMatthew);
-        assertTrue(hasAnne);
-        assertTrue(hasJessica);
+        assertTrue(containsActor(actors, "Matthew McConaughey"));
+        assertTrue(containsActor(actors, "Anne Hathaway"));
+        assertTrue(containsActor(actors, "Jessica Chastain"));
     }
 
     @Test
-    public void getActorsByMovieIdNotFoundTest() {
+    public void getActorsByMovieId_shouldReturnEmptyList_whenMovieNotFound() {
         // Checks that an invalid movie ID returns no actors
         List<Actor> actors = movieService.getActorsByMovieId(99L);
-
         assertNotNull(actors);
         assertTrue(actors.isEmpty());
+    }
+
+
+    //=====Helper Methods====
+
+
+    // Checks whether a movie exists in the returned list
+    private boolean containsMovie(List<Movie> movies, long movieId) {
+        boolean found = false;
+
+            for (Movie movie : movies) {
+                if (movie.getMovieId() == movieId) {
+                    found = true;
+                }
+            }
+
+        return found;
+    }
+
+    // Checks whether a genre exists in the returned list
+    private boolean containsGenre(List<MovieTag> genres, String genreName) {
+        boolean found = false;
+
+        for (MovieTag genre : genres) {
+            if (genre.getGenre().equals(genreName)) {
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
+    // Checks whether an actor exists in the returned list
+    private boolean containsActor(List<Actor> actors, String actorName) {
+        boolean found = false;
+
+        for (Actor actor : actors) {
+            if (actor.getName().equals(actorName)) {
+                found = true;
+            }
+        }
+
+        return found;
     }
 }
