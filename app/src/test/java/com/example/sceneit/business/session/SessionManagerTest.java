@@ -25,6 +25,7 @@ public class SessionManagerTest {
     @Test
     public void startSession_shouldSetCorrectInfo(){
         AccountInfo expected = new AccountInfo(1L, "username", "nickname");
+        sessionManager.startSession(expected);
         AccountInfo actual = sessionManager.getCurrentAccount();
 
         assertEquals(expected.getId(), actual.getId());
