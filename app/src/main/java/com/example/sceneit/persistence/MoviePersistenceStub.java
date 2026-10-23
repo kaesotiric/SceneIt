@@ -206,8 +206,6 @@ public class MoviePersistenceStub implements MoviePersistence {
         return results; // Returns the directors associated with the movie
     }
 
-    // Retrieves all genres associated with a specific movie ID
-
 
 }
 
