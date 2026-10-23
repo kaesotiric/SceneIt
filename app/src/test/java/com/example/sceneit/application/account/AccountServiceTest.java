@@ -150,4 +150,13 @@ public class AccountServiceTest {
                 () -> accountService.login(loginRequest));
     }
 
+    @Test
+    public void logout_shouldSuccess(){
+        CreateAccountRequest createAccountRequest = new CreateAccountRequest("username", "nickname", "password123");
+        accountService.createAccount(createAccountRequest);
+        accountService.logout();
+
+        assertNull(sessionManager.getCurrentAccount());
+    }
+
 }
