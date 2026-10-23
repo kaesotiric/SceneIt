@@ -42,7 +42,8 @@ public class Services {
     // account service uses the shared session, so a login is seen by every screen
     public static synchronized AccountService getAccountService(){
         if(accountService == null){
-            accountService = new AccountService(new AccountPersistenceStub(),new PasswordEncoder(),
+            PasswordEncoder passwordEncoder = new PasswordEncoder();
+            accountService = new AccountService(new AccountPersistenceStub(passwordEncoder),passwordEncoder,
                     getSessionManager(), new ListService(new MovieListPersistenceStub()));
         }
         return accountService;
