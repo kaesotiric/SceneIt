@@ -7,11 +7,8 @@ public class Movie {
     private final long movieId; // Unique id for each movie so we can link movies to genres using their IDS on the real DB
     private final String title; // Title of movie
     private final long directorId; // Main director of movie for now
-
-    // TODO: change to duration after removing the deprecated duration field;
-    private final Duration plannedDuration; // Turn into seconds or milliseconds when stored in data base
+    private final Duration duration; // Turn into seconds or milliseconds when stored in data base
     private final String plotSummary;
-
 
     /**
      * AllArgsConstructor<br/>
@@ -26,7 +23,7 @@ public class Movie {
         this.movieId = movieId;
         this.title = title;
         this.directorId = directorId;
-        this.plannedDuration = duration;
+        this.duration = duration;
         this.plotSummary = plotSummary;
     }
 
@@ -42,8 +39,8 @@ public class Movie {
         return directorId;
     }
 
-    public Duration getPlannedDuration() {
-        return plannedDuration;
+    public Duration getDuration() {
+        return duration;
     }
 
     public String getPlotSummary() {
