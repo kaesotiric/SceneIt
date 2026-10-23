@@ -8,4 +8,6 @@
     <string name="create_account">Create Account</string>
     <string name="nickname_hint">Nickname</string>
     <string name="no_account">No account? Create one</string>
+    <string name="log_out">Log out</string>
+    <string name="greeting">Hi, %1$s!</string>
 </resources>
