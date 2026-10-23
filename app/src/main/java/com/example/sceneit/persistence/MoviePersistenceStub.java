@@ -8,14 +8,15 @@ import com.example.sceneit.persistence.interfaces.ActorPersistence;
 import com.example.sceneit.persistence.interfaces.DirectorPersistence;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 import com.example.sceneit.persistence.interfaces.TagPersistence;
-import java.util.Objects;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class MoviePersistenceStub implements MoviePersistence {
     private final List<Movie> movies;
@@ -27,8 +28,8 @@ public class MoviePersistenceStub implements MoviePersistence {
 
     public MoviePersistenceStub(TagPersistence tagPersistence, ActorPersistence actorPersistence,
                                 DirectorPersistence directorPersistence) {
-        this.tagPersistence = Objects.requireNonNull(tagPersistence);
-        this.actorPersistence = Objects.requireNonNull(actorPersistence);
+        this.tagPersistence =  Objects.requireNonNull(tagPersistence);
+        this.actorPersistence =  Objects.requireNonNull(actorPersistence);
         this.directorPersistence = Objects.requireNonNull(directorPersistence);
         this.movies = new ArrayList<>();
 
@@ -75,7 +76,7 @@ public class MoviePersistenceStub implements MoviePersistence {
          * Connect each movie to actors using another HashMap
          * The key is movie ID and the value is a list of actors appearing in that movie
          * We are using actor names as Strings for now to keep the stub simple
-         * In I2, this relationship is gonna be represented using an Actor table
+         * Later, we could give actors unique IDs and create a MovieActor relationship table
          * This keeps cast information separate from Movie while still allowing us to retrieve it by movie ID
          */
 
@@ -88,7 +89,6 @@ public class MoviePersistenceStub implements MoviePersistence {
         movieActors.put(4L, new ArrayList<>(Arrays.asList(9L, 10L, 11L))); // Barbie - Margot Robbie, Ryan Gosling, America Ferrera
     }
 
-    @Override
     public Movie getMovieById(long movieId) {
         for (Movie movie : movies) {
             if (movie.getMovieId() == movieId) {
@@ -97,15 +97,13 @@ public class MoviePersistenceStub implements MoviePersistence {
         }
         return null; // Change to NoMovieFoundException error later
     }
-    @Override
-    public List<Movie> getAllMovies() {
 
+    public List<Movie> getAllMovies() {
         return new ArrayList<>(movies); // Returns a copy
     }
 
-
-    @Override
-    public List<MovieTag> getGenreByMovieId(long movieId) { // Retrieves all genres associated with a specific movie ID
+    // Retrieves all genres associated with a specific movie ID
+    public List<MovieTag> getGenreByMovieId(long movieId) {
         List<MovieTag> results = new ArrayList<>();
         List<Long> genreIds = movieTags.get(movieId); // Gets the list of genre IDs associated with given movieID
         if (genreIds == null) {
@@ -120,7 +118,6 @@ public class MoviePersistenceStub implements MoviePersistence {
         return results;
 
     }
-    @Override
     public List<Movie> getByGenres(String genre) { // A MovieTag is passed somewhere and converted to a string
         List<Movie> results = new ArrayList<>();
         long genreId = -1;
@@ -144,7 +141,6 @@ public class MoviePersistenceStub implements MoviePersistence {
         return results;
     }
 
-    @Override
     public List<Movie> getMovieByActor(String actorName) {
         List<Movie> results = new ArrayList<>();
         long actorId = -1;
@@ -162,8 +158,9 @@ public class MoviePersistenceStub implements MoviePersistence {
         }
         return results;
     }
-    @Override
-    public List<Movie> getMoviesByDirectorId(long directorId) { // Retrieves all movies directed by the specified director id
+
+    // Retrieves all movies directed by the specified director id
+    public List<Movie> getMoviesByDirectorId(long directorId) {
         List<Movie> results = new ArrayList<>();
 
         for (Movie movie : movies) {
@@ -171,10 +168,10 @@ public class MoviePersistenceStub implements MoviePersistence {
                 results.add(movie);
             }
         }
+
         return results;
     }
 
-    @Override
     public List<Actor> getActorsByMovieId(long movieId) {
         List<Actor> results = new ArrayList<>();
         List<Long> actorIds = movieActors.get(movieId); // Gets the list of actor IDs associated with given movieID
@@ -190,19 +187,26 @@ public class MoviePersistenceStub implements MoviePersistence {
         return results;
 
     }
+    // Will be implemented in Iteration 2
     @Override
-    public List<Director> getDirectorsByMovieId(long movieId) { // Retrieves all directors associated with a specific movie ID
+    public List<Movie> getMoviesByDirectorName(String directorName) {
+        return Collections.emptyList();
+    }
+
+    // Retrieves all directors associated with a specific movie ID
+    public List<Director> getDirectorsByMovieId(long movieId) {
         List<Director> results = new ArrayList<>();
 
-        Movie movie = getMovieById(movieId); // Gets movie associated w ID
-        if(movie == null) {
-            return results; // Empty
-        }
-        long directorId = movie.getDirectorId(); // Gets director ID with associated movie
+        // Iterates through all movies to find the matching movie ID
+        for (Movie movie : movies) {
+            if (movie.getMovieId() == movieId) {
+                long directorId = movie.getDirectorId(); // Gets the director ID associated with movie
 
-        for (Director director : directorPersistence.getAllDirectors()) { // Iterates through all available directors
-            if (director.getDirectorId() == directorId) {
-                results.add(director); // Adds the matching director
+                for (Director director : directorPersistence.getAllDirectors()) { // Iterates through all available directors
+                    if (director.getDirectorId() == directorId) {
+                        results.add(director); // Adds the matching director
+                    }
+                }
             }
         }
 
