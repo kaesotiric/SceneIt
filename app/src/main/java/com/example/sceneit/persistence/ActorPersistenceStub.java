@@ -1,13 +1,10 @@
 package com.example.sceneit.persistence;
 
-import android.util.ArrayMap;
-
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.persistence.interfaces.ActorPersistence;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class ActorPersistenceStub implements ActorPersistence {
     public final List<Actor> actors;
@@ -31,34 +28,5 @@ public class ActorPersistenceStub implements ActorPersistence {
     @Override
     public List<Actor> getAllActors() {
         return actors;
-    }
-
-    //hardcoded until a database is made where we can search by movieId
-    @Override
-    public Map<Long, List<Actor>> getActorsFromMovie(List<Long> movieIds) {
-        Map<Long, List<Actor>> castsMapped = new ArrayMap<>();
-        for(long movieId: movieIds) {
-            List<Actor> cast = new ArrayList<>();
-            switch ((int) movieId) {
-                case 1:
-                    cast.add(actors.get(0));
-                    cast.add(actors.get(1));
-                    cast.add(actors.get(2));
-                case 2:
-                    cast.add(actors.get(3));
-                    cast.add(actors.get(4));
-                    cast.add(actors.get(5));
-                case 3:
-                    cast.add(actors.get(6));
-                    cast.add(actors.get(7));
-                    cast.add(actors.get(8));
-                case 4:
-                    cast.add(actors.get(9));
-                    cast.add(actors.get(10));
-                    cast.add(actors.get(11));
-            }
-            castsMapped.put(movieId, cast);
-        }
-        return castsMapped;
     }
 }
