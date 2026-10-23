@@ -2,7 +2,7 @@ package com.example.sceneit.persistence;
 
 import android.util.ArrayMap;
 
-import com.example.sceneit.domain.entities.Actor;
+import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.persistence.interfaces.ActorPersistence;
 
 import java.util.ArrayList;
