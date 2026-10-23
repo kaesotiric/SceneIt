@@ -7,8 +7,6 @@ public class Movie {
     private final long movieId; // Unique id for each movie so we can link movies to genres using their IDS on the real DB
     private final String title; // Title of movie
     private final long directorId; // Main director of movie for now
-
-    // TODO: change to duration after removing the deprecated duration field;
     private final Duration plannedDuration; // Turn into seconds or milliseconds when stored in data base
     private final String plotSummary;
 

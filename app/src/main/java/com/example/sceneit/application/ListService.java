@@ -25,10 +25,6 @@ public class ListService {
         movieListPersistence.deleteList(listId);
     }
 
-//    public void renameList(long listId, String name){ // Will add this feature a different time
-//        persistence.renameList(listId, name);
-//    }
-
     // Add a movie to list
     public void addMovieToList(long listId, long movieId) {
         if(!movieListPersistence.getMovieIdsByList(listId).contains(movieId)){
