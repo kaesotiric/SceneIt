@@ -1,6 +1,6 @@
 package com.example.sceneit.persistence.interfaces;
 
-import com.example.sceneit.domain.entities.Review;
+import com.example.sceneit.business.domain.entities.Review;
 
 import java.util.List;
 
