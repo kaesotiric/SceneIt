@@ -1,7 +1,6 @@
 package com.example.sceneit.domain.entities;
 
 import java.time.Duration;
-import java.util.Objects;
 
 public class Movie {
 
@@ -12,26 +11,6 @@ public class Movie {
     // TODO: change to duration after removing the deprecated duration field;
     private final Duration plannedDuration; // Turn into seconds or milliseconds when stored in data base
     private final String plotSummary;
-
-    @Deprecated
-    /**
-     * @deprecated float have precision issues and is hard to make contract about the unit
-     */
-    private float duration;
-
-    /**
-     * @deprecated should not use tagList and castList to construct
-     */
-    @Deprecated
-    public Movie(long id, String title, long directorId, float duration,
-                 String plotSummary){
-        this.movieId = id;
-        this.title = Objects.requireNonNull(title);
-        this.directorId = directorId;
-        this.duration = duration;
-        this.plotSummary = Objects.requireNonNull(plotSummary);
-        this.plannedDuration = Duration.ofHours(1); // fake data for now, this constructor is going to be removed anyway
-    }
 
     /**
      * AllArgsConstructor<br/>
@@ -70,10 +49,6 @@ public class Movie {
         return plotSummary;
     }
 
-    @Deprecated
-    public float getDuration(){
-        return duration;
-    }
 
 }
 
