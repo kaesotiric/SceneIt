@@ -1,5 +1,8 @@
 package com.example.sceneit.business.services.account.dto;
 
+/**
+ * Holds the data required a user to login
+ */
 public class LoginRequest {
 
     private final String username;

@@ -43,6 +43,7 @@ public class AccountService {
     /**
      * Creates an account if the requested username is not duplicated in database.<br/>
      * An account record would be inserted into the database if parameter valid.<br/>
+     * @throws com.example.sceneit.business.domain.AccountValidationException if request contains invalid parameters
      * @throws IllegalArgumentException if parameter invalid, or username duplicated
      * @param createAccountRequest dto that carries the data needed from ui layer, or frontend
      */
@@ -83,6 +84,8 @@ public class AccountService {
      * Allows a user to login if the user hold correct username and password.<br/>
      * {@link SessionManager} would store the current logged-in user's info once the login succeeded.
      * @param loginRequest dto that carries the data needed from ui layer, or frontend
+     * @throws com.example.sceneit.business.domain.AccountValidationException if request contains invalid parameters
+     * @throws AuthenticationException if username not found or password incorrect
      * @return the current logged-in user's info if the user successfully logged in
      */
     public AccountInfo login(LoginRequest loginRequest){
