@@ -12,9 +12,11 @@ import com.example.sceneit.persistence.interfaces.TagPersistence;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class MoviePersistenceStub implements MoviePersistence {
     private final List<Movie> movies;
@@ -26,9 +28,9 @@ public class MoviePersistenceStub implements MoviePersistence {
 
     public MoviePersistenceStub(TagPersistence tagPersistence, ActorPersistence actorPersistence,
                                 DirectorPersistence directorPersistence) {
-        this.tagPersistence = tagPersistence;
-        this.actorPersistence = actorPersistence;
-        this.directorPersistence = directorPersistence;
+        this.tagPersistence =  Objects.requireNonNull(tagPersistence);
+        this.actorPersistence =  Objects.requireNonNull(actorPersistence);
+        this.directorPersistence = Objects.requireNonNull(directorPersistence);
         this.movies = new ArrayList<>();
 
         this.movieTags = new HashMap<>();
@@ -39,23 +41,23 @@ public class MoviePersistenceStub implements MoviePersistence {
 
         // Hardcoded Movies!!
         movies.add(new Movie(
-                1L, "Interstellar", 1L, Duration.ofHours(1), // Id, Title, Director, duration
+                1L, "Interstellar", 1L, Duration.ofMinutes(169), // Id, Title, Director, duration
                 "A group of astronauts travels through a wormhole to find a new home for humanity."// PlotSummary
         ));
 
         movies.add(new Movie(
-                2L, "Inception", 1L, 148.0f,
+                2L, "Inception", 1L, Duration.ofMinutes(148),
                 "A thief enters people's dreams to steal secrets."
         ));
 
         movies.add(new Movie(
-                3L, "Titanic", 2L, 195.0f,
+                3L, "Titanic", 2L,  Duration.ofMinutes(195),
                 "Two passengers from different social classes fall in love aboard the Titanic."
 
         ));
 
         movies.add(new Movie(
-                4L, "Barbie", 3L, 114.0f,
+                4L, "Barbie", 3L, Duration.ofMinutes(114),
                 "Barbie leaves Barbieland and discovers the real world."
         ));
 
@@ -97,7 +99,7 @@ public class MoviePersistenceStub implements MoviePersistence {
     }
 
     public List<Movie> getAllMovies() {
-        return this.movies;
+        return new ArrayList<>(movies); // Returns a copy
     }
 
     // Retrieves all genres associated with a specific movie ID
@@ -185,6 +187,11 @@ public class MoviePersistenceStub implements MoviePersistence {
         return results;
 
     }
+    // Will be implemented in Iteration 2
+    @Override
+    public List<Movie> getMoviesByDirectorName(String directorName) {
+        return Collections.emptyList();
+    }
 
     // Retrieves all directors associated with a specific movie ID
     public List<Director> getDirectorsByMovieId(long movieId) {
@@ -205,9 +212,6 @@ public class MoviePersistenceStub implements MoviePersistence {
 
         return results; // Returns the directors associated with the movie
     }
-
-    // Retrieves all genres associated with a specific movie ID
-
 
 }
 
