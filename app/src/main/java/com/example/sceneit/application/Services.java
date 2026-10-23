@@ -1,6 +1,7 @@
 package com.example.sceneit.application;
 
 
+import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.persistence.ActorPersistenceStub;
 import com.example.sceneit.persistence.DirectorPersistenceStub;
 import com.example.sceneit.persistence.MoviePersistenceStub;
