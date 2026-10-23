@@ -4,7 +4,6 @@ import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.Movie;
 import com.example.sceneit.business.domain.entities.MovieTag;
-import com.example.sceneit.persistence.MoviePersistenceStub;
 import com.example.sceneit.persistence.interfaces.ActorPersistence;
 import com.example.sceneit.persistence.interfaces.DirectorPersistence;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
@@ -18,7 +17,6 @@ public class MovieService {
     private final TagPersistence tagPersistence;
     private final ActorPersistence actorPersistence;
     private final DirectorPersistence directorPersistence;
-
 
     /**
      * Constructs an MovieService instance.
@@ -36,13 +34,6 @@ public class MovieService {
         this.directorPersistence = Objects.requireNonNull(directorPersistence);
     }
 
-    @Deprecated
-    public MovieService(MoviePersistenceStub moviePersistence){
-        this.moviePersistence = moviePersistence;
-        this.tagPersistence = null;
-        this.actorPersistence = null;
-        this.directorPersistence = null;
-    }
     // Returns all the movies from our fake db
     public List<Movie> getAllMovies(){
         return moviePersistence.getAllMovies();

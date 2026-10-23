@@ -6,8 +6,6 @@ import java.time.Duration;
 
 import static org.junit.Assert.*;
 
-import com.example.sceneit.business.domain.entities.Movie;
-
 public class MovieTest {
 
     @Test
@@ -16,7 +14,7 @@ public class MovieTest {
         assertEquals(1, movie.getMovieId());
         assertEquals("title", movie.getTitle());
         assertEquals(1, movie.getDirectorId());
-        assertEquals(Duration.ofHours(1), movie.getPlannedDuration());
+        assertEquals(Duration.ofHours(1), movie.getDuration());
         assertEquals("plotSummary", movie.getPlotSummary());
     }
 

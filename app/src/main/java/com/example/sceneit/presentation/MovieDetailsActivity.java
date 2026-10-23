@@ -47,7 +47,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
         plot.setText(movie.getPlotSummary());
 
         //runtime is in hrs and minutes, like 169 shows as 2h 49m
-        long minutes = movie.getPlannedDuration().toMinutes();
+        long minutes = movie.getDuration().toMinutes();
         TextView runtime = findViewById(R.id.detailsRuntime);
         runtime.setText(getString(R.string.runtime, minutes/60, minutes%60));
 
