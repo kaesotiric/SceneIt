@@ -8,9 +8,11 @@ import static org.junit.Assert.*;
 import com.example.sceneit.application.ListService;
 import com.example.sceneit.application.account.dto.AccountInfo;
 import com.example.sceneit.application.account.dto.CreateAccountRequest;
+import com.example.sceneit.application.account.dto.LoginRequest;
 import com.example.sceneit.application.security.PasswordEncoder;
 import com.example.sceneit.domain.AccountValidationException;
 import com.example.sceneit.domain.entities.Account;
+import com.example.sceneit.domain.validators.AccountValidators;
 import com.example.sceneit.persistence.AccountPersistenceStub;
 import com.example.sceneit.persistence.MovieListPersistenceStub;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
@@ -90,6 +92,62 @@ public class AccountServiceTest {
     public void isUsernameTaken_shouldReturnFalse_whenUsernameDoesNotExist(){
         boolean result = accountService.isUsernameTaken("NeverExistedUsername");
         assertFalse(result);
+    }
+
+    @Test
+    public void login_shouldSuccessAndReturnCorrectInfo(){
+        CreateAccountRequest createAccountRequest = new CreateAccountRequest("username", "nickname", "password123");
+        AccountInfo expectedAccountInfo = accountService.createAccount(createAccountRequest);
+        accountService.logout(); // log out first to test for login's session behavior
+        LoginRequest loginRequest = new LoginRequest(expectedAccountInfo.getUsername(), createAccountRequest.getPasswordRaw());
+        AccountInfo actualAccountInfo = accountService.login(loginRequest);
+
+        assertTrue(actualAccountInfo.getId() > 0);
+        assertEquals(loginRequest.getUsername(), actualAccountInfo.getUsername());
+        assertEquals(createAccountRequest.getNickname(), actualAccountInfo.getNickname());
+        assertEquals(sessionManager.getCurrentAccount().getId(), actualAccountInfo.getId());
+    }
+
+    @Test
+    public void login_shouldThrowAccountValidationException_whenUsernameEmpty(){
+        LoginRequest loginRequest = new LoginRequest(null, "password123");
+
+        AccountValidationException accountValidationException = assertThrows(
+                AccountValidationException.class,
+                () -> accountService.login(loginRequest));
+        assertEquals(AccountValidationException.Field.USERNAME, accountValidationException.getField());
+
+    }
+
+    @Test
+    public void login_shouldThrowAccountValidationException_whenPasswordEmpty(){
+        LoginRequest loginRequest = new LoginRequest("username", null);
+
+        AccountValidationException accountValidationException = assertThrows(
+                AccountValidationException.class,
+                () -> accountService.login(loginRequest));
+        assertEquals(AccountValidationException.Field.PASS_HASH, accountValidationException.getField());
+    }
+
+    @Test
+    public void login_shouldThrowAuthenticationException_whenUsernameNotFound(){
+        LoginRequest loginRequest = new LoginRequest("NeverExistedUsername", "password123");
+
+        AuthenticationException authenticationException = assertThrows(
+                AuthenticationException.class,
+                () -> accountService.login(loginRequest));
+    }
+
+    @Test
+    public void login_shouldThrowAuthenticationException_whenPasswordIncorrect(){
+        CreateAccountRequest createAccountRequest = new CreateAccountRequest("username", "nickname", "password123");
+        accountService.createAccount(createAccountRequest);
+        accountService.logout();
+        LoginRequest loginRequest = new LoginRequest(createAccountRequest.getUsername(), "thisIsTheWrongPassword");
+
+        AuthenticationException authenticationException = assertThrows(
+                AuthenticationException.class,
+                () -> accountService.login(loginRequest));
     }
 
 }
