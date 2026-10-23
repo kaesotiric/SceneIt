@@ -55,7 +55,6 @@ and implementation of the domain model entities.
 | movieId   | long    | the id of the movie being reviewed          | INTEGER NOT NULL         |
 | createdAt | Instant | the instant when the review is created      | INTEGER NOT NULL         |
 | updatedAt | Instant | the instant when the review is last updated | INTEGER NOT NULL         |
-| title     | String  | the review's title                          | TEXT NOT NULL            |
 | rating    | int     | the review's rating, ranged from 1 to 5     | INTEGER NOT NULL         |
 | content   | String  | the review's content                        | TEXT NOT NULL            |
 
