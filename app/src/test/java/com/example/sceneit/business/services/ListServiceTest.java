@@ -6,7 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import com.example.sceneit.business.domain.entities.UserList;
-import com.example.sceneit.persistence.MovieListPersistenceStub;
+import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
 import org.junit.Before;

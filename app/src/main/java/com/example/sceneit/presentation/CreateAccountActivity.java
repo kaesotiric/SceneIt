@@ -42,7 +42,7 @@ public class CreateAccountActivity extends AppCompatActivity {
 
             try {
                 //the service checks the rules, saves the account and signs it in
-                Services.getAccountService().createAccount(
+                Services.getAccountService(getApplicationContext()).createAccount(
                         new CreateAccountRequest(username, nickname, password));
 
                 //go back to the movie grid screen, closing this sign in and create account screens on the way
