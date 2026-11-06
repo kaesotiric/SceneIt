@@ -24,7 +24,7 @@ public class ReviewPersistenceStub implements ReviewPersistence {
     }
 
     @Override
-    public List<Review> getReviewsByMovieID(int movieID) {
+    public List<Review> getReviewsByMovieID(Long movieID) {
         List<Review> specificReviews = new ArrayList<>();
         for(Review review: reviews) {
             if(review.getMovieId() == movieID) {
@@ -32,5 +32,14 @@ public class ReviewPersistenceStub implements ReviewPersistence {
             }
         }
         return specificReviews;
+    }
+
+    @Override
+    public void updateReview(Review review) {
+        for(int i = 0; i < reviews.size(); i++) {
+            if(reviews.get(i).getId() == review.getId()) {
+                reviews.set(i, review);
+            }
+        }
     }
 }
