@@ -8,6 +8,8 @@ public interface ReviewPersistence {
 
     void addReview(Review review);
 
-    List<Review> getReviewsByMovieID(int movieID);
+    List<Review> getReviewsByMovieID(Long movieID);
+
+    void updateReview(Review review);
 
 }
