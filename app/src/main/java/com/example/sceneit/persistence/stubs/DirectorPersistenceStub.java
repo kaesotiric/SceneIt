@@ -1,4 +1,4 @@
-package com.example.sceneit.persistence;
+package com.example.sceneit.persistence.stubs;
 
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.persistence.interfaces.DirectorPersistence;

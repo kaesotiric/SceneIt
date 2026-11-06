@@ -1,4 +1,4 @@
-package com.example.sceneit.persistence;
+package com.example.sceneit.persistence.stubs;
 
 import com.example.sceneit.business.domain.entities.UserList;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;

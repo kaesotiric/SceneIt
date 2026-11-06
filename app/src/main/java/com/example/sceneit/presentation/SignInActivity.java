@@ -40,7 +40,7 @@ public class SignInActivity extends AppCompatActivity {
 
             try{
                 // the service check the input and the password, and starts the session.
-                Services.getAccountService().login(new LoginRequest(username, password));
+                Services.getAccountService(getApplicationContext()).login(new LoginRequest(username, password));
                 // signed in, close this screen and go back to the grid
                 finish();
             } catch (AccountValidationException e){

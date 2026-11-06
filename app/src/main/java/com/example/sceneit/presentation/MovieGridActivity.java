@@ -69,7 +69,7 @@ public class MovieGridActivity extends AppCompatActivity {
             greetingText.setText(getString(R.string.greeting, account.getNickname()));
             accountButton.setText(R.string.log_out);
             accountButton.setOnClickListener(v -> {
-                Services.getAccountService().logout();
+                Services.getAccountService(getApplicationContext()).logout();
                 updateAccountRow();
             });
         }

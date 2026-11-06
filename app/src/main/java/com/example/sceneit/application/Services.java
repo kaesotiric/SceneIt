@@ -1,16 +1,18 @@
 package com.example.sceneit.application;
 
+import android.content.Context;
+
 import com.example.sceneit.business.security.PasswordEncoder;
 import com.example.sceneit.business.services.ListService;
 import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.session.SessionManager;
-import com.example.sceneit.persistence.AccountPersistenceStub;
-import com.example.sceneit.persistence.ActorPersistenceStub;
-import com.example.sceneit.persistence.DirectorPersistenceStub;
-import com.example.sceneit.persistence.MovieListPersistenceStub;
-import com.example.sceneit.persistence.MoviePersistenceStub;
-import com.example.sceneit.persistence.TagPersistenceStub;
+import com.example.sceneit.persistence.AccountPersistenceReal;
+import com.example.sceneit.persistence.stubs.ActorPersistenceStub;
+import com.example.sceneit.persistence.stubs.DirectorPersistenceStub;
+import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
+import com.example.sceneit.persistence.stubs.MoviePersistenceStub;
+import com.example.sceneit.persistence.stubs.TagPersistenceStub;
 
 // the one place that creates services and selects stub vs real persistence
 public class Services {
@@ -40,11 +42,11 @@ public class Services {
     }
 
     // account service uses the shared session, so a login is seen by every screen
-    public static synchronized AccountService getAccountService(){
+    public static synchronized AccountService getAccountService(Context context){
         if(accountService == null){
             PasswordEncoder passwordEncoder = new PasswordEncoder();
-            accountService = new AccountService(new AccountPersistenceStub(passwordEncoder),passwordEncoder,
-                    getSessionManager(), new ListService(new MovieListPersistenceStub()));
+            accountService = new AccountService(new AccountPersistenceReal(context.getApplicationContext()),
+                    passwordEncoder, getSessionManager(), new ListService(new MovieListPersistenceStub()));
         }
         return accountService;
     }

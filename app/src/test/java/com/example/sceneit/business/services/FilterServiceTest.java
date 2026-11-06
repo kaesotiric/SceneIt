@@ -5,10 +5,10 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import com.example.sceneit.business.domain.entities.Movie;
-import com.example.sceneit.persistence.ActorPersistenceStub;
-import com.example.sceneit.persistence.DirectorPersistenceStub;
-import com.example.sceneit.persistence.MoviePersistenceStub;
-import com.example.sceneit.persistence.TagPersistenceStub;
+import com.example.sceneit.persistence.stubs.ActorPersistenceStub;
+import com.example.sceneit.persistence.stubs.DirectorPersistenceStub;
+import com.example.sceneit.persistence.stubs.MoviePersistenceStub;
+import com.example.sceneit.persistence.stubs.TagPersistenceStub;
 import com.example.sceneit.persistence.interfaces.ActorPersistence;
 import com.example.sceneit.persistence.interfaces.DirectorPersistence;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
