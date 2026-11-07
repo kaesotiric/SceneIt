@@ -4,8 +4,6 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
-import com.example.sceneit.business.domain.entities.Review;
-
 import java.time.Instant;
 
 public class ReviewTest {
