@@ -37,6 +37,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.sqlite.jdbc)
     testImplementation(libs.junit)
+    testImplementation(libs.mockito.core)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }
