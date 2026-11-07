@@ -39,6 +39,7 @@ public class ReviewService {
      * Allows a user to create a review for a movie.
      * @param createReviewRequest dto that carries required information from ui layer, or frontend.
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
+     * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
     // TODO: depending on whether ui needs the review added for display, we may need to modify this method and interface of persistence
     public void createReview(CreateReviewRequest createReviewRequest){
@@ -58,6 +59,7 @@ public class ReviewService {
      * @param updateReviewRequest dto that carries required information from ui layer, or frontend.
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
      * @throws AuthorizationException if current user is not the author to the review
+     * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
     // TODO: same as above, we may want to return the review so that the ui can display the modified review
     public void updateReview(UpdateReviewRequest updateReviewRequest){
