@@ -13,9 +13,9 @@ public class ReviewPersistenceStub implements ReviewPersistence {
 
     public ReviewPersistenceStub() {
         reviews = new ArrayList<>();
-        reviews.add(new Review(1, 1, 1, Instant.now(), Instant.now(), 1, "Boy I really hate this movie!!"));
-        reviews.add(new Review(2, 1, 2,Instant.now(), Instant.now(), 5, "Boy this movie was great!"));
-        reviews.add(new Review(3, 2, 1, Instant.now(), Instant.now(), 3, "That movie sure existed!"));
+        reviews.add(new Review(1L, 1, 1, Instant.now(), Instant.now(), 1, "Boy I really hate this movie!!"));
+        reviews.add(new Review(2L, 1, 2,Instant.now(), Instant.now(), 5, "Boy this movie was great!"));
+        reviews.add(new Review(3L, 2, 1, Instant.now(), Instant.now(), 3, "That movie sure existed!"));
     }
 
     @Override
