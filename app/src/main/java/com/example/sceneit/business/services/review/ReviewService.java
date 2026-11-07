@@ -50,7 +50,6 @@ public class ReviewService {
         Review review = new Review(null, sessionManager.getRequiredAccountId(),
                 createReviewRequest.getMovieId(), createdAt, null, createReviewRequest.getRating(),
                 createReviewRequest.getContent());
-
         reviewPersistence.addReview(review);
     }
 
@@ -72,9 +71,12 @@ public class ReviewService {
         ReviewValidators.validateContent(updateReviewRequest.getContent());
 
         Instant updatedAt = clock.instant(); // get current instant
+        if(updatedAt.isBefore(updateReviewRequest.getCreatedAt())){
+            throw new InvalidReviewTimestampException("Review update time cannot be before its creation time");
+        }
+
         Review review = new Review(updateReviewRequest.getReviewId(), currentAccountId, updateReviewRequest.getMovieId(),
                 updateReviewRequest.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
-
         reviewPersistence.updateReview(review);
     }
 
