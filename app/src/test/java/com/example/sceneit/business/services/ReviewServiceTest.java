@@ -21,6 +21,7 @@ import org.mockito.Mockito;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
@@ -109,9 +110,9 @@ public class ReviewServiceTest {
 
     @Test
     public void updateReview_shouldThrowAuthorizationException_whenCurrentUserIsNotTheAuthor(){
-        Instant createdAAt = fixedClock.instant().minusSeconds(1);
+        Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, 1L, accountInfo.getId() + 1, createdAAt, ReviewValidators.RATING_MIN + 1, "content");
+                new UpdateReviewRequest(1L, 1L, accountInfo.getId() + 1, createdAt, ReviewValidators.RATING_MIN + 1, "content");
 
         assertThrows(AuthorizationException.class,
                 () -> reviewService.updateReview(updateReviewRequest));
@@ -157,4 +158,33 @@ public class ReviewServiceTest {
         assertThrows(AuthenticationException.class, () -> reviewService.updateReview(updateReviewRequest));
     }
 
+    @Test
+    public void getAllReviewsByMovieId_shouldReturnCorrectValues(){
+        Review review1 = new Review(1L, 2L, 3L, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!");
+        Review review2 = new Review(4L, 5L, 6L, fixedClock.instant(), fixedClock.instant().plusSeconds(100), ReviewValidators.RATING_MAX, "a really good movie!");
+        when(reviewPersistence.getReviewsByMovieID(any(Long.class))).thenReturn(List.of(review1, review2));
+
+        List<Review> result = reviewService.getAllReviewsByMovieId(1L); // any movie id would work
+
+        Review result1 = result.get(0);
+        Review result2 = result.get(1);
+        // assertEquals() uses java's equals() to compare, which since we didn't have it in the entities
+        //      they compare references, ao I guess assert all fields would be the simplest way to test...
+        // review 1
+        assertEquals(review1.getId(), result1.getId());
+        assertEquals(review1.getAccountId(), result1.getAccountId());
+        assertEquals(review1.getMovieId(), result1.getMovieId());
+        assertEquals(review1.getCreatedAt(), result1.getCreatedAt());
+        assertEquals(review1.getUpdatedAt(), result1.getUpdatedAt());
+        assertEquals(review1.getRating(), result1.getRating());
+        assertEquals(review1.getContent(), result1.getContent());
+        // review 2
+        assertEquals(review2.getId(), result2.getId());
+        assertEquals(review2.getAccountId(), result2.getAccountId());
+        assertEquals(review2.getMovieId(), result2.getMovieId());
+        assertEquals(review2.getCreatedAt(), result2.getCreatedAt());
+        assertEquals(review2.getUpdatedAt(), result2.getUpdatedAt());
+        assertEquals(review2.getRating(), result2.getRating());
+        assertEquals(review2.getContent(), result2.getContent());
+    }
 }

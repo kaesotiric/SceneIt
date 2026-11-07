@@ -10,6 +10,7 @@ import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 
 /**
  * Service class that provides review-related operations, including review creation, modification, etc.
@@ -80,6 +81,15 @@ public class ReviewService {
         Review review = new Review(updateReviewRequest.getReviewId(), currentAccountId, updateReviewRequest.getMovieId(),
                 updateReviewRequest.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
         reviewPersistence.updateReview(review);
+    }
+
+    /**
+     * Retrieves a list of reviews that belong to a single movie.
+     * @param movieId the unique movie id representing what movie's reviews to retrieve
+     * @return a list of reviews of a movie
+     */
+    public List<Review> getAllReviewsByMovieId(long movieId){
+        return reviewPersistence.getReviewsByMovieID(movieId);
     }
 
 }
