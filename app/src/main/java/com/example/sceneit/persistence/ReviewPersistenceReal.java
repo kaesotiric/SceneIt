@@ -31,7 +31,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             // Replace with telling user the error
         }
 
-        String dbPath = context.getDatabasePath("account.db").getAbsolutePath();
+        String dbPath = context.getDatabasePath("review.db").getAbsolutePath();
         this.DB_URL = "jdbc:sqldroid:" + dbPath;
         String createReviewTable = "CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "accountID INTEGER NOT NULL, movieID INTEGER NOT NULL, " +
