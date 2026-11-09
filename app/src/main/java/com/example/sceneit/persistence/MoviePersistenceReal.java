@@ -26,7 +26,7 @@ import java.util.List;
 public class MoviePersistenceReal implements MoviePersistence
 {
     private final String DB_URL;
-    public static final int NUM_MOVIES = 100;
+    public static final int NUM_MOVIES = 1000; //Lets start with 1000 movies. There are a LOT at our disposal though!
 
     //Create our API key
     //Uses API READ ACCESS TOKEN, not API KEY FOR MOVIE
