@@ -22,7 +22,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
 import java.util.List;
-
+import com.example.sceneit.BuildConfig;
 public class MoviePersistenceReal implements MoviePersistence
 {
     private final String DB_URL;
@@ -30,7 +30,7 @@ public class MoviePersistenceReal implements MoviePersistence
 
     //Create our API key
     //Uses API READ ACCESS TOKEN, not API KEY FOR MOVIE
-    private final TmdbApi API_KEY = new TmdbApi("eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJlMzdmZTk5YmE0YmVlYWY0NDY0NjNhMTMyYjIzYzQwNSIsIm5iZiI6MTc5MzgwNTgwMi4yNDQsInN1YiI6IjZhZWI0ZGVhMWEwYjI3ZWEzOWFhM2EzMyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.14P1MkxmyI4vZ89_xo7LOsDKMZotyZ59Uncwgp2IgRM");
+    private final TmdbApi API_KEY = new TmdbApi(BuildConfig.TMDB_READ_TOKEN);
 
     //Instantiate our database for movies
     //TODO: Refactor this for whatever we need because I probably didn't do it exactly right. This is just a start

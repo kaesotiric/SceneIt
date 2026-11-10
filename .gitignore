@@ -8,3 +8,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# This will be our tmdb api creds so it would be ignored
+.env
