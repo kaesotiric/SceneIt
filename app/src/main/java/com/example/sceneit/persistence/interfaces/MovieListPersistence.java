@@ -5,7 +5,6 @@ import com.example.sceneit.business.domain.entities.UserList;
 import java.util.List;
 
 public interface MovieListPersistence {
-    List<UserList> getAllList();
     void addMovieToList(long listId, long movieId);
     void removeMovieFromList(long listId, long movieId);
     List<UserList> getListsByAccount(long accountId);

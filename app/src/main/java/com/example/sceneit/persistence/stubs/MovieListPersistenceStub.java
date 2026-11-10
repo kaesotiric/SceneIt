@@ -49,12 +49,6 @@ public class MovieListPersistenceStub implements MovieListPersistence {
 
     }
 
-    // Returns a copy of all existing lists
-    @Override
-    public List<UserList> getAllList() {
-        return this.lists;
-    }
-
     // Adds a movie to an existing list if the movie is not already included
     @Override
     public void addMovieToList(long listId, long movieId) { // Adds movie to list and ensures the movie hasn't already been added

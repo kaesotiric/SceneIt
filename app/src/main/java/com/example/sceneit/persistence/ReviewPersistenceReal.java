@@ -37,7 +37,8 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                 "accountID INTEGER NOT NULL, movieID INTEGER NOT NULL, " +
                 "createdAt TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW'))," +
                 "updatedAt TEXT," +
-                "rating INTEGER NOT NULL, content TEXT); ";
+                "rating INTEGER NOT NULL, content TEXT, " +
+                "FOREIGN KEY accountID REFERENCES accounts(id) ON DELETE CASCADE; ";
         try (Connection conn = DriverManager.getConnection(DB_URL);
              Statement stmt = conn.createStatement()) {
             stmt.execute(createReviewTable);
