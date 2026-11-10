@@ -59,6 +59,7 @@ dependencies {
     implementation(libs.sqlite.jdbc)
     implementation("uk.co.conoregan:themoviedbapi:3.1.0") //Adds the API as a dependency to our project
     testImplementation(libs.junit)
+    testImplementation(libs.mockito.core)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }
