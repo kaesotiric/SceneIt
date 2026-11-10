@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface ReviewPersistence {
 
-    void addReview(Review review);
+    long addReview(Review review);
 
     List<Review> getReviewsByMovieID(Long movieID);
 
