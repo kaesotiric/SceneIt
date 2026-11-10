@@ -22,7 +22,7 @@ public class AccountPersistenceReal implements AccountPersistence {
             // Replace with telling user the error
         }
 
-        String dbPath = context.getDatabasePath("acount.db").getAbsolutePath();
+        String dbPath = context.getDatabasePath("account.db").getAbsolutePath();
         this.DB_URL = "jdbc:sqldroid:" + dbPath;
         String createAccountTable = "CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "username TEXT NOT NULL UNIQUE, nickname TEXT NOT NULL, passwordHash TEXT NOT NULL); ";
