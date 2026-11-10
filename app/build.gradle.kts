@@ -1,5 +1,16 @@
+import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
+}
+
+// Load the .env file from project root
+val env = Properties()
+val envFile = rootProject.file(".env")
+
+if (envFile.exists()) {
+    envFile.inputStream().use {
+        env.load(it)
+    }
 }
 
 android {
@@ -14,6 +25,13 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Well use this BuildConfig which containsthe TMDB token
+        buildConfigField(
+            "String",
+            "TMDB_READ_TOKEN",
+            "\"${env.getProperty("TMDB_READ_TOKEN", "")}\""
+        )
     }
 
     compileOptions {
@@ -21,6 +39,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
 
     buildTypes {
         debug {
@@ -36,6 +57,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
     implementation(libs.sqlite.jdbc)
+    implementation("uk.co.conoregan:themoviedbapi:3.1.0") //Adds the API as a dependency to our project
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
     androidTestImplementation(libs.androidx.espresso.core)

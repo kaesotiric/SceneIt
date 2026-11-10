@@ -11,7 +11,8 @@ import com.example.sceneit.persistence.interfaces.TagPersistence;
 
 import java.util.List;
 import java.util.Objects;
-
+/* Handles the business logic */
+// TODO: select home page movies
 public class MovieService {
     private final MoviePersistence moviePersistence;
     private final TagPersistence tagPersistence;
