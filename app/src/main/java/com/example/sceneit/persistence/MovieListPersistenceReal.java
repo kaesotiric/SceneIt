@@ -8,9 +8,10 @@ import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MovieListPersistenceReal implements MovieListPersistence {
@@ -41,17 +42,61 @@ public class MovieListPersistenceReal implements MovieListPersistence {
 
     @Override
     public void addMovieToList(long listId, long movieId) {
+        String insertSQL = "INSERT INTO movieList " +
+                "(listId, movieId) " +
+                "VALUES (?, ?);";
 
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement stmt = conn.prepareStatement(insertSQL)) {
+
+            stmt.setLong(1, listId);
+            stmt.setLong(2, movieId);
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            System.err.println("Failed to add a movie to a list: " + e.getMessage());
+            // Should be seen by user
+        }
     }
 
     @Override
     public void removeMovieFromList(long listId, long movieId) {
+        String removeSQL = "DELETE FROM movieList WHERE listId = ? AND movieId = ?";
 
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement stmt = conn.prepareStatement(removeSQL)) {
+
+            stmt.setLong(1, listId);
+            stmt.setLong(2, movieId);
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            System.err.println("Failed to remove a movie from a list: " + e.getMessage());
+            // Should be seen by user
+        }
     }
 
     @Override
     public List<UserList> getListsByAccount(long accountId) {
-        return Collections.emptyList();
+        List<UserList> lists = new ArrayList<>();
+        String selectSQL = "Select listId, listName FROM accountListRelationship WHERE userId = ?";
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement stmt = conn.prepareStatement(selectSQL)) {
+
+            stmt.setLong(1, accountId);
+
+            try(ResultSet resultSet = stmt.executeQuery()) {
+                while(resultSet.next()) {
+                    UserList list = new UserList(resultSet.getLong("listId"), accountId, resultSet.getString("listName"));
+                    lists.add(list);
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Failed to remove a movie from a list: " + e.getMessage());
+            // Should be seen by user
+        }
+        return lists;
     }
 
     @Override
@@ -75,16 +120,61 @@ public class MovieListPersistenceReal implements MovieListPersistence {
 
     @Override
     public void deleteList(long listId) {
+        String removeSQL = "DELETE FROM accountListRelationship WHERE listId = ?";
 
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement stmt = conn.prepareStatement(removeSQL)) {
+
+            stmt.setLong(1, listId);
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            System.err.println("Failed to remove a list: " + e.getMessage());
+            // Should be seen by user
+        }
     }
 
     @Override
     public boolean listExists(long listId) {
-        return false;
+        boolean listExist = false;
+        String checkSQL = "SELECT 1 from accountListRelationship where listId = ? LIMIT 1";
+
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement stmt = conn.prepareStatement(checkSQL)) {
+
+            stmt.setLong(1, listId);
+            try (ResultSet resultSet = stmt.executeQuery()) {
+                if (resultSet.next()) {
+                    listExist = true;
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Failed to check if list exists: " + e.getMessage());
+            // Should be seen by user
+        }
+        return listExist;
     }
 
     @Override
     public List<Long> getMovieIdsByList(long listId) {
-        return Collections.emptyList();
+        List<Long> movieIds = new ArrayList<>();
+        String selectSQL = "Select movieId FROM movieList WHERE listId = ?";
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement stmt = conn.prepareStatement(selectSQL)) {
+
+            stmt.setLong(1, listId);
+
+            try(ResultSet resultSet = stmt.executeQuery()) {
+                while(resultSet.next()) {
+                    movieIds.add(resultSet.getLong("movieId"));
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Failed to remove a movie from a list: " + e.getMessage());
+            // Should be seen by user
+        }
+        return movieIds;
     }
 }
