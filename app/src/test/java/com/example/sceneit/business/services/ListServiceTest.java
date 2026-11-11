@@ -1,37 +1,40 @@
 package com.example.sceneit.business.services;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-
 import com.example.sceneit.business.domain.entities.UserList;
+import com.example.sceneit.business.dto.AccountInfo;
+import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.session.SessionManager;
-import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
 
 public class ListServiceTest {
     private ListService listService;
     private SessionManager sessionManager;
+    private MovieListPersistence movieListPersistence;
+    private final AccountInfo accountInfo = new AccountInfo(1L, "username", "nickname");
 
     @Before
     public void setUp() {
         // Initializes fresh persistence data before every test
-        MovieListPersistence listDB = new MovieListPersistenceStub();
-        sessionManager = new SessionManager();
-        listService = new ListService(listDB, sessionManager);
+        movieListPersistence = mock(MovieListPersistence.class);
+        sessionManager = mock(SessionManager.class);
+        listService = new ListService(movieListPersistence, sessionManager);
     }
 
     // Created custom list and returns generated ID
     private long createTestList() {
         long accountId = 999L;
 
-        listService.createList(accountId, "My Movies");
+        listService.createList("My Movies");
 
         List<UserList> lists = listService.getListsByAccount(accountId);
         long listId = lists.get(0).getListId();
@@ -40,68 +43,64 @@ public class ListServiceTest {
     }
 
     @Test
-    public void createMainListsTest_shouldCreateDefaultList() {
-        // Checks that three default lists are created for a new account
-        long accountId = 999L;
-        listService.createMainLists(accountId);
+    public void createList_shouldCreateCustomList_whenInputValid() {
 
-        List<UserList> lists = listService.getListsByAccount(accountId);
+        when(movieListPersistence.createList(anyLong(), anyString())).thenReturn(1L);
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        String listName = "NotAList";
 
-        assertNotNull(lists);
-        assertEquals(3, lists.size());
+        UserList userList = listService.createList(listName);
 
-        boolean hasFavourites = false;
-        boolean hasWatchlist = false;
-        boolean hasWatched = false;
+        ArgumentCaptor<Long> accountIdCaptor = ArgumentCaptor.forClass(Long.class);
+        ArgumentCaptor<String> listNameCaptor = ArgumentCaptor.forClass(String.class);
+        verify(sessionManager).getRequiredCurrentAccount();
+        verify(movieListPersistence).createList(accountIdCaptor.capture(), listNameCaptor.capture());
+        // check values passed to persistence
+        long passedAccountId = accountIdCaptor.getValue();
+        assertEquals(accountInfo.getId(), passedAccountId);
+        assertEquals(listName, listNameCaptor.getValue());
+        // check values returned
+        assertTrue(userList.getListId() > 0);
+        assertEquals(accountInfo.getId(), userList.getAccountId());
+        assertEquals(listName, userList.getListName());
+    }
 
-        for (UserList list : lists) {
-            assertEquals(accountId, list.getAccountId()); // Verifies ownership
+    // TODO: if we add validations on list names, then put test for validations here
 
-            if (list.getListName().equals("Favourites")) {
-                hasFavourites = true;
-            }
-            if (list.getListName().equals("Watchlist")) {
-                hasWatchlist = true;
-            }
-            if (list.getListName().equals("Watched")) {
-                hasWatched = true;
-            }
-        }
+    @Test
+    public void createList_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
 
-        assertTrue(hasFavourites);
-        assertTrue(hasWatchlist);
-        assertTrue(hasWatched);
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+
+        assertThrows(AuthenticationException.class, () -> listService.createList("LongLongLongList"));
     }
 
     @Test
-    public void createListTest_shouldCreateCustomList() {
-        // Checks that a custom list is created for the correct account
-        long accountId = 999L;
-        int originalSize = listService.getListsByAccount(accountId).size();
+    public void deleteList_shouldRemoveExistingList() {
 
-        listService.createList(accountId, "My Movies");
-
-        List<UserList> lists = listService.getListsByAccount(accountId);
-
-        assertNotNull(lists);
-        assertEquals(originalSize + 1, lists.size());
-        assertEquals("My Movies", lists.get(0).getListName());
-        assertEquals(accountId, lists.get(0).getAccountId());
-    }
-
-    @Test
-    public void deleteListTest_shouldRemoveExistingList() {
-        // Creates a custom list and deletes it using its generated ID
-
-        long listId = createTestList();
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        long listId = 1L;
 
         listService.deleteList(listId);
 
-        assertTrue(listService.getListsByAccount(999L).isEmpty());
+        ArgumentCaptor<Long> captor = ArgumentCaptor.forClass(Long.class);
+        verify(movieListPersistence).deleteList(captor.capture());
+        long passedListId = captor.getValue();
+        assertEquals(listId, passedListId);
     }
 
     @Test
-    public void addMovieToListTest_shouldAddMovie() {
+    public void deleteList_shouldThrowAuthenticationException_whenNoUserLoggedIn(){
+
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+
+        assertThrows(AuthenticationException.class, () -> listService.deleteList(1L));
+    }
+
+    // TODO: modify the tests below after we defined the logic for the ListService methods
+
+    @Test
+    public void addMovieToList_shouldAddMovie_whenInputValid() {
         // Checks that a movie can be added to a newly created list
         long listId = createTestList(); // DRY
 
@@ -147,8 +146,8 @@ public class ListServiceTest {
     @Test
     public void getListsByAccount_shouldReturnOnlyAccountList() {
         // Checks that lists belonging to other accounts are excluded
-        listService.createList(999L, "My Movies");
-        listService.createList(888L, "Other Movies");
+        listService.createList("My Movies");
+        listService.createList("Other Movies");
 
         List<UserList> lists = listService.getListsByAccount(999L);
 
@@ -189,18 +188,7 @@ public class ListServiceTest {
         assertTrue(movieIds.isEmpty());
     }
 
-    @Test
-    public void deleteList_shouldRemoveAssociatedMovies() {
-        // Checks that deleting a list also removes its movie associations
 
-        long listId = createTestList();
-
-        listService.addMovieToList(listId, 1L);
-        listService.deleteList(listId);
-
-        assertTrue(listService.getListsByAccount(999L).isEmpty());
-        assertTrue(listService.getMovieIdsByList(listId).isEmpty());
-    }
 
     @Test
     public void addMovieToInvalidListTest_shouldNotModifyData_whenListInvalid() {
@@ -235,4 +223,36 @@ public class ListServiceTest {
         assertNotNull(lists);
         assertTrue(lists.isEmpty());
     }
+
+    @Test
+    public void createMainLists_shouldCreateDefaultLists() {
+
+        when(movieListPersistence.createList(anyLong(), anyString())).thenReturn(1L);
+
+        List<UserList> userLists = listService.createMainLists(accountInfo.getId());
+
+        ArgumentCaptor<Long> accountIdCaptor = ArgumentCaptor.forClass(Long.class);
+        ArgumentCaptor<String> listNameCaptor = ArgumentCaptor.forClass(String.class);
+        // check for values passed to persistence
+        verify(movieListPersistence, times(3)).createList(accountIdCaptor.capture(), listNameCaptor.capture());
+        List<Long> accountIdsPassed = accountIdCaptor.getAllValues();
+        List<String> listNamesPassed = listNameCaptor.getAllValues();
+        for (long accountIdPassed: accountIdsPassed) {
+            assertEquals(accountInfo.getId(), accountIdPassed);
+        }
+        assertTrue(listNamesPassed.contains("Favourites"));
+        assertTrue(listNamesPassed.contains("Watchlist"));
+        assertTrue(listNamesPassed.contains("Watched"));
+        // check for returned values
+        List<String> listNamesReturned = new ArrayList<>();
+        for (UserList userList : userLists){
+            assertTrue(userList.getListId() > 0);
+            assertEquals(accountInfo.getId(), userList.getAccountId());
+            listNamesReturned.add(userList.getListName());
+        }
+        assertTrue(listNamesReturned.contains("Favourites"));
+        assertTrue(listNamesReturned.contains("Watchlist"));
+        assertTrue(listNamesReturned.contains("Watched"));
+    }
+
 }

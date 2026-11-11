@@ -17,7 +17,6 @@ import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -37,7 +36,7 @@ public class ReviewServiceTest {
 
     @Before
     public void setUp(){
-        this.reviewPersistence = Mockito.mock(ReviewPersistence.class);
+        this.reviewPersistence = mock(ReviewPersistence.class);
         this.sessionManager = new SessionManager();
         this.reviewService = new ReviewService(reviewPersistence, fixedClock, sessionManager);
         this.sessionManager.startSession(this.accountInfo);
