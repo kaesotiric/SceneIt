@@ -10,7 +10,7 @@ import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.security.PasswordEncoder;
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.exceptions.AuthenticationException;
-import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
 import com.example.sceneit.business.services.account.dto.LoginRequest;
 import com.example.sceneit.business.session.SessionManager;

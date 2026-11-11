@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
 import com.example.sceneit.business.domain.entities.Movie;
-import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.dto.AccountInfo;
 
 import java.util.List;
 

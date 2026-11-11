@@ -2,7 +2,7 @@ package com.example.sceneit.business.services.account;
 
 import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.services.ListService;
-import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
 import com.example.sceneit.business.services.account.dto.LoginRequest;
 import com.example.sceneit.business.security.PasswordEncoder;
