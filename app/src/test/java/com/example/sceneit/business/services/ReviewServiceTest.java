@@ -9,6 +9,7 @@ import com.example.sceneit.business.services.account.dto.AccountInfo;
 import com.example.sceneit.business.services.review.InvalidReviewTimestampException;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
+import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
@@ -46,8 +47,9 @@ public class ReviewServiceTest {
     public void createReview_shouldSuccessAndPassCorrectValues_whenInputValid(){
         CreateReviewRequest createReviewRequest = new CreateReviewRequest(1L, ReviewValidators.RATING_MIN + 1, "content");
 
-        reviewService.createReview(createReviewRequest);
+        ReviewInfo reviewInfo = reviewService.createReview(createReviewRequest);
 
+        // check for values passed to persistence
         ArgumentCaptor<Review> captor = ArgumentCaptor.forClass(Review.class);
         verify(reviewPersistence).addReview(captor.capture());
         Review passed = captor.getValue();
@@ -57,6 +59,16 @@ public class ReviewServiceTest {
         assertNull(passed.getUpdatedAt());
         assertEquals(createReviewRequest.getRating(), passed.getRating());
         assertEquals(createReviewRequest.getContent(), passed.getContent());
+        // check for values returned
+        assertTrue(reviewInfo.getId() > 0);
+        assertEquals(accountInfo.getId(), reviewInfo.getAccountId());
+        assertEquals(accountInfo.getUsername(), reviewInfo.getAuthorUsername());
+        assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
+        assertEquals(createReviewRequest.getMovieId(), reviewInfo.getMovieId());
+        assertEquals(fixedClock.instant(), reviewInfo.getCreatedAt());
+        assertNull(reviewInfo.getUpdatedAt());
+        assertEquals(createReviewRequest.getRating(), reviewInfo.getRating());
+        assertEquals(createReviewRequest.getContent(), reviewInfo.getContent());
     }
 
     @Test
@@ -94,8 +106,9 @@ public class ReviewServiceTest {
         UpdateReviewRequest updateReviewRequest =
                 new UpdateReviewRequest(1L, 1L, accountInfo.getId(), createdAt, ReviewValidators.RATING_MAX - 1, "content");
 
-        reviewService.updateReview(updateReviewRequest);
+        ReviewInfo reviewInfo = reviewService.updateReview(updateReviewRequest);
 
+        // check for values passed to persistence
         ArgumentCaptor<Review> captor = ArgumentCaptor.forClass(Review.class);
         verify(reviewPersistence).updateReview(captor.capture());
         Review passed = captor.getValue();
@@ -104,8 +117,18 @@ public class ReviewServiceTest {
         assertEquals(updateReviewRequest.getMovieId(), passed.getMovieId());
         assertEquals(updateReviewRequest.getCreatedAt(), passed.getCreatedAt());
         assertEquals(fixedClock.instant(), passed.getUpdatedAt());
-        assertEquals(updateReviewRequest.getReviewId(), passed.getId());
+        assertEquals(updateReviewRequest.getRating(), passed.getRating());
         assertEquals(updateReviewRequest.getContent(), passed.getContent());
+        // check for values returned
+        assertEquals(updateReviewRequest.getReviewId(), reviewInfo.getId());
+        assertEquals(updateReviewRequest.getAuthorAccountId(), reviewInfo.getAccountId());
+        assertEquals(accountInfo.getUsername(), reviewInfo.getAuthorUsername());
+        assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
+        assertEquals(updateReviewRequest.getMovieId(), reviewInfo.getMovieId());
+        assertEquals(updateReviewRequest.getCreatedAt(), reviewInfo.getCreatedAt());
+        assertEquals(fixedClock.instant(), reviewInfo.getUpdatedAt());
+        assertEquals(updateReviewRequest.getRating(), reviewInfo.getRating());
+        assertEquals(updateReviewRequest.getContent(), reviewInfo.getContent());
     }
 
     @Test
@@ -158,6 +181,7 @@ public class ReviewServiceTest {
         assertThrows(AuthenticationException.class, () -> reviewService.updateReview(updateReviewRequest));
     }
 
+    // TODO: if we need to modify the getAllReviewsByMovieId method in ReviewService so that it returns ReviewInfo, this needs to be changed as well
     @Test
     public void getAllReviewsByMovieId_shouldReturnCorrectValues(){
         Review review1 = new Review(1L, 2L, 3L, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!");
