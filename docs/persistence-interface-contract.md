@@ -26,49 +26,49 @@ This document would be updated as the project progresses
 ## Movie
 
 ### getAllMovies
-**We probably want to do pagination later, since we don't need all the movies on one page.**
-- **Behavior**: retrieve all the movies in the database 
+**We probably want to do pagination later, since we don't need all the sceneItMovies on one page.**
+- **Behavior**: retrieve all the sceneItMovies in the database 
 - **Parameter**: /
 - **Return Value**: List<Movie>
 
 ### getMovieById
-- **Behavior**: retrieve a single movie given a unique movie id 
+- **Behavior**: retrieve a single sceneItMovie given a unique sceneItMovie id 
 - **Parameter**: Long movieId
-- **Return Value**: Movie movie
+- **Return Value**: Movie sceneItMovie
 
 ### getMovieByTitle
-- **Behavior**: retrieve all the movies that may have the title
+- **Behavior**: retrieve all the sceneItMovies that may have the title
 - **Parameter**: String title
 - **Return Value**: List<Movie>
 
 ### getMoviesByGenre
-- **Behavior**: retrieve all the movies that contains the specified genre
+- **Behavior**: retrieve all the sceneItMovies that contains the specified genre
 - **Parameter**: Long genreId
 - **Return Value**: List<Movie>
 
 ### getMoviesByActor
-- **Behavior**: retrieve all the movies that the specified actor participated
+- **Behavior**: retrieve all the sceneItMovies that the specified actor participated
 - **Parameter**: Long actorId
 - **Return Value**: List<Movie>
 
 ## MovieTag
 
 ### getGenresByMovieId
-- **Behavior**: retrieve all the genres that belongs to the movies specified through unique id
+- **Behavior**: retrieve all the genres that belongs to the sceneItMovies specified through unique id
 - **Parameter**: List<Long> movieIds
 - **Return Value**: Map<Long, List<MovieTag>> genres // movieId : genres
 
 ## Actor
 
 ### getCastsByMovieId
-- **Behavior**: retrieve all the casts that belongs to the movie specified through unique id 
+- **Behavior**: retrieve all the casts that belongs to the sceneItMovie specified through unique id 
 - **Parameter**: Long movieId
 - **Return Value**: Map<Long, List<Actor>> casts // movieId : casts
 
 ## Review
 
 ### getReviewsByMovieId
-- **Behavior**: retrieve all the reviews made on the movie specified through unique id
+- **Behavior**: retrieve all the reviews made on the sceneItMovie specified through unique id
 - **Parameter**: Long movieId
 - **Return Value**: List<ReviewWithAuthorDTO>
 - **DTO Fields**: Long reviewId, Long authorId, String authorUsername, String authorNickname, Instant createdAt, Instant updatedAt, int rating, String content

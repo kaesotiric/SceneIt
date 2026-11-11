@@ -5,7 +5,7 @@ import static org.junit.Assert.*;
 
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
-import com.example.sceneit.business.domain.entities.Movie;
+import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.persistence.stubs.ActorPersistenceStub;
 import com.example.sceneit.persistence.stubs.DirectorPersistenceStub;
@@ -19,7 +19,7 @@ import com.example.sceneit.persistence.interfaces.TagPersistence;
 import java.util.List;
 
 
-public class MovieServiceTest {
+public class SceneItMovieServiceTest {
     private MovieService movieService;
     private MoviePersistence movieDB;
 
@@ -33,81 +33,82 @@ public class MovieServiceTest {
         // Initialize MovieService with its dependencies
         movieService = new MovieService(movieDB, tagDB, actorDB, directorDB);
     }
-    @Test
-    public void getAllMovies_shouldReturnAllMovies() {
-        // Tests whether MovieService retrieves all movies from persistence
-        // Stub currently has 4 movies
-        List<Movie> movies = movieService.getAllMovies();
-
-        assertNotNull(movies);
-        assertEquals(4, movies.size());
-
-        // Tracks whether each expected movie exists in the returned list.
-        boolean hasInterstellar = false;
-        boolean hasInception = false;
-        boolean hasTitanic = false;
-        boolean hasBarbie = false;
-
-        // was
-        for (Movie movie : movies) {
-            if (movie.getTitle().equals("Interstellar")) {
-                hasInterstellar = true;
-            }
-            if (movie.getTitle().equals("Inception")) {
-                hasInception = true;
-            }
-            if (movie.getTitle().equals("Titanic")) {
-                hasTitanic = true;
-            }
-            if (movie.getTitle().equals("Barbie")) {
-                hasBarbie = true;
-            }
-        }
-        // Changed it up because the initial test assumes a specific order and that is gonna be an issue for querying later
-        assertTrue(hasInterstellar);
-        assertTrue(hasInception);
-        assertTrue(hasTitanic);
-        assertTrue(hasBarbie);
-    }
+    //TODO: REFACTOR, NO LONGER USING GET ALL MOVIES
+//    @Test
+//    public void getAllMovies_shouldReturnAllMovies() {
+//        // Tests whether MovieService retrieves all movies from persistence
+//        // Stub currently has 4 movies
+//        List<SceneItMovie> sceneItMovies = movieService.getAllMovies();
+//
+//        assertNotNull(sceneItMovies);
+//        assertEquals(4, sceneItMovies.size());
+//
+//        // Tracks whether each expected movie exists in the returned list.
+//        boolean hasInterstellar = false;
+//        boolean hasInception = false;
+//        boolean hasTitanic = false;
+//        boolean hasBarbie = false;
+//
+//        // was
+//        for (SceneItMovie sceneItMovie : sceneItMovies) {
+//            if (sceneItMovie.getTitle().equals("Interstellar")) {
+//                hasInterstellar = true;
+//            }
+//            if (sceneItMovie.getTitle().equals("Inception")) {
+//                hasInception = true;
+//            }
+//            if (sceneItMovie.getTitle().equals("Titanic")) {
+//                hasTitanic = true;
+//            }
+//            if (sceneItMovie.getTitle().equals("Barbie")) {
+//                hasBarbie = true;
+//            }
+//        }
+//        // Changed it up because the initial test assumes a specific order and that is gonna be an issue for querying later
+//        assertTrue(hasInterstellar);
+//        assertTrue(hasInception);
+//        assertTrue(hasTitanic);
+//        assertTrue(hasBarbie);
+//    }
 
     @Test
     public void getMovieById_shouldReturnMatchingMovie() {
         // Retrieves the movie with ID 1
-        Movie movie = movieService.getMovieById(1L);
+        SceneItMovie sceneItMovie = movieService.getMovieById(1L);
 
-        assertNotNull(movie);
-        assertEquals(1L, movie.getMovieId());
-        assertEquals("Interstellar", movie.getTitle());
+        assertNotNull(sceneItMovie);
+        assertEquals(1L, sceneItMovie.getMovieId());
+        assertEquals("Interstellar", sceneItMovie.getTitle());
     }
 
     @Test
     public void getMovieById_shouldReturnNull_whenMovieNotFound() {
         // Checks that an invalid movie ID returns null
-        Movie movie = movieService.getMovieById(999999L);
+        SceneItMovie sceneItMovie = movieService.getMovieById(999999L);
 
-        assertNull(movie);
+        assertNull(sceneItMovie);
     }
 
-    @Test
-    public void getMoviesByDirectorId_shouldReturnMatchingMovies() {
-        // Checks that Christopher Nolan directed Interstellar and Inception
-        List<Movie> movies = movieService.getMoviesByDirectorId(1L);
-
-        assertNotNull(movies);
-        assertEquals(2, movies.size());
-
-        assertTrue(containsMovie(movies, 1L));
-        assertTrue(containsMovie(movies, 2L));
-    }
-
-    @Test
-    public void getMoviesByDirectorId_shouldReturnEmptyList_whenDirectorNotFound() {
-
-        List<Movie> movies = movieService.getMoviesByDirectorId(99L);// Checks that an invalid director ID returns an empty list
-
-        assertNotNull(movies);
-        assertTrue(movies.isEmpty());
-    }
+//    @Test
+//    public void getMoviesByDirectorId_shouldReturnMatchingMovies() {
+//        // Checks that Christopher Nolan directed Interstellar and Inception
+//        List<SceneItMovie> sceneItMovies = movieService.getMoviesByDirectorId(1L);
+//
+//        assertNotNull(sceneItMovies);
+//        assertEquals(2, sceneItMovies.size());
+//
+//        assertTrue(containsMovie(sceneItMovies, 1L));
+//        assertTrue(containsMovie(sceneItMovies, 2L));
+//    }
+//
+//    @Test
+//    public void getMoviesByDirectorId_shouldReturnEmptyList_whenDirectorNotFound() {
+//
+//        List<SceneItMovie> sceneItMovies = movieService.getMoviesByDirectorId(99L);// Checks that an invalid director ID returns an empty list
+//
+//        assertNotNull(sceneItMovies);
+//        assertTrue(sceneItMovies.isEmpty());
+//    }
 
     @Test
     public void getGenreByMovieId_shouldReturnAssociatedGenres() {
@@ -174,11 +175,11 @@ public class MovieServiceTest {
 
 
     // Checks whether a movie exists in the returned list
-    private boolean containsMovie(List<Movie> movies, long movieId) {
+    private boolean containsMovie(List<SceneItMovie> sceneItMovies, long movieId) {
         boolean found = false;
 
-            for (Movie movie : movies) {
-                if (movie.getMovieId() == movieId) {
+            for (SceneItMovie sceneItMovie : sceneItMovies) {
+                if (sceneItMovie.getMovieId() == movieId) {
                     found = true;
                 }
             }

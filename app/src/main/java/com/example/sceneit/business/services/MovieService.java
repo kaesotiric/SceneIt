@@ -2,7 +2,7 @@ package com.example.sceneit.business.services;
 
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
-import com.example.sceneit.business.domain.entities.Movie;
+import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.persistence.interfaces.ActorPersistence;
 import com.example.sceneit.persistence.interfaces.DirectorPersistence;
@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Objects;
 /* Handles the business logic */
 // TODO: select home page movies
+// TODO: NEEDS TO BE REFACTORED
 public class MovieService {
     private final MoviePersistence moviePersistence;
     private final TagPersistence tagPersistence;
@@ -36,15 +37,15 @@ public class MovieService {
     }
 
     // Returns all the movies from our fake db
-    public List<Movie> getAllMovies(){
-        return moviePersistence.getAllMovies();
-    }
-    public Movie getMovieById(long movieId){
+//    public List<SceneItMovie> getAllMovies(){
+//        return moviePersistence.getAllMovies();
+//    }
+    public SceneItMovie getMovieById(long movieId){
         return moviePersistence.getMovieById(movieId);
     }
-    public List<Movie> getMoviesByDirectorId(long directorId){
-        return moviePersistence.getMoviesByDirectorId(directorId);
-    }
+//    public List<SceneItMovie> getMoviesByDirectorId(long directorId){
+//        return moviePersistence.getMoviesByDirectorId(directorId);
+//    }
     public List<MovieTag> getGenreByMovieId(long movieId){
         return moviePersistence.getGenreByMovieId(movieId);
     }

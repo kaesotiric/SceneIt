@@ -10,7 +10,7 @@ import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
-import com.example.sceneit.business.domain.entities.Movie;
+import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.services.MovieService;
 
@@ -29,10 +29,10 @@ public class MovieDetailsActivity extends AppCompatActivity {
         // read the movie id the grid sent, -1 if it is missing
         long movieId = getIntent().getLongExtra(EXTRA_MOVIE_ID, -1);
         MovieService movieService = Services.getMovieService();
-        Movie movie = movieService.getMovieById(movieId);
+        SceneItMovie sceneItMovie = movieService.getMovieById(movieId);
 
         //no movie with that id, nothing to show, go back to the movie grid screen
-        if(movie == null){
+        if(sceneItMovie == null){
             finish();
             return;
         }
@@ -41,13 +41,13 @@ public class MovieDetailsActivity extends AppCompatActivity {
         poster.setImageResource(Posters.forMovie(movieId));
 
         TextView title = findViewById(R.id.detailsTitle);
-        title.setText(movie.getTitle());
+        title.setText(sceneItMovie.getTitle());
 
         TextView plot = findViewById(R.id.detailsPlot);
-        plot.setText(movie.getPlotSummary());
+        plot.setText(sceneItMovie.getPlotSummary());
 
         //runtime is in hrs and minutes, like 169 shows as 2h 49m
-        long minutes = movie.getDuration().toMinutes();
+        long minutes = sceneItMovie.getDuration().toMinutes();
         TextView runtime = findViewById(R.id.detailsRuntime);
         runtime.setText(getString(R.string.runtime, minutes/60, minutes%60));
 

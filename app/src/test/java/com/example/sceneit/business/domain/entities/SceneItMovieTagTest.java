@@ -4,9 +4,8 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
-import com.example.sceneit.business.domain.entities.MovieTag;
 
-public class MovieTagTest {
+public class SceneItMovieTagTest {
 
     @Test
     public void constructor_shouldAcceptValidInputs(){
