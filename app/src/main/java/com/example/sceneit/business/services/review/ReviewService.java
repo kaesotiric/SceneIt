@@ -3,7 +3,9 @@ package com.example.sceneit.business.services.review;
 import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.business.domain.validators.ReviewValidators;
 import com.example.sceneit.business.exceptions.AuthorizationException;
+import com.example.sceneit.business.services.account.dto.AccountInfo;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
+import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
@@ -42,17 +44,22 @@ public class ReviewService {
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
      * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
-    // TODO: depending on whether ui needs the review added for display, we may need to modify this method and interface of persistence
-    public void createReview(CreateReviewRequest createReviewRequest){
+    public ReviewInfo createReview(CreateReviewRequest createReviewRequest){
 
         ReviewValidators.validateRating(createReviewRequest.getRating());
         ReviewValidators.validateContent(createReviewRequest.getContent());
 
+        // get current user logged in, require it to be non-null
+        AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
+
         Instant createdAt = clock.instant(); // get current instant
-        Review review = new Review(null, sessionManager.getRequiredAccountId(),
+        Review review = new Review(null, currentAccount.getId(),
                 createReviewRequest.getMovieId(), createdAt, null, createReviewRequest.getRating(),
                 createReviewRequest.getContent());
-        reviewPersistence.addReview(review);
+        long reviewId = reviewPersistence.addReview(review);
+
+        return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getUsername(), currentAccount.getNickname(),
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent());
     }
 
     /**
@@ -62,11 +69,12 @@ public class ReviewService {
      * @throws AuthorizationException if current user is not the author to the review
      * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
-    // TODO: same as above, we may want to return the review so that the ui can display the modified review
-    public void updateReview(UpdateReviewRequest updateReviewRequest){
+    public ReviewInfo updateReview(UpdateReviewRequest updateReviewRequest){
 
-        long currentAccountId = sessionManager.getRequiredAccountId();
-        if(currentAccountId != updateReviewRequest.getAuthorAccountId()){
+        // get current user logged in, require it to be non-null
+        AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
+
+        if(currentAccount.getId() != updateReviewRequest.getAuthorAccountId()){
             throw new AuthorizationException("Current user does not have permission to modify this review");
         }
 
@@ -78,9 +86,13 @@ public class ReviewService {
             throw new InvalidReviewTimestampException("Review update time cannot be before its creation time");
         }
 
-        Review review = new Review(updateReviewRequest.getReviewId(), currentAccountId, updateReviewRequest.getMovieId(),
+        Review review = new Review(updateReviewRequest.getReviewId(), currentAccount.getId(), updateReviewRequest.getMovieId(),
                 updateReviewRequest.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
         reviewPersistence.updateReview(review);
+
+        return new ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getUsername(), currentAccount.getNickname(),
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent());
+
     }
 
     /**
