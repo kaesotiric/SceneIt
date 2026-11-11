@@ -34,7 +34,7 @@ public class AccountServiceTest {
         accountPersistence = new AccountPersistenceStub(passwordEncoder);
         sessionManager = new SessionManager();
         movieListPersistence = new MovieListPersistenceStub();
-        listService = new ListService(movieListPersistence);
+        listService = new ListService(movieListPersistence, sessionManager);
         accountService = new AccountService(accountPersistence, passwordEncoder, sessionManager, listService);
     }
 

@@ -46,7 +46,7 @@ public class Services {
         if(accountService == null){
             PasswordEncoder passwordEncoder = new PasswordEncoder();
             accountService = new AccountService(new AccountPersistenceReal(context.getApplicationContext()),
-                    passwordEncoder, getSessionManager(), new ListService(new MovieListPersistenceStub()));
+                    passwordEncoder, getSessionManager(), new ListService(new MovieListPersistenceStub(), getSessionManager()));
         }
         return accountService;
     }
