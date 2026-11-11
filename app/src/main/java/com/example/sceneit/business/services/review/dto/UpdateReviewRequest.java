@@ -2,6 +2,9 @@ package com.example.sceneit.business.services.review.dto;
 
 import java.time.Instant;
 
+/**
+ * Holds data required to update a review
+ */
 public class UpdateReviewRequest {
 
     private final long reviewId;

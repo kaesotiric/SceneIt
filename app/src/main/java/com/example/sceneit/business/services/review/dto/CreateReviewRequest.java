@@ -1,5 +1,8 @@
 package com.example.sceneit.business.services.review.dto;
 
+/**
+ * Holds data required to create a review.
+ */
 public class CreateReviewRequest {
 
     private final long movieId;
