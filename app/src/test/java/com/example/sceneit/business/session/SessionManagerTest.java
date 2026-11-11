@@ -44,16 +44,20 @@ public class SessionManagerTest {
     }
 
     @Test
-    public void getRequiredAccountId_shouldReturnCorrectId_whenUserLoggedIn(){
+    public void getRequiredCurrentAccount_shouldReturnCorrectInfo_whenUserLoggedIn(){
         AccountInfo accountInfo = new AccountInfo(1L, "username", "nickname");
         sessionManager.startSession(accountInfo);
 
-        assertEquals(1L, sessionManager.getRequiredAccountId());
+        AccountInfo result = sessionManager.getRequiredCurrentAccount();
+
+        assertEquals(accountInfo.getId(), result.getId());
+        assertEquals(accountInfo.getUsername(), result.getUsername());
+        assertEquals(accountInfo.getNickname(), result.getNickname());
     }
 
     @Test
-    public void getRequiredAccountId_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
-        assertThrows(AuthenticationException.class, () -> sessionManager.getRequiredAccountId());
+    public void getRequiredCurrentAccount_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
+        assertThrows(AuthenticationException.class, () -> sessionManager.getRequiredCurrentAccount());
     }
 
 }

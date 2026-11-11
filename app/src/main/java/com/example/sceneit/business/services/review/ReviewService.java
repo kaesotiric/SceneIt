@@ -100,6 +100,7 @@ public class ReviewService {
      * @param movieId the unique movie id representing what movie's reviews to retrieve
      * @return a list of reviews of a movie
      */
+    // TODO: we may want to return ReviewInfo as well. But this needs persistence layer to change.
     public List<Review> getAllReviewsByMovieId(long movieId){
         return reviewPersistence.getReviewsByMovieID(movieId);
     }
