@@ -49,12 +49,6 @@ public class MovieListPersistenceStub implements MovieListPersistence {
 
     }
 
-    // Returns a copy of all existing lists
-    @Override
-    public List<UserList> getAllList() {
-        return this.lists;
-    }
-
     // Adds a movie to an existing list if the movie is not already included
     @Override
     public void addMovieToList(long listId, long movieId) { // Adds movie to list and ensures the movie hasn't already been added
@@ -71,11 +65,12 @@ public class MovieListPersistenceStub implements MovieListPersistence {
 
     // Adds a new list and initializes an empty collection of movie IDs
     @Override
-    public void createList(long userId, String name) { // This will get called after registering an account
+    public long createList(long userId, String name) { // This will get called after registering an account
         long listId = nextListId++;
         UserList list = new UserList(listId, userId, name);
         lists.add(list);
         movieList.put(list.getListId(), new ArrayList<>());
+        return listId;
     }
 
     // Removes the specified list and its associated movie IDs

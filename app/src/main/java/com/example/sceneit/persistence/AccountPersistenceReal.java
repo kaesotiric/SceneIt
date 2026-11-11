@@ -18,8 +18,7 @@ public class AccountPersistenceReal implements AccountPersistence {
         try {
             Class.forName("org.sqldroid.SQLDroidDriver");
         } catch (ClassNotFoundException e) {
-            System.err.println("SQLDroid Driver registration failed: " + e.getMessage());
-            // Replace with telling user the error
+            throw new PeristenceException("SQLDroid Driver registration failed: " + e.getMessage());
         }
 
         String dbPath = context.getDatabasePath("account.db").getAbsolutePath();
@@ -31,8 +30,7 @@ public class AccountPersistenceReal implements AccountPersistence {
             stmt.execute(createAccountTable);
         }
         catch(SQLException e) {
-            System.err.println("Database initialization error: " + e.getMessage());
-            // replace with error that user can see
+            throw new PeristenceException("Database initialization error: " + e.getMessage());
         }
     }
 
@@ -62,8 +60,7 @@ public class AccountPersistenceReal implements AccountPersistence {
             }
 
         } catch (SQLException e) {
-            System.err.println("Failed to insert account: " + e.getMessage());
-            // Should be seen by user
+            throw new PeristenceException("Failed to insert account: " + e.getMessage());
         }
         new Account(generatedId, newAccount.getUsername(), newAccount.getNickname(), newAccount.getPasswordHash());
         return generatedId;
@@ -88,8 +85,7 @@ public class AccountPersistenceReal implements AccountPersistence {
             }
 
         } catch (SQLException e) {
-            System.err.println("Failed to get account: " + e.getMessage());
-            // Should be seen by user
+            throw new PeristenceException("Failed to get account: " + e.getMessage());
         }
         return account;
     }

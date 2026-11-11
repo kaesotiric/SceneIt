@@ -27,8 +27,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
         try {
             Class.forName("org.sqldroid.SQLDroidDriver");
         } catch (ClassNotFoundException e) {
-            System.err.println("SQLDroid Driver registration failed: " + e.getMessage());
-            // Replace with telling user the error
+            throw new PeristenceException("SQLDroid Driver registration failed: " + e.getMessage());
         }
 
         String dbPath = context.getDatabasePath("review.db").getAbsolutePath();
@@ -37,21 +36,24 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                 "accountID INTEGER NOT NULL, movieID INTEGER NOT NULL, " +
                 "createdAt TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW'))," +
                 "updatedAt TEXT," +
-                "rating INTEGER NOT NULL, content TEXT); ";
+                "rating INTEGER NOT NULL, content TEXT, " +
+                "FOREIGN KEY accountID REFERENCES accounts(id) ON DELETE CASCADE; ";
         try (Connection conn = DriverManager.getConnection(DB_URL);
              Statement stmt = conn.createStatement()) {
             stmt.execute(createReviewTable);
         } catch (SQLException e) {
-            System.err.println("Database initialization error: " + e.getMessage());
-            // replace with error that user can see
+            throw new PeristenceException("Database initialization error: " + e.getMessage());
         }
     }
 
     @Override
-    public void addReview(Review review) {
+    public long addReview(Review review) {
+        long generatedId = -1L;
         String insertSQL = "INSERT INTO reviews " +
                 "(accountID, movieID, createdAt, rating, content) " +
                 "VALUES (?, ?, ?, ?, ?);";
+        String lastIdSQL = "SELECT last_insert_rowid();";
+
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement stmt = conn.prepareStatement(insertSQL)) {
@@ -61,12 +63,20 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             stmt.setObject(3, SQLITE_FORMATTER.format(review.getCreatedAt()));
             stmt.setInt(4, review.getRating());
             stmt.setString(5, review.getContent());
-            stmt.executeUpdate();
+            int affectedRows = stmt.executeUpdate();
+
+            if (affectedRows > 0) {
+                try (ResultSet rs = stmt.executeQuery(lastIdSQL)) {
+                    if (rs.next()) {
+                        generatedId = rs.getLong(1);
+                    }
+                }
+            }
 
         } catch (SQLException e) {
-            System.err.println("Failed to insert review: " + e.getMessage());
-            // Should be seen by user
+            throw new PeristenceException("Failed to insert review: " + e.getMessage());
         }
+        return generatedId;
     }
 
     //Get author info from account database when we want to present that
@@ -94,8 +104,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             }
 
         } catch (SQLException e) {
-            System.err.println("Failed to get reviews: " + e.getMessage());
-            // Should be seen by user
+            throw new PeristenceException("Failed to get reviews: " + e.getMessage());
         }
 
         return reviews;
@@ -117,8 +126,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            System.err.println("Failed to insert review: " + e.getMessage());
-            // Should be seen by user
+            throw new PeristenceException("Failed to update review: " + e.getMessage());
         }
     }
 

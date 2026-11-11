@@ -19,8 +19,9 @@ public class ReviewPersistenceStub implements ReviewPersistence {
     }
 
     @Override
-    public void addReview(Review review) {
+    public long addReview(Review review) {
         reviews.add(review);
+        return review.getId();
     }
 
     @Override
