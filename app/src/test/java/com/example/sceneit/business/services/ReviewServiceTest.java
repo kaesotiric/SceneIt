@@ -12,6 +12,7 @@ import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.dto.ReviewWithAuthor;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import org.junit.Before;
@@ -46,6 +47,7 @@ public class ReviewServiceTest {
     @Test
     public void createReview_shouldSuccessAndPassCorrectValues_whenInputValid(){
         CreateReviewRequest createReviewRequest = new CreateReviewRequest(1L, ReviewValidators.RATING_MIN + 1, "content");
+        when(reviewPersistence.addReview(any(Review.class))).thenReturn(1L);
 
         ReviewInfo reviewInfo = reviewService.createReview(createReviewRequest);
 
@@ -62,7 +64,6 @@ public class ReviewServiceTest {
         // check for values returned
         assertTrue(reviewInfo.getId() > 0);
         assertEquals(accountInfo.getId(), reviewInfo.getAccountId());
-        assertEquals(accountInfo.getUsername(), reviewInfo.getAuthorUsername());
         assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
         assertEquals(createReviewRequest.getMovieId(), reviewInfo.getMovieId());
         assertEquals(fixedClock.instant(), reviewInfo.getCreatedAt());
@@ -122,7 +123,6 @@ public class ReviewServiceTest {
         // check for values returned
         assertEquals(updateReviewRequest.getReviewId(), reviewInfo.getId());
         assertEquals(updateReviewRequest.getAuthorAccountId(), reviewInfo.getAccountId());
-        assertEquals(accountInfo.getUsername(), reviewInfo.getAuthorUsername());
         assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
         assertEquals(updateReviewRequest.getMovieId(), reviewInfo.getMovieId());
         assertEquals(updateReviewRequest.getCreatedAt(), reviewInfo.getCreatedAt());
@@ -181,22 +181,20 @@ public class ReviewServiceTest {
         assertThrows(AuthenticationException.class, () -> reviewService.updateReview(updateReviewRequest));
     }
 
-    // TODO: if we need to modify the getAllReviewsByMovieId method in ReviewService so that it returns ReviewInfo, this needs to be changed as well
     @Test
     public void getAllReviewsByMovieId_shouldReturnCorrectValues(){
-        Review review1 = new Review(1L, 2L, 3L, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!");
-        Review review2 = new Review(4L, 5L, 6L, fixedClock.instant(), fixedClock.instant().plusSeconds(100), ReviewValidators.RATING_MAX, "a really good movie!");
+        ReviewWithAuthor review1 = new ReviewWithAuthor(1L, 2L, "nickname1", 3L, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!");
+        ReviewWithAuthor review2 = new ReviewWithAuthor(4L, 5L, "nickname2", 6L, fixedClock.instant(), fixedClock.instant().plusSeconds(100), ReviewValidators.RATING_MAX, "a really good movie!");
         when(reviewPersistence.getReviewsByMovieID(any(Long.class))).thenReturn(List.of(review1, review2));
 
-        List<Review> result = reviewService.getAllReviewsByMovieId(1L); // any movie id would work
+        List<ReviewInfo> result = reviewService.getAllReviewsByMovieId(1L); // any movie id would work
 
-        Review result1 = result.get(0);
-        Review result2 = result.get(1);
-        // assertEquals() uses java's equals() to compare, which since we didn't have it in the entities
-        //      they compare references, ao I guess assert all fields would be the simplest way to test...
+        ReviewInfo result1 = result.get(0);
+        ReviewInfo result2 = result.get(1);
         // review 1
         assertEquals(review1.getId(), result1.getId());
         assertEquals(review1.getAccountId(), result1.getAccountId());
+        assertEquals(review1.getAuthorNickname(), result1.getAuthorNickname());
         assertEquals(review1.getMovieId(), result1.getMovieId());
         assertEquals(review1.getCreatedAt(), result1.getCreatedAt());
         assertEquals(review1.getUpdatedAt(), result1.getUpdatedAt());
@@ -205,6 +203,7 @@ public class ReviewServiceTest {
         // review 2
         assertEquals(review2.getId(), result2.getId());
         assertEquals(review2.getAccountId(), result2.getAccountId());
+        assertEquals(review2.getAuthorNickname(), result2.getAuthorNickname());
         assertEquals(review2.getMovieId(), result2.getMovieId());
         assertEquals(review2.getCreatedAt(), result2.getCreatedAt());
         assertEquals(review2.getUpdatedAt(), result2.getUpdatedAt());

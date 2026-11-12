@@ -8,10 +8,12 @@ import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.dto.ReviewWithAuthor;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -58,7 +60,7 @@ public class ReviewService {
                 createReviewRequest.getContent());
         long reviewId = reviewPersistence.addReview(review);
 
-        return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getUsername(), currentAccount.getNickname(),
+        return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
                 review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent());
     }
 
@@ -90,7 +92,7 @@ public class ReviewService {
                 updateReviewRequest.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
         reviewPersistence.updateReview(review);
 
-        return new ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getUsername(), currentAccount.getNickname(),
+        return new ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
                 review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent());
 
     }
@@ -100,9 +102,13 @@ public class ReviewService {
      * @param movieId the unique movie id representing what movie's reviews to retrieve
      * @return a list of reviews of a movie
      */
-    // TODO: we may want to return ReviewInfo as well. But this needs persistence layer to change.
-    public List<Review> getAllReviewsByMovieId(long movieId){
-        return reviewPersistence.getReviewsByMovieID(movieId);
+    public List<ReviewInfo> getAllReviewsByMovieId(long movieId){
+        List<ReviewWithAuthor> reviewsWithAuthor = reviewPersistence.getReviewsByMovieID(movieId);
+        List<ReviewInfo> result = new ArrayList<>();
+        reviewsWithAuthor.forEach((review) -> result.add(new ReviewInfo(
+                review.getId(), review.getAccountId(), review.getAuthorNickname(),
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent())));
+        return result;
     }
 
 }
