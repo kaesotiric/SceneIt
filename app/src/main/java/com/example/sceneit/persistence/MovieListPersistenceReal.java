@@ -23,7 +23,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
             throw new PeristenceException("SQLDroid Driver registration failed: " + e.getMessage());
         }
 
-        String dbPath = context.getDatabasePath("movieList.db").getAbsolutePath();
+        String dbPath = context.getDatabasePath("app.db").getAbsolutePath();
         this.DB_URL = "jdbc:sqldroid:" + dbPath;
         String createRelationshipTable = "CREATE TABLE IF NOT EXISTS accountListRelationship (listId INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "userId INTEGER NOT NULL, listName TEXT NOT NULL, FOREIGN KEY (userId) REFERENCES accounts(id) ON DELETE CASCADE); ";
@@ -31,6 +31,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
                 "movieId INTEGER NOT NULL, FOREIGN KEY (listId) REFERENCES accountListRelationship(listId) ON DELETE CASCADE); ";
         try (Connection conn = DriverManager.getConnection(DB_URL);
              Statement stmt = conn.createStatement()) {
+            stmt.execute("PRAGMA foreign_keys = ON;");
             stmt.execute(createRelationshipTable);
             stmt.execute(createListTable);
         } catch (SQLException e) {
