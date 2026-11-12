@@ -2,7 +2,7 @@ package com.example.sceneit.business.domain.entities;
 
 import java.time.Duration;
 
-public class Movie {
+public class SceneItMovie {
 
     private final long movieId; // Unique id for each movie so we can link movies to genres using their IDS on the real DB
     private final String title; // Title of movie
@@ -19,7 +19,7 @@ public class Movie {
      * @param duration the movie's duration
      * @param plotSummary the movie's plot summary
      */
-    public Movie(long movieId, String title, long directorId, Duration duration, String plotSummary){
+    public SceneItMovie(long movieId, String title, long directorId, Duration duration, String plotSummary){
         this.movieId = movieId;
         this.title = title;
         this.directorId = directorId;

@@ -3,7 +3,7 @@ import android.content.Context;
 
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
-import com.example.sceneit.business.domain.entities.Movie;
+import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 
@@ -23,6 +23,8 @@ import java.sql.Statement;
 import java.time.Duration;
 import java.util.List;
 import com.example.sceneit.BuildConfig;
+
+// TODO: Will delete soon!
 public class MoviePersistenceReal implements MoviePersistence
 {
     private final String DB_URL;
@@ -81,8 +83,8 @@ public class MoviePersistenceReal implements MoviePersistence
                 Images images = movie.getImages();
 
                 //Now, add it to the database!
-                Movie newMovie = new Movie(i, title, -1, duration, description);
-                insert(newMovie);
+                SceneItMovie newSceneItMovie = new SceneItMovie(i, title, -1, duration, description);
+                insert(newSceneItMovie);
             }
 
         }
@@ -93,7 +95,7 @@ public class MoviePersistenceReal implements MoviePersistence
     }
 
     //Inserts a given movie into the database
-    private void insert(Movie movie)
+    private void insert(SceneItMovie sceneItMovie)
     {
         String insertSQL = "INSERT INTO movies " +
                 "(movieID, title, plotSummary, directorID, duration) " +
@@ -102,36 +104,36 @@ public class MoviePersistenceReal implements MoviePersistence
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement stmt = conn.prepareStatement(insertSQL)) {
 
-            stmt.setLong(1, movie.getMovieId());
-            stmt.setString(2, movie.getTitle());
-            stmt.setString(3, movie.getPlotSummary());
-            stmt.setLong(4, movie.getDirectorId());
-            stmt.setInt(5, (int) movie.getDuration().toMinutes());
+            stmt.setLong(1, sceneItMovie.getMovieId());
+            stmt.setString(2, sceneItMovie.getTitle());
+            stmt.setString(3, sceneItMovie.getPlotSummary());
+            stmt.setLong(4, sceneItMovie.getDirectorId());
+            stmt.setInt(5, (int) sceneItMovie.getDuration().toMinutes());
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            System.err.println("Could not insert this movie - " + movie.getTitle());
+            System.err.println("Could not insert this movie - " + sceneItMovie.getTitle());
         }
     }
 
 
-    public List<Movie> getAllMovies() {
+    public List<SceneItMovie> getAllMovies() {
         return null;
     }
 
 
-    public Movie getMovieById(long movieId) {
+    public SceneItMovie getMovieById(long movieId) {
         return null;
     }
 
-    public List<Movie> getByGenres(String genre) {
+    public List<SceneItMovie> getByGenres(String genre) {
         return null;
     }
 
-    public List<Movie> getMovieByActor(String actorName) {
+    public List<SceneItMovie> getMovieByActor(String actorName) {
         return null;
     }
-    public List<Movie> getMoviesByDirectorId(long directorId) {
+    public List<SceneItMovie> getMoviesByDirectorId(long directorId) {
         return null;
     }
 
@@ -145,7 +147,7 @@ public class MoviePersistenceReal implements MoviePersistence
     public List<Actor>getActorsByMovieId(long movieId) {
         return null;
     }
-    public List<Movie> getMoviesByDirectorName(String directorName){
+    public List<SceneItMovie> getMoviesByDirectorName(String directorName){
         return null;
     }
 }
