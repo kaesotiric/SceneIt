@@ -1,4 +1,4 @@
-package com.example.sceneit.business.services;
+package com.example.sceneit.business.services.unit_tests;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -8,6 +8,7 @@ import static org.junit.Assert.*;
 import com.example.sceneit.business.domain.AccountValidationException;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.security.PasswordEncoder;
+import com.example.sceneit.business.services.ListService;
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.services.account.AuthenticationException;
 import com.example.sceneit.business.services.account.dto.AccountInfo;

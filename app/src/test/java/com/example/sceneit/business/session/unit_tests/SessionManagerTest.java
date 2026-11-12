@@ -1,4 +1,4 @@
-package com.example.sceneit.business.session;
+package com.example.sceneit.business.session.unit_tests;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -6,6 +6,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.session.SessionManager;
 
 public class SessionManagerTest {
 
