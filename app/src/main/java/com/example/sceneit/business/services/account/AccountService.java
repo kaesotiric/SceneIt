@@ -8,6 +8,7 @@ import com.example.sceneit.business.security.PasswordEncoder;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.domain.validators.AccountValidators;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.PersistenceException;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 
 import java.util.Objects;
@@ -121,8 +122,9 @@ public class AccountService {
 
         Account account = accountPersistence.findById(accountId);
 
-        if(account == null)
-            throw new AccountNotFoundException("No accounts of the given id is found");
+        if(account == null){
+            throw new AccountNotFoundException("No account found corresponding to the current id");
+        }
 
         return new AccountInfo(account.getId(), account.getUsername(), account.getNickname());
     }
