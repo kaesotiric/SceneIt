@@ -111,6 +111,22 @@ public class AccountService {
         sessionManager.endSession();
     }
 
+    /**
+     * Retrieves the information of an account given its id
+     * @param accountId the id of the target account
+     * @throws AccountNotFoundException if the account is not found
+     * @return the target account's info
+     */
+    public AccountInfo getAccountInfoById(long accountId){
+
+        Account account = accountPersistence.findById(accountId);
+
+        if(account == null)
+            throw new AccountNotFoundException("No accounts of the given id is found");
+
+        return new AccountInfo(account.getId(), account.getUsername(), account.getNickname());
+    }
+
     // ============================== Private Helper Method ==============================
 
     private boolean usernameExists(String username){

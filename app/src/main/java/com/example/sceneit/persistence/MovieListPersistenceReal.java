@@ -20,7 +20,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
         try {
             Class.forName("org.sqldroid.SQLDroidDriver");
         } catch (ClassNotFoundException e) {
-            throw new PeristenceException("SQLDroid Driver registration failed: " + e.getMessage());
+            throw new PersistenceException("SQLDroid Driver registration failed: " + e.getMessage());
         }
 
         String dbPath = context.getDatabasePath("app.db").getAbsolutePath();
@@ -35,7 +35,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
             stmt.execute(createRelationshipTable);
             stmt.execute(createListTable);
         } catch (SQLException e) {
-            throw new PeristenceException("Database initialization error: " + e.getMessage());
+            throw new PersistenceException("Database initialization error: " + e.getMessage());
         }
     }
 
@@ -53,7 +53,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to add movies to a list: " + e.getMessage());
+            throw new PersistenceException("Failed to add movies to a list: " + e.getMessage());
         }
     }
 
@@ -69,7 +69,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to remove movie from a list: " + e.getMessage());
+            throw new PersistenceException("Failed to remove movie from a list: " + e.getMessage());
         }
     }
 
@@ -90,7 +90,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
             }
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to get list based off of account: " + e.getMessage());
+            throw new PersistenceException("Failed to get list based off of account: " + e.getMessage());
         }
         return lists;
     }
@@ -119,7 +119,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
             }
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to make a list: " + e.getMessage());
+            throw new PersistenceException("Failed to make a list: " + e.getMessage());
         }
         return generatedId;
     }
@@ -135,7 +135,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to delete a list: " + e.getMessage());
+            throw new PersistenceException("Failed to delete a list: " + e.getMessage());
         }
     }
 
@@ -155,7 +155,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
             }
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to check if list exists: " + e.getMessage());
+            throw new PersistenceException("Failed to check if list exists: " + e.getMessage());
         }
         return listExist;
     }
@@ -176,7 +176,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
             }
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to get movie ids from a list: " + e.getMessage());
+            throw new PersistenceException("Failed to get movie ids from a list: " + e.getMessage());
         }
         return movieIds;
     }
