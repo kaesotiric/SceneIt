@@ -1,6 +1,7 @@
 package com.example.sceneit.persistence.stubs;
 
 import com.example.sceneit.business.domain.entities.Review;
+import com.example.sceneit.persistence.dto.ReviewWithAuthor;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Instant;
@@ -25,11 +26,12 @@ public class ReviewPersistenceStub implements ReviewPersistence {
     }
 
     @Override
-    public List<Review> getReviewsByMovieID(Long movieID) {
-        List<Review> specificReviews = new ArrayList<>();
+    public List<ReviewWithAuthor> getReviewsByMovieID(Long movieID) {
+        List<ReviewWithAuthor> specificReviews = new ArrayList<>();
         for(Review review: reviews) {
             if(review.getMovieId() == movieID) {
-                specificReviews.add(review);
+                ReviewWithAuthor reviewWithAuthor = new ReviewWithAuthor(review.getId(), review.getAccountId(), "Jimmy", review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent());
+                specificReviews.add(reviewWithAuthor);
             }
         }
         return specificReviews;
