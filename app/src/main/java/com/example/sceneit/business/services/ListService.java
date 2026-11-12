@@ -81,7 +81,6 @@ public class ListService {
      * @param movieID the id of the movie being removed from the list
      */
     public void removeMovieFromList(long listID, long movieID) {
-        // TODO: could let persistence method return whether the removal succeeded, if not then we can hint user
         // TODO: also maybe check the authorization of the current user
         AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount(); // for now, just a validation for whether there is a logged in user
         movieListPersistence.removeMovieFromList(listID, movieID);
