@@ -3,6 +3,7 @@ package com.example.sceneit.persistence;
 import android.content.Context;
 
 import com.example.sceneit.business.domain.entities.Review;
+import com.example.sceneit.persistence.dto.ReviewWithAuthor;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.sql.Connection;
@@ -16,7 +17,9 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ReviewPersistenceReal implements ReviewPersistence {
     private final String DB_URL;
@@ -30,16 +33,17 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             throw new PeristenceException("SQLDroid Driver registration failed: " + e.getMessage());
         }
 
-        String dbPath = context.getDatabasePath("review.db").getAbsolutePath();
+        String dbPath = context.getDatabasePath("app.db").getAbsolutePath();
         this.DB_URL = "jdbc:sqldroid:" + dbPath;
         String createReviewTable = "CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "accountID INTEGER NOT NULL, movieID INTEGER NOT NULL, " +
                 "createdAt TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW'))," +
                 "updatedAt TEXT," +
                 "rating INTEGER NOT NULL, content TEXT, " +
-                "FOREIGN KEY accountID REFERENCES accounts(id) ON DELETE CASCADE; ";
+                "FOREIGN KEY (accountID) REFERENCES accounts(id) ON DELETE CASCADE); ";
         try (Connection conn = DriverManager.getConnection(DB_URL);
              Statement stmt = conn.createStatement()) {
+            stmt.execute("PRAGMA foreign_keys = ON;");
             stmt.execute(createReviewTable);
         } catch (SQLException e) {
             throw new PeristenceException("Database initialization error: " + e.getMessage());
@@ -79,27 +83,34 @@ public class ReviewPersistenceReal implements ReviewPersistence {
         return generatedId;
     }
 
-    //Get author info from account database when we want to present that
     @Override
-    public List<Review> getReviewsByMovieID(Long movieID) {
-        List<Review> reviews = new ArrayList<>();
+    public List<ReviewWithAuthor> getReviewsByMovieID(Long movieID) {
+        List<ReviewWithAuthor> reviews = new ArrayList<>();
 
-        String selectSQL = "SELECT * FROM reviews WHERE movieID = ?";
+        String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content " +
+                "FROM reviews r " +
+                "INNER JOIN accounts a ON r.accountID = a.id " +
+                "WHERE r.movieID = ?;";
+        ;
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement stmt = conn.prepareStatement(selectSQL)) {
             stmt.setLong(1, movieID);
 
             try (ResultSet rs = stmt.executeQuery()) {
-                while(rs.next()) {
+                while (rs.next()) {
                     long id = rs.getLong("id");
                     long accountID = rs.getLong("accountID");
                     Instant createdAt = LocalDateTime.parse(rs.getString("createdAt"), SQLITE_FORMATTER).toInstant(ZoneOffset.UTC);
-                    Instant updatedAt = LocalDateTime.parse(rs.getString("updatedAt"), SQLITE_FORMATTER).toInstant(ZoneOffset.UTC);
+                    String updatedStr = rs.getString("updatedAt");
+                    Instant updatedAt = (updatedStr != null)
+                            ? LocalDateTime.parse(updatedStr, SQLITE_FORMATTER).toInstant(ZoneOffset.UTC)
+                            : null;
                     int rating = rs.getInt("rating");
                     String content = rs.getString("content");
-                    Review review = new Review(id, accountID, movieID, createdAt, updatedAt, rating, content);
-                    reviews.add(review);
+                    String nickname = rs.getString("nickname");
+                    ReviewWithAuthor reviewWithAuthor = new ReviewWithAuthor(id, accountID, nickname, movieID, createdAt, updatedAt, rating, content);
+                    reviews.add(reviewWithAuthor);
                 }
             }
 

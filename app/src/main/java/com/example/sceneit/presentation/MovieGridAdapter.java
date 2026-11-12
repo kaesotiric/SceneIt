@@ -11,17 +11,17 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.example.sceneit.R;
-import com.example.sceneit.business.domain.entities.Movie;
+import com.example.sceneit.business.domain.entities.SceneItMovie;
 
 import java.util.List;
 import java.util.Objects;
 
 //turns each movie into one cell of the grid
-public class MovieGridAdapter extends ArrayAdapter<Movie> {
+public class MovieGridAdapter extends ArrayAdapter<SceneItMovie> {
 
     //hand the list to ArrayAdapter, so it knows how many cells there are.
-    public MovieGridAdapter(Context context, List<Movie> movies){
-        super(context, 0, movies);
+    public MovieGridAdapter(Context context, List<SceneItMovie> sceneItMovies){
+        super(context, 0, sceneItMovies);
     }
 
     //the grid calls this once for every cell it needs to show
@@ -34,11 +34,11 @@ public class MovieGridAdapter extends ArrayAdapter<Movie> {
             cell = LayoutInflater.from(getContext()).inflate(R.layout.item_movie, parent, false);
         }
 
-        Movie movie = Objects.requireNonNull(getItem(position));    // the movie for this cell
+        SceneItMovie sceneItMovie = Objects.requireNonNull(getItem(position));    // the movie for this cell
         TextView title = cell.findViewById(R.id.movieTitle);        // the title inside this cell
-        title.setText(movie.getTitle());                            // put the movie's title in it
+        title.setText(sceneItMovie.getTitle());                            // put the movie's title in it
         ImageView poster = cell.findViewById(R.id.moviePoster);     // the poster inside this cell
-        poster.setImageResource(Posters.forMovie(movie.getMovieId())); // show this movie's poster
+        poster.setImageResource(Posters.forMovie(sceneItMovie.getMovieId())); // show this movie's poster
         return cell;
     }
 

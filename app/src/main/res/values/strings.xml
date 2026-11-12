@@ -3,7 +3,7 @@
     <string name="app_name">SceneIt</string>
     <string name="poster_description">Movie Poster</string>
 
-    <!-- movie grid -->
+    <!-- sceneItMovie grid -->
     <string name="greeting">Hi, %1$s!</string>
     <string name="sign_in">Sign in</string>
     <string name="log_out">Log out</string>
@@ -16,7 +16,7 @@
     <string name="no_account">No account? Create one</string>
     <string name="create_account">Create Account</string>
 
-    <!-- movie details -->
+    <!-- sceneItMovie details -->
     <string name="directed_by">Directed by %1$s</string>
     <string name="runtime">%1$dh %2$dm</string>
     <string name="plot_label">Plot</string>

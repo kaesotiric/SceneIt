@@ -17,13 +17,13 @@ and implementation of the domain model entities.
 
 | field       | type     | description                      | database suggestion      |
 |-------------|----------|----------------------------------|--------------------------|
-| id          | long     | the movie's unique id            | INTEGER PK AUTOINCREMENT |
-| title       | String   | the movie's title                | TEXT NOT NULL            |
-| directorId  | long     | the movie's director's id        | INTEGER NOT NULL         |
-| duration    | Duration | the movie's duration, in seconds | INTEGER NOT NULL         |
-| plotSummary | String   | the movie's plot summary         | TEXT NOT NULL            |
+| id          | long     | the sceneItMovie's unique id            | INTEGER PK AUTOINCREMENT |
+| title       | String   | the sceneItMovie's title                | TEXT NOT NULL            |
+| directorId  | long     | the sceneItMovie's director's id        | INTEGER NOT NULL         |
+| duration    | Duration | the sceneItMovie's duration, in seconds | INTEGER NOT NULL         |
+| plotSummary | String   | the sceneItMovie's plot summary         | TEXT NOT NULL            |
 
-- movie shouldn't store castList or tagList, otherwise that's violating 1NF for database; we should use another table to store their relationships and query for that when needed
+- sceneItMovie shouldn't store castList or tagList, otherwise that's violating 1NF for database; we should use another table to store their relationships and query for that when needed
 
 ## Actor
 
@@ -52,7 +52,7 @@ and implementation of the domain model entities.
 |-----------|---------|---------------------------------------------|--------------------------|
 | id        | long    | the review's unique id                      | INTEGER PK AUTOINCREMENT |
 | accountId | long    | the reviewer's account id                   | INTEGER NOT NULL         |
-| movieId   | long    | the id of the movie being reviewed          | INTEGER NOT NULL         |
+| movieId   | long    | the id of the sceneItMovie being reviewed          | INTEGER NOT NULL         |
 | createdAt | Instant | the instant when the review is created      | INTEGER NOT NULL         |
 | updatedAt | Instant | the instant when the review is last updated | INTEGER NOT NULL         |
 | rating    | int     | the review's rating, ranged from 1 to 5     | INTEGER NOT NULL         |

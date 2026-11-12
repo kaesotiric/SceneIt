@@ -13,7 +13,7 @@
         android:contentDescription="@string/poster_description" />
 
 
-    <!-- one grid cell, the movie poster goes above this. the adapter will find textview by its id and put each movie's title into it-->
+    <!-- one grid cell, the sceneItMovie poster goes above this. the adapter will find textview by its id and put each sceneItMovie's title into it-->
     <TextView
         android:id="@+id/movieTitle"
         android:layout_width="match_parent"
