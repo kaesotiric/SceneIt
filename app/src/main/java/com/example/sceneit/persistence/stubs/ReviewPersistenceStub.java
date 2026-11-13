@@ -45,4 +45,24 @@ public class ReviewPersistenceStub implements ReviewPersistence {
             }
         }
     }
+
+    @Override
+    public void deleteReview(long reviewId){
+        boolean deleted = false;
+        for (int i = 0; i < reviews.size() && !deleted; i++) {
+            if(reviews.get(i).getId() == reviewId){
+                reviews.remove(i);
+            }
+        }
+    }
+
+    @Override
+    public Long getAuthorIdByReviewId(long reviewId){
+        for (Review review : reviews) {
+            if(review.getId() == reviewId)
+                return review.getAccountId();
+        }
+        return null;
+    }
+
 }

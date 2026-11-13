@@ -141,5 +141,40 @@ public class ReviewPersistenceReal implements ReviewPersistence {
         }
     }
 
+    @Override
+    public void deleteReview(long reviewId){
+        String sql = "DELETE FROM reviews WHERE id = ?";
+
+        try(Connection connection = DriverManager.getConnection(DB_URL);
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)){
+
+            preparedStatement.setLong(1, reviewId);
+            preparedStatement.executeUpdate();
+
+        }catch (SQLException e){
+            throw new PeristenceException("Failed to delete review: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public Long getAuthorIdByReviewId(long reviewId){
+        String sql = "SELECT accountID from reviews WHERE id = ?";
+        Long result = null;
+
+        try(Connection connection = DriverManager.getConnection(DB_URL);
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)){
+
+            preparedStatement.setLong(1, reviewId);
+            ResultSet resultSet = preparedStatement.executeQuery();
+
+            if(resultSet.next()){
+                result = resultSet.getLong("accountID");
+            }
+
+        }catch (SQLException e){
+            throw new PeristenceException("Failed to get author id: " + e.getMessage());
+        }
+        return result;
+    }
 
 }
