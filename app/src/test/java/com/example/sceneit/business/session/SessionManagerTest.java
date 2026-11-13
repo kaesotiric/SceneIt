@@ -5,6 +5,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.*;
 
+import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.services.account.dto.AccountInfo;
 
 public class SessionManagerTest {
@@ -41,4 +42,22 @@ public class SessionManagerTest {
 
         assertNull(sessionManager.getCurrentAccount());
     }
+
+    @Test
+    public void getRequiredCurrentAccount_shouldReturnCorrectInfo_whenUserLoggedIn(){
+        AccountInfo accountInfo = new AccountInfo(1L, "username", "nickname");
+        sessionManager.startSession(accountInfo);
+
+        AccountInfo result = sessionManager.getRequiredCurrentAccount();
+
+        assertEquals(accountInfo.getId(), result.getId());
+        assertEquals(accountInfo.getUsername(), result.getUsername());
+        assertEquals(accountInfo.getNickname(), result.getNickname());
+    }
+
+    @Test
+    public void getRequiredCurrentAccount_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
+        assertThrows(AuthenticationException.class, () -> sessionManager.getRequiredCurrentAccount());
+    }
+
 }

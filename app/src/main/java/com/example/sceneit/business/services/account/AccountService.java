@@ -1,5 +1,6 @@
 package com.example.sceneit.business.services.account;
 
+import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.services.ListService;
 import com.example.sceneit.business.services.account.dto.AccountInfo;
 import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
