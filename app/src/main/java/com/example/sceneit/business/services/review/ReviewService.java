@@ -48,11 +48,11 @@ public class ReviewService {
      */
     public ReviewInfo createReview(CreateReviewRequest createReviewRequest){
 
+        // get current user logged in, require that there must be a user logged in
+        AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
+
         ReviewValidators.validateRating(createReviewRequest.getRating());
         ReviewValidators.validateContent(createReviewRequest.getContent());
-
-        // get current user logged in, require it to be non-null
-        AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
 
         Instant createdAt = clock.instant(); // get current instant
         Review review = new Review(null, currentAccount.getId(),
@@ -73,10 +73,16 @@ public class ReviewService {
      */
     public ReviewInfo updateReview(UpdateReviewRequest updateReviewRequest){
 
-        // get current user logged in, require it to be non-null
+        // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
 
-        if(currentAccount.getId() != updateReviewRequest.getAuthorAccountId()){
+        Long authorId = reviewPersistence.getAuthorIdByReviewId(updateReviewRequest.getReviewId());
+
+        if(authorId == null){
+            throw new ReviewNotFoundException("The specified review could not be found");
+        }
+
+        if(currentAccount.getId() != authorId){
             throw new AuthorizationException("Current user does not have permission to modify this review");
         }
 

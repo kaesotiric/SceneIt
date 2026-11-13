@@ -9,16 +9,14 @@ public class UpdateReviewRequest {
 
     private final long reviewId;
     private final long movieId;
-    private final long authorAccountId;
     private final Instant createdAt;
     private final int rating;
     private final String content;
 
-    public UpdateReviewRequest(long reviewId, long movieId, long authorAccountId,
+    public UpdateReviewRequest(long reviewId, long movieId,
                                Instant createdAt, int rating, String content) {
         this.reviewId = reviewId;
         this.movieId = movieId;
-        this.authorAccountId = authorAccountId;
         this.createdAt = createdAt;
         this.rating = rating;
         this.content = content;
@@ -30,10 +28,6 @@ public class UpdateReviewRequest {
 
     public long getMovieId() {
         return movieId;
-    }
-
-    public long getAuthorAccountId() {
-        return authorAccountId;
     }
 
     public Instant getCreatedAt() {
