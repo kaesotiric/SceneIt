@@ -7,6 +7,7 @@ import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.exceptions.AuthorizationException;
 import com.example.sceneit.business.services.account.dto.AccountInfo;
 import com.example.sceneit.business.services.review.InvalidReviewTimestampException;
+import com.example.sceneit.business.services.review.ReviewNotFoundException;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
@@ -38,15 +39,15 @@ public class ReviewServiceTest {
 
     @Before
     public void setUp(){
-        this.reviewPersistence = Mockito.mock(ReviewPersistence.class);
-        this.sessionManager = new SessionManager();
+        this.reviewPersistence = mock(ReviewPersistence.class);
+        this.sessionManager = mock(SessionManager.class);
         this.reviewService = new ReviewService(reviewPersistence, fixedClock, sessionManager);
-        this.sessionManager.startSession(this.accountInfo);
     }
 
     @Test
     public void createReview_shouldSuccessAndPassCorrectValues_whenInputValid(){
         CreateReviewRequest createReviewRequest = new CreateReviewRequest(1L, ReviewValidators.RATING_MIN + 1, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.addReview(any(Review.class))).thenReturn(1L);
 
         ReviewInfo reviewInfo = reviewService.createReview(createReviewRequest);
@@ -73,8 +74,18 @@ public class ReviewServiceTest {
     }
 
     @Test
+    public void createReview_shouldThrowAuthenticationException_whenNoUserLoggedIn(){
+        CreateReviewRequest createReviewRequest = new CreateReviewRequest(1L, ReviewValidators.RATING_MIN + 1, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+
+        assertThrows(AuthenticationException.class,
+                () -> reviewService.createReview(createReviewRequest));
+    }
+
+    @Test
     public void createReview_shouldThrowReviewValidationException_whenRatingInvalid(){
         CreateReviewRequest createReviewRequest = new CreateReviewRequest(1L, ReviewValidators.RATING_MIN - 1, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
 
         ReviewValidationException reviewValidationException = assertThrows(ReviewValidationException.class,
                 () -> reviewService.createReview(createReviewRequest));
@@ -85,6 +96,7 @@ public class ReviewServiceTest {
     @Test
     public void createReview_shouldThrowReviewValidationException_whenContentInvalid(){
         CreateReviewRequest createReviewRequest = new CreateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, null);
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
 
         ReviewValidationException reviewValidationException = assertThrows(ReviewValidationException.class,
                 () -> reviewService.createReview(createReviewRequest));
@@ -93,19 +105,12 @@ public class ReviewServiceTest {
     }
 
     @Test
-    public void createReview_shouldThrowAuthenticationException_whenNoUserLoggedIn(){
-        CreateReviewRequest createReviewRequest = new CreateReviewRequest(1L, ReviewValidators.RATING_MIN + 1, "content");
-        sessionManager.endSession();
-
-        assertThrows(AuthenticationException.class,
-                () -> reviewService.createReview(createReviewRequest));
-    }
-
-    @Test
     public void updateReview_shouldSuccessAndPassCorrectValues_whenInputValid(){
         Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, 1L, accountInfo.getId(), createdAt, ReviewValidators.RATING_MAX - 1, "content");
+                new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
 
         ReviewInfo reviewInfo = reviewService.updateReview(updateReviewRequest);
 
@@ -114,7 +119,6 @@ public class ReviewServiceTest {
         verify(reviewPersistence).updateReview(captor.capture());
         Review passed = captor.getValue();
         assertEquals(updateReviewRequest.getReviewId(), passed.getId());
-        assertEquals(updateReviewRequest.getAuthorAccountId(), passed.getAccountId());
         assertEquals(updateReviewRequest.getMovieId(), passed.getMovieId());
         assertEquals(updateReviewRequest.getCreatedAt(), passed.getCreatedAt());
         assertEquals(fixedClock.instant(), passed.getUpdatedAt());
@@ -122,7 +126,6 @@ public class ReviewServiceTest {
         assertEquals(updateReviewRequest.getContent(), passed.getContent());
         // check for values returned
         assertEquals(updateReviewRequest.getReviewId(), reviewInfo.getId());
-        assertEquals(updateReviewRequest.getAuthorAccountId(), reviewInfo.getAccountId());
         assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
         assertEquals(updateReviewRequest.getMovieId(), reviewInfo.getMovieId());
         assertEquals(updateReviewRequest.getCreatedAt(), reviewInfo.getCreatedAt());
@@ -132,10 +135,32 @@ public class ReviewServiceTest {
     }
 
     @Test
+    public void updateReview_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
+        Instant createdAt = fixedClock.instant().minusSeconds(1);
+        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+
+        assertThrows(AuthenticationException.class, () -> reviewService.updateReview(updateReviewRequest));
+    }
+
+    @Test
+    public void updateReview_shouldThrowReviewNotFoundException_whenReviewNotFound(){
+        Instant createdAt = fixedClock.instant().minusSeconds(1);
+        UpdateReviewRequest updateReviewRequest =
+                new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(null);
+
+        assertThrows(ReviewNotFoundException.class, () -> reviewService.updateReview(updateReviewRequest));
+    }
+
+    @Test
     public void updateReview_shouldThrowAuthorizationException_whenCurrentUserIsNotTheAuthor(){
         Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, 1L, accountInfo.getId() + 1, createdAt, ReviewValidators.RATING_MIN + 1, "content");
+                new UpdateReviewRequest(1L, 1L,  createdAt, ReviewValidators.RATING_MIN + 1, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId() + 1);
 
         assertThrows(AuthorizationException.class,
                 () -> reviewService.updateReview(updateReviewRequest));
@@ -145,7 +170,9 @@ public class ReviewServiceTest {
     public void updateReview_shouldThrowReviewValidationException_whenRatingInvalid(){
         Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, 1L, accountInfo.getId(), createdAt, ReviewValidators.RATING_MAX + 1, "content");
+                new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX + 1, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
 
         ReviewValidationException reviewValidationException = assertThrows(ReviewValidationException.class,
                 () -> reviewService.updateReview(updateReviewRequest));
@@ -156,7 +183,9 @@ public class ReviewServiceTest {
     @Test
     public void updateReview_shouldThrowReviewValidationException_whenContentInvalid(){
         Instant createdAt = fixedClock.instant().minusSeconds(1);
-        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, 1L, accountInfo.getId(), createdAt, ReviewValidators.RATING_MIN + 1, "");
+        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MIN + 1, "");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
 
         ReviewValidationException reviewValidationException = assertThrows(ReviewValidationException.class,
                 () -> reviewService.updateReview(updateReviewRequest));
@@ -167,19 +196,13 @@ public class ReviewServiceTest {
     @Test
     public void updateReview_shouldThrowInvalidReviewTimestampException_whenCreationTimeIsLaterThanNow(){
         Instant createdAt = fixedClock.instant().plusSeconds(1);
-        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, 1L, accountInfo.getId(), createdAt, ReviewValidators.RATING_MAX - 1, "content");
+        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
 
         assertThrows(InvalidReviewTimestampException.class, () -> reviewService.updateReview(updateReviewRequest));
     }
 
-    @Test
-    public void updateReview_shouldThrowAuthenticationException_ifUserNotLoggedIn(){
-        Instant createdAt = fixedClock.instant().minusSeconds(1);
-        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, 1L, accountInfo.getId(), createdAt, ReviewValidators.RATING_MAX - 1, "content");
-        sessionManager.endSession();
-
-        assertThrows(AuthenticationException.class, () -> reviewService.updateReview(updateReviewRequest));
-    }
 
     @Test
     public void getAllReviewsByMovieId_shouldReturnCorrectValues(){
@@ -210,4 +233,42 @@ public class ReviewServiceTest {
         assertEquals(review2.getRating(), result2.getRating());
         assertEquals(review2.getContent(), result2.getContent());
     }
+
+    @Test
+    public void deleteReview_shouldSuccess_whenInputValid(){
+        long targetId = 1L;
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
+
+        reviewService.deleteReview(targetId);
+
+        ArgumentCaptor<Long> captor = ArgumentCaptor.forClass(Long.class);
+        verify(reviewPersistence).deleteReview(captor.capture());
+        long passedId = captor.getValue();
+        assertEquals(targetId, passedId);
+    }
+
+    @Test
+    public void deleteReview_shouldThrowReviewNotFoundException_whenReviewNotFound(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(null);
+
+        assertThrows(ReviewNotFoundException.class, () -> reviewService.deleteReview(1L));
+    }
+
+    @Test
+    public void deleteReview_shouldThrowAuthenticationException_whenNoUserLoggedIn(){
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+
+        assertThrows(AuthenticationException.class, () -> reviewService.deleteReview(1L));
+    }
+
+    @Test
+    public void deleteReview_shouldThrowAuthorizationException_whenCurrentUserIsNotTheAuthor(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId() + 1);
+
+        assertThrows(AuthorizationException.class, () -> reviewService.deleteReview(1L));
+    }
+
 }
