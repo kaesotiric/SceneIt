@@ -19,7 +19,6 @@ import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 
 import java.time.Clock;
 import java.time.Instant;
