@@ -3,9 +3,8 @@ package com.example.sceneit.business.domain.validators;
 import com.example.sceneit.business.domain.ListNameValidationException;
 
 public class ListNameValidators {
-    public static final String[] ILLEGAL_CHARS = {" ", "\\",
-            "'", "\"", "," , "/", ":", ";", "`", ".", "(",
-            "{", "[", ")", "}", "]", "@", "="};
+
+    public static final String[] ILLEGAL_CHARS = {"\n", "\r", "\t", "\\"}; // different from the one for username, I think we should allow more special characters
 
     public static final int MAX_LIST_NAME_LENGTH = 100; // set it to 100 for now, see if we have more ideas
 
@@ -18,7 +17,7 @@ public class ListNameValidators {
         }
         for (String illegalChar : ILLEGAL_CHARS) {
             if (listName.contains(illegalChar)) {
-                throw new ListNameValidationException("List's name cannot contain " + (" ".equals(illegalChar) ? "space" : illegalChar));
+                throw new ListNameValidationException("List's name cannot contain " + illegalChar);
             }
         }
     }
