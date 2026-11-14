@@ -47,7 +47,7 @@ public class AccountServiceTest {
         assertEquals(createAccountRequest.getUsername(), accountInfo.getUsername());
         assertEquals(createAccountRequest.getNickname(), accountInfo.getNickname());
         assertEquals(sessionManager.getCurrentAccount().getId(), accountInfo.getId());
-        assertEquals(3, listService.getListsByAccount(accountInfo.getId()).size()); // watched, favourites, wishlist
+        assertEquals(3, listService.getListsByAccountId(accountInfo.getId()).size()); // watched, favourites, wishlist
     }
 
     @Test

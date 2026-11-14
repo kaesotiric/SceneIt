@@ -2,6 +2,7 @@ package com.example.sceneit.persistence;
 
 import android.content.Context;
 
+import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.UserList;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
@@ -26,7 +27,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
         String dbPath = context.getDatabasePath("movieList.db").getAbsolutePath();
         this.DB_URL = "jdbc:sqldroid:" + dbPath;
         String createRelationshipTable = "CREATE TABLE IF NOT EXISTS accountListRelationship (listId INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "userId INTEGER NOT NULL, listName TEXT NOT NULL, FOREIGN KEY (userId) REFERENCES accounts(id) ON DELETE CASCADE); ";
+                "userId INTEGER NOT NULL, listName TEXT NOT NULL, listType TEXT NOT NULL, FOREIGN KEY (userId) REFERENCES accounts(id) ON DELETE CASCADE); ";
         String createListTable = "CREATE TABLE IF NOT EXISTS movieList (listId INTEGER NOT NULL, " +
                 "movieId INTEGER NOT NULL, FOREIGN KEY (listId) REFERENCES accountListRelationship(listId) ON DELETE CASCADE); ";
         try (Connection conn = DriverManager.getConnection(DB_URL);
@@ -75,7 +76,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
     @Override
     public List<UserList> getListsByAccount(long accountId) {
         List<UserList> lists = new ArrayList<>();
-        String selectSQL = "Select listId, listName FROM accountListRelationship WHERE userId = ?";
+        String selectSQL = "Select listId, listName, listType FROM accountListRelationship WHERE userId = ?";
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement stmt = conn.prepareStatement(selectSQL)) {
 
@@ -83,7 +84,8 @@ public class MovieListPersistenceReal implements MovieListPersistence {
 
             try(ResultSet resultSet = stmt.executeQuery()) {
                 while(resultSet.next()) {
-                    UserList list = new UserList(resultSet.getLong("listId"), accountId, resultSet.getString("listName"));
+                    UserList list = new UserList(resultSet.getLong("listId"), accountId,
+                            resultSet.getString("listName"), ListType.fromString(resultSet.getString("listType")));
                     lists.add(list);
                 }
             }
@@ -95,11 +97,11 @@ public class MovieListPersistenceReal implements MovieListPersistence {
     }
 
     @Override
-    public long createList(long userId, String name) {
+    public long createList(long userId, String name, ListType listType) {
         long generatedId = -1L;
         String insertSQL = "INSERT INTO accountListRelationship " +
-                "(userId, listName) " +
-                "VALUES (?, ?);";
+                "(userId, listName, listType) " +
+                "VALUES (?, ?, ?);";
         String lastIdSQL = "SELECT last_insert_rowid();";
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
@@ -107,6 +109,7 @@ public class MovieListPersistenceReal implements MovieListPersistence {
 
             stmt.setLong(1, userId);
             stmt.setString(2, name);
+            stmt.setString(3, listType.name());
             int affectedRows = stmt.executeUpdate();
 
             if (affectedRows > 0) {

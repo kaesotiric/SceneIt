@@ -1,5 +1,6 @@
 package com.example.sceneit.persistence.stubs;
 
+import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.UserList;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
@@ -19,18 +20,18 @@ public class MovieListPersistenceStub implements MovieListPersistence {
         movieList = new HashMap<>();
 
         // Hardcoded lists belonging to different accounts
-        lists.add(new UserList(1, 100, "Favourites"));
-        lists.add(new UserList(2, 100, "Watchlist"));
-        lists.add(new UserList(3, 100, "Watched"));
+        lists.add(new UserList(1, 100, ListType.FAVOURITES.getDefaultName(), ListType.FAVOURITES));
+        lists.add(new UserList(2, 100, ListType.WISHLIST.getDefaultName(), ListType.WISHLIST));
+        lists.add(new UserList(3, 100, ListType.WATCHED.getDefaultName(), ListType.WATCHED));
 
-        lists.add(new UserList(4, 101, "Favourites"));
-        lists.add(new UserList(5, 101, "Watchlist"));
-        lists.add(new UserList(6, 101, "Watched"));
+        lists.add(new UserList(4, 101, ListType.FAVOURITES.getDefaultName(), ListType.FAVOURITES));
+        lists.add(new UserList(5, 101, ListType.WISHLIST.getDefaultName(), ListType.WISHLIST));
+        lists.add(new UserList(6, 101, ListType.WATCHED.getDefaultName(), ListType.WATCHED));
 
 
-        lists.add(new UserList(7, 102, "Favourites"));
-        lists.add(new UserList(8, 102, "Watchlist"));
-        lists.add(new UserList(9, 102, "Watched"));
+        lists.add(new UserList(7, 102, ListType.FAVOURITES.getDefaultName(), ListType.FAVOURITES));
+        lists.add(new UserList(8, 102, ListType.WISHLIST.getDefaultName(), ListType.WISHLIST));
+        lists.add(new UserList(9, 102, ListType.WATCHED.getDefaultName(), ListType.WATCHED));
 
         // Hardcoded movie IDs belonging to each list (Account 100)
         movieList.put(1L, new ArrayList<>(Arrays.asList(1L, 2L))); // Puts movieID 1 and 2 to listID 1 - Ex: Favourites List will now contain two movies
@@ -65,9 +66,9 @@ public class MovieListPersistenceStub implements MovieListPersistence {
 
     // Adds a new list and initializes an empty collection of movie IDs
     @Override
-    public long createList(long userId, String name) { // This will get called after registering an account
+    public long createList(long userId, String name, ListType listType) { // This will get called after registering an account
         long listId = nextListId++;
-        UserList list = new UserList(listId, userId, name);
+        UserList list = new UserList(listId, userId, name, listType);
         lists.add(list);
         movieList.put(list.getListId(), new ArrayList<>());
         return listId;

@@ -1,5 +1,6 @@
 package com.example.sceneit.business.services;
 
+import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.UserList;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.session.SessionManager;
@@ -28,19 +29,20 @@ public class ListService {
     // ============================== Service API ==============================
 
     /**
-     * Creates a user customized list.
+     * Creates a user customized list, requires user to log in.
+     * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
      * @param listName the list's name
      */
-    public UserList createList(String listName) { // Create a new custom list for a user
+    public UserList createList(String listName, ListType listType) { // Create a new custom list for a user
         // TODO: maybe add checks for list name is not the same with the default ones, or some other validations
         // ListVaslidators.validateXXX()
 
         // directly get current user's info from session
         AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
 
-        long listId = movieListPersistence.createList(accountInfo.getId(), listName);
+        long listId = movieListPersistence.createList(accountInfo.getId(), listName, listType);
 
-        return new UserList(listId, accountInfo.getId(), listName);
+        return new UserList(listId, accountInfo.getId(), listName, listType);
     }
 
     /**
@@ -91,7 +93,7 @@ public class ListService {
      * @param accountId the target account which the lists we are querying for belongs to
      * @return a list of users' movie lists
      */
-    public List<UserList> getListsByAccount(long accountId) {
+    public List<UserList> getListsByAccountId(long accountId) {
         return movieListPersistence.getListsByAccount(accountId);
     }
 
@@ -100,14 +102,15 @@ public class ListService {
      * @param listId the id of the list that we are retrieving movies from
      * @return a list of movie id's
      */
-    public List<Long> getMovieIdsByList(long listId) {
+    public List<Long> getMovieIdsByListId(long listId) {
         return movieListPersistence.getMovieIdsByList(listId);
     }
 
     // ============================== For Other Service Modules ==============================
 
     /**
-     * Create the essential default lists (Favourites, Watchlist, Watched) when an account gets creasted
+     * Create the essential default lists (Favourites, Watchlist, Watched) when an account gets created
+     * Should be called only by AccountService
      * @param accountId the id of the account being created
      */
     public List<UserList> createMainLists(long accountId){
@@ -115,24 +118,14 @@ public class ListService {
         //  how AccountService handles the ordering of the login operation and create default lists operation
         //  i.e. it's possible that user created the account but this step is before they login, so cannot use
         //  SessionManager to get accountId here.
-        // TODO: suggestion: for default lists, there should be a way to tell the difference between them and
-        //  custom lists. Either we add a field in UserList that enumerates all possible lists, or we don't allow
-        //  users to create custom lists that have the same name as the default ones (then we need some static constant
-        //  in UserList for the names of the default lists), or add a field in UserList telling whether this list is a
-        //  default list. Could be more solutions but that's what I have for now.
-        // TODO: what is watchlist? wishlist?
-        String favouritesName = "Favourites";
-        String watchListName = "Watchlist";
-        String watchedName = "Watched";
-
-        long favouritesId = movieListPersistence.createList(accountId, favouritesName);
-        long watchListId = movieListPersistence.createList(accountId, watchListName);
-        long watchedId = movieListPersistence.createList(accountId, watchedName);
+        long favouritesId = movieListPersistence.createList(accountId, ListType.FAVOURITES.getDefaultName(), ListType.FAVOURITES);
+        long wishlistId = movieListPersistence.createList(accountId, ListType.WISHLIST.getDefaultName(), ListType.WISHLIST);
+        long watchedId = movieListPersistence.createList(accountId, ListType.WATCHED.getDefaultName(), ListType.WATCHED);
 
         return List.of(
-                new UserList(favouritesId, accountId, favouritesName),
-                new UserList(watchListId, accountId, watchListName),
-                new UserList(watchedId, accountId, watchedName)
+                new UserList(favouritesId, accountId, ListType.FAVOURITES.getDefaultName(), ListType.FAVOURITES),
+                new UserList(wishlistId, accountId, ListType.WISHLIST.getDefaultName(), ListType.WISHLIST),
+                new UserList(watchedId, accountId, ListType.WATCHED.getDefaultName(), ListType.WATCHED)
         );
     }
 

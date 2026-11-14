@@ -45,6 +45,7 @@ public class ReviewServiceTest {
     @Test
     public void createReview_shouldSuccessAndPassCorrectValues_whenInputValid(){
         CreateReviewRequest createReviewRequest = new CreateReviewRequest(1L, ReviewValidators.RATING_MIN + 1, "content");
+        when(reviewPersistence.addReview(any(Review.class))).thenReturn(1L);
 
         ReviewInfo reviewInfo = reviewService.createReview(createReviewRequest);
 
