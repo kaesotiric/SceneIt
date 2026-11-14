@@ -13,4 +13,8 @@ public interface ReviewPersistence {
 
     void updateReview(Review review);
 
+    void deleteReview(long reviewId);
+
+    Long getAuthorIdByReviewId(long reviewId);
+
 }
