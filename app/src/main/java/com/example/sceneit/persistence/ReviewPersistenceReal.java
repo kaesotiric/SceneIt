@@ -150,7 +150,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             preparedStatement.executeUpdate();
 
         }catch (SQLException e){
-            throw new PeristenceException("Failed to delete review: " + e.getMessage());
+            throw new PersistenceException("Failed to delete review: " + e.getMessage());
         }
     }
 
@@ -170,7 +170,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             }
 
         }catch (SQLException e){
-            throw new PeristenceException("Failed to get author id: " + e.getMessage());
+            throw new PersistenceException("Failed to get author id: " + e.getMessage());
         }
         return result;
     }
