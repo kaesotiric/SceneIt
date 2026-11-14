@@ -8,5 +8,6 @@ public interface AccountPersistence {
 
     Account findByUsername(String username); // Can use to find user and check for duplicates
 
+    Account findById(long accountId);
 
 }

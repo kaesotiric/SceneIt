@@ -36,4 +36,15 @@ public class AccountPersistenceStub implements AccountPersistence {
         }
         return null; // Change to noAccountFoundException later
     }
+
+    @Override
+    public Account findById(long accountId){
+        for(Account account: accounts){
+            if(accountId == account.getId()){
+                return account;
+            }
+        }
+        return null;
+    }
+
 }
