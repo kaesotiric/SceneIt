@@ -2,22 +2,27 @@ package com.example.sceneit.business.services;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 
 import static org.junit.Assert.*;
 
 import com.example.sceneit.business.domain.AccountValidationException;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.security.PasswordEncoder;
+import com.example.sceneit.business.services.account.AccountNotFoundException;
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
 import com.example.sceneit.business.services.account.dto.LoginRequest;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.PersistenceException;
 import com.example.sceneit.persistence.stubs.AccountPersistenceStub;
 import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
+
+import static org.mockito.Mockito.*;
 
 public class AccountServiceTest {
 
@@ -163,6 +168,35 @@ public class AccountServiceTest {
         accountService.logout();
 
         assertNull(sessionManager.getCurrentAccount());
+    }
+
+    @Test
+    public void getAccountInfoById_shouldSuccess(){
+        accountPersistence = mock(AccountPersistence.class);
+        accountService = new AccountService(accountPersistence, passwordEncoder, sessionManager, listService);
+        Account target = new Account(1L, "username", "nickname", "passwordHash");
+        when(accountPersistence.findById(anyLong())).thenReturn(target);
+
+        AccountInfo result = accountService.getAccountInfoById(1L);
+
+        // check for argument passed
+        ArgumentCaptor<Long> captor = ArgumentCaptor.forClass(Long.class);
+        verify(accountPersistence).findById(captor.capture());
+        long passedId = captor.getValue();
+        assertEquals(passedId, target.getId());
+        // check for result
+        assertEquals(target.getId(), result.getId());
+        assertEquals(target.getUsername(), result.getUsername());
+        assertEquals(target.getNickname(), result.getNickname());
+    }
+
+    @Test
+    public void getAccountInfoById_shouldThrowAccountNotFoundException_whenAccountNotExists(){
+        accountPersistence = mock(AccountPersistence.class);
+        accountService = new AccountService(accountPersistence, passwordEncoder, sessionManager, listService);
+        when(accountPersistence.findById(anyLong())).thenReturn(null);
+
+        assertThrows(AccountNotFoundException.class, () -> accountService.getAccountInfoById(1L));
     }
 
 }

@@ -10,35 +10,37 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
-import com.example.sceneit.business.domain.entities.Movie;
+import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.dto.AccountInfo;
 
 import java.util.List;
 
 public class MovieGridActivity extends AppCompatActivity {
+    //TODO: THIS WOULD NEED TO BE REFACTORED SINCE WE CAN'T PULL ALL MOVIES NOW
+    //TODO: YOU'D HAVE TO GET THEM BY CATEGORY
 
     //android calls this once, when the screen is first built.
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
-
-        //ask the composition root for the movie service, never create stubs here.
-        List<Movie> movies = Services.getMovieService().getAllMovies();
-
-        //find the grid in the layout by its id.
-        GridView movieGrid = findViewById(R.id.movieGrid);
-
-        // the adapter turns each movie into a cell, the grid shows them.
-        movieGrid.setAdapter(new MovieGridAdapter(this, movies));
-
-        //tapping a poster opens its detailed screen, and passes which movie was tapped
-        movieGrid.setOnItemClickListener((parent, view, position, id) -> {
-            Intent intent = new Intent(this,MovieDetailsActivity.class);
-            intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, movies.get(position).getMovieId());
-            startActivity(intent);
-        });
-    }
+    @Deprecated
+//    protected void onCreate(Bundle savedInstanceState) {
+//        super.onCreate(savedInstanceState);
+//        setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
+//
+//        //ask the composition root for the movie service, never create stubs here.
+//        List<SceneItMovie> sceneItMovies = Services.getMovieService().getAllMovies();
+//
+//        //find the grid in the layout by its id.
+//        GridView movieGrid = findViewById(R.id.movieGrid);
+//
+//        // the adapter turns each movie into a cell, the grid shows them.
+//        movieGrid.setAdapter(new MovieGridAdapter(this, sceneItMovies));
+//
+//        //tapping a poster opens its detailed screen, and passes which movie was tapped
+//        movieGrid.setOnItemClickListener((parent, view, position, id) -> {
+//            Intent intent = new Intent(this,MovieDetailsActivity.class);
+//            intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, sceneItMovies.get(position).getMovieId());
+//            startActivity(intent);
+//        });
+//    }
 
 
     // android calls this everytime the grid screen comes back to the front, like after sign-in,

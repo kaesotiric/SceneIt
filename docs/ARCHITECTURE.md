@@ -12,17 +12,17 @@ Scene It uses a 3-tier software architecture:
   - CreateAccountActivity.java
     - Visual activity that lets the user create a new account
   - MovieGridActivty.java
-    - Visually displays the movies in our system, specifically the poster and title of the movie
+    - Visually displays the sceneItMovies in our system, specifically the poster and title of the sceneItMovie
     - As of Iteration 1, this is from the stub DB
   - MovieGridAdapter.java
     - Helper class for MovieGridActivity.java
-    - Converts each movie into a single cell for our movie grid
+    - Converts each sceneItMovie into a single cell for our sceneItMovie grid
   - Posters.java
-    - Assigns a given poster to a movie for visual display in other activities
+    - Assigns a given poster to a sceneItMovie for visual display in other activities
   - SignInActivity.java
     - Visual activity that lets a user sign-in to their account
   - MovieDetailsActivity.java
-    - Display more details about a movie once clicked on, including cast, director, genre(s) and more
+    - Display more details about a sceneItMovie once clicked on, including cast, director, genre(s) and more
 
 - Application Layer
   - Services.java
@@ -56,7 +56,7 @@ Scene It uses a 3-tier software architecture:
         - Handles all account related operations, including creation, fetching, login, etc.
       - [AuthenticationException.java also lives here; See below]
     - MovieService.java
-      - Handles all movie related operations, including creation, fetching, etc.
+      - Handles all sceneItMovie related operations, including creation, fetching, etc.
     - ListService.java
       - Handles all list related operations, including creation, fetching, etc.
     - FilterService.java
