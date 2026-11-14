@@ -17,9 +17,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public class ReviewPersistenceReal implements ReviewPersistence {
     private final String DB_URL;
@@ -30,7 +28,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
         try {
             Class.forName("org.sqldroid.SQLDroidDriver");
         } catch (ClassNotFoundException e) {
-            throw new PeristenceException("SQLDroid Driver registration failed: " + e.getMessage());
+            throw new PersistenceException("SQLDroid Driver registration failed: " + e.getMessage());
         }
 
         String dbPath = context.getDatabasePath("app.db").getAbsolutePath();
@@ -46,7 +44,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             stmt.execute("PRAGMA foreign_keys = ON;");
             stmt.execute(createReviewTable);
         } catch (SQLException e) {
-            throw new PeristenceException("Database initialization error: " + e.getMessage());
+            throw new PersistenceException("Database initialization error: " + e.getMessage());
         }
     }
 
@@ -78,7 +76,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             }
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to insert review: " + e.getMessage());
+            throw new PersistenceException("Failed to insert review: " + e.getMessage());
         }
         return generatedId;
     }
@@ -115,7 +113,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             }
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to get reviews: " + e.getMessage());
+            throw new PersistenceException("Failed to get reviews: " + e.getMessage());
         }
 
         return reviews;
@@ -137,7 +135,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to update review: " + e.getMessage());
+            throw new PersistenceException("Failed to update review: " + e.getMessage());
         }
     }
 

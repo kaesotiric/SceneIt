@@ -9,6 +9,7 @@ import com.example.sceneit.business.security.PasswordEncoder;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.domain.validators.AccountValidators;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.PersistenceException;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 
 import java.util.Objects;
@@ -110,6 +111,23 @@ public class AccountService {
 
     public void logout(){
         sessionManager.endSession();
+    }
+
+    /**
+     * Retrieves the information of an account given its id
+     * @param accountId the id of the target account
+     * @throws AccountNotFoundException if the account is not found
+     * @return the target account's info
+     */
+    public AccountInfo getAccountInfoById(long accountId){
+
+        Account account = accountPersistence.findById(accountId);
+
+        if(account == null){
+            throw new AccountNotFoundException("No account found corresponding to the current id");
+        }
+
+        return new AccountInfo(account.getId(), account.getUsername(), account.getNickname());
     }
 
     // ============================== Private Helper Method ==============================
