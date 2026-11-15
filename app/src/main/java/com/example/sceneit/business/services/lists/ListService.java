@@ -4,6 +4,8 @@ import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.UserList;
 import com.example.sceneit.business.domain.validators.ListNameValidators;
 import com.example.sceneit.business.dto.AccountInfo;
+import com.example.sceneit.business.exceptions.AuthenticationException;
+import com.example.sceneit.business.exceptions.AuthorizationException;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
@@ -47,17 +49,30 @@ public class ListService {
     }
 
     /**
-     * Deletes a user customized list
+     * Deletes a user customized list, requires user to log in and is the owner of the target list
      * @param listId the id of the list being deleted
      */
-    public void deleteList(long listId){
-        // TODO: we probably don't want users to delete the default lists so we need a way to tell the difference
-        //  between custom lists and default lists(see createMainLists())
-        // TODO: maybe add checks for whether the user currently logged in is the owner of the list,
-        //  maybe add a persistence method that given a list id, and retrieve the owner's id.
-        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount(); // for now, just a validation for whether there is a logged in user
+    public void deleteCustomList(long listId){
 
-        // TODO: could have the persistence method returning boolean values representing whether the deletion succeeded.
+        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
+
+        Long ownerId = movieListPersistence.getOwnerIdByListId(listId);
+
+        if(ownerId == null){
+            throw new ListNotFoundException("Specified list not found");
+        }
+
+        if(ownerId != accountInfo.getId()){
+            throw new AuthorizationException("Current user is not the target list's owner, so do not have permission to delete the list");
+        }
+
+        ListType listType = movieListPersistence.getListTypeByListId(listId);
+
+        if(listType != ListType.CUSTOM){
+            // AuthorizationException since default lists are controlled by the system, users do not have the same authority as the system
+            throw new AuthorizationException("Target list is not a custom list, so current user do not have permission to delete the list");
+        }
+
         movieListPersistence.deleteList(listId);
     }
 

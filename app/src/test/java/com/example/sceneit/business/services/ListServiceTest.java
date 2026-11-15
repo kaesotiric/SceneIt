@@ -5,6 +5,8 @@ import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.UserList;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.exceptions.AuthenticationException;
+import com.example.sceneit.business.exceptions.AuthorizationException;
+import com.example.sceneit.business.services.lists.ListNotFoundException;
 import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
@@ -36,7 +38,7 @@ public class ListServiceTest {
     }
 
     @Test
-    public void createList_shouldCreateCustomCustomList_whenInputValid() {
+    public void createCustomList_shouldCreateCustomCustomList_whenInputValid() {
 
         when(movieListPersistence.createList(anyLong(), anyString(), any(ListType.class))).thenReturn(1L);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
@@ -71,7 +73,7 @@ public class ListServiceTest {
     }
 
     @Test
-    public void createList_shouldThrowListNameValidationException_whenCustomListNameInvalid(){
+    public void createCustomList_shouldThrowListNameValidationException_whenCustomListNameInvalid(){
 
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
 
@@ -79,12 +81,14 @@ public class ListServiceTest {
     }
 
     @Test
-    public void deleteList_shouldRemoveExistingList() {
+    public void deleteCustomList_shouldSuccess_whenInputValid() {
 
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
+        when(movieListPersistence.getListTypeByListId(anyLong())).thenReturn(ListType.CUSTOM);
         long listId = 1L;
 
-        listService.deleteList(listId);
+        listService.deleteCustomList(listId);
 
         ArgumentCaptor<Long> captor = ArgumentCaptor.forClass(Long.class);
         verify(movieListPersistence).deleteList(captor.capture());
@@ -93,14 +97,44 @@ public class ListServiceTest {
     }
 
     @Test
-    public void deleteList_shouldThrowAuthenticationException_whenNoUserLoggedIn(){
+    public void deleteCustomList_shouldThrowAuthenticationException_whenNoUserLoggedIn(){
 
         when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
+        when(movieListPersistence.getListTypeByListId(anyLong())).thenReturn(ListType.CUSTOM);
 
-        assertThrows(AuthenticationException.class, () -> listService.deleteList(1L));
+        assertThrows(AuthenticationException.class, () -> listService.deleteCustomList(1L));
     }
 
-    // TODO: modify the tests below after we defined the logic for the ListService methods
+    @Test
+    public void deleteCustomList_shouldThrowListNotFoundException_whenListNotFound(){
+
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(null);
+        when(movieListPersistence.getListTypeByListId(anyLong())).thenReturn(ListType.CUSTOM);
+
+        assertThrows(ListNotFoundException.class, () -> listService.deleteCustomList(1L));
+    }
+
+    @Test
+    public void deleteCustomList_shouldThrowAuthorizationException_whenCurrentUserIsNotTheOwnerOfList(){
+
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId() + 1);
+        when(movieListPersistence.getListTypeByListId(anyLong())).thenReturn(ListType.CUSTOM);
+
+        assertThrows(AuthorizationException.class, () -> listService.deleteCustomList(1L));
+    }
+
+    @Test
+    public void deleteCustomList_shouldThrowAuthorizationException_whenCurrentListIsNotCustomList(){
+
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
+        when(movieListPersistence.getListTypeByListId(anyLong())).thenReturn(ListType.FAVOURITES);
+
+        assertThrows(AuthorizationException.class, () -> listService.deleteCustomList(1L));
+    }
 
     @Test
     public void addMovieToList_shouldAddMovie_whenInputValid() {
