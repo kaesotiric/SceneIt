@@ -3,7 +3,7 @@ package com.example.sceneit.application;
 import android.content.Context;
 
 import com.example.sceneit.business.security.PasswordEncoder;
-import com.example.sceneit.business.services.ListService;
+import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.session.SessionManager;

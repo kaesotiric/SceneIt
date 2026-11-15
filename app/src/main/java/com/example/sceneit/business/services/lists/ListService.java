@@ -1,4 +1,4 @@
-package com.example.sceneit.business.services;
+package com.example.sceneit.business.services.lists;
 
 import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.UserList;
