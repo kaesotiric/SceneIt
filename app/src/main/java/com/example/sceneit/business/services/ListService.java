@@ -2,6 +2,7 @@ package com.example.sceneit.business.services;
 
 import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.UserList;
+import com.example.sceneit.business.domain.validators.ListNameValidators;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
@@ -33,16 +34,16 @@ public class ListService {
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
      * @param listName the list's name
      */
-    public UserList createList(String listName, ListType listType) { // Create a new custom list for a user
-        // TODO: maybe add checks for list name is not the same with the default ones, or some other validations
-        // ListVaslidators.validateXXX()
+    public UserList createCustomList(String listName) {
 
         // directly get current user's info from session
         AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
 
-        long listId = movieListPersistence.createList(accountInfo.getId(), listName, listType);
+        ListNameValidators.validateCustomListName(listName);
 
-        return new UserList(listId, accountInfo.getId(), listName, listType);
+        long listId = movieListPersistence.createList(accountInfo.getId(), listName, ListType.CUSTOM);
+
+        return new UserList(listId, accountInfo.getId(), listName, ListType.CUSTOM);
     }
 
     /**

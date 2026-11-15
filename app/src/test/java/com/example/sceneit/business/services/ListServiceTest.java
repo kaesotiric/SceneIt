@@ -1,5 +1,6 @@
 package com.example.sceneit.business.services;
 
+import com.example.sceneit.business.domain.ListNameValidationException;
 import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.UserList;
 import com.example.sceneit.business.dto.AccountInfo;
@@ -34,14 +35,14 @@ public class ListServiceTest {
     }
 
     @Test
-    public void createList_shouldCreateCustomList_whenInputValid() {
+    public void createList_shouldCreateCustomCustomList_whenInputValid() {
 
         when(movieListPersistence.createList(anyLong(), anyString(), any(ListType.class))).thenReturn(1L);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         String listName = "NotAList";
         ListType listType = ListType.CUSTOM;
 
-        UserList userList = listService.createList(listName, listType);
+        UserList userList = listService.createCustomList(listName);
 
         ArgumentCaptor<Long> accountIdCaptor = ArgumentCaptor.forClass(Long.class);
         ArgumentCaptor<String> listNameCaptor = ArgumentCaptor.forClass(String.class);
@@ -60,14 +61,20 @@ public class ListServiceTest {
         assertEquals(listType, userList.getListType());
     }
 
-    // TODO: if we add validations on list names, then put test for validations here
-
     @Test
-    public void createList_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
+    public void createCustomList_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
 
         when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
 
-        assertThrows(AuthenticationException.class, () -> listService.createList("LongLongLongList", ListType.CUSTOM));
+        assertThrows(AuthenticationException.class, () -> listService.createCustomList("LongLongLongList"));
+    }
+
+    @Test
+    public void createList_shouldThrowListNameValidationException_whenCustomListNameInvalid(){
+
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+
+        assertThrows(ListNameValidationException.class, () -> listService.createCustomList(null));
     }
 
     @Test
