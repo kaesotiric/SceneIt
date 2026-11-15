@@ -48,7 +48,7 @@ public class MoviePersistenceReal implements MoviePersistence
             // Replace with telling user the error
         }
 
-        String dbPath = context.getDatabasePath("movie.db").getAbsolutePath();
+        String dbPath = context.getDatabasePath("app.db").getAbsolutePath();
         this.DB_URL = "jdbc:sqldroid:" + dbPath;
         String createMovieTable = "CREATE TABLE IF NOT EXISTS movies (movieID INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "title TEXT NOT NULL, plotSummary TEXT NOT NULL, " +

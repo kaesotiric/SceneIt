@@ -1,0 +1,144 @@
+package com.example.sceneit.business.services.review;
+
+import com.example.sceneit.business.domain.entities.Review;
+import com.example.sceneit.business.domain.validators.ReviewValidators;
+import com.example.sceneit.business.exceptions.AuthorizationException;
+import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
+import com.example.sceneit.business.services.review.dto.ReviewInfo;
+import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
+import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.dto.ReviewWithAuthor;
+import com.example.sceneit.persistence.interfaces.ReviewPersistence;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Service class that provides review-related operations, including review creation, modification, etc.
+ */
+public class ReviewService {
+
+    private final ReviewPersistence reviewPersistence;
+    private final Clock clock; // recommended way to construct: Clock.systemUTC();
+    private final SessionManager sessionManager;
+
+    /**
+     * Constructs an ReviewService instance
+     *
+     * @param reviewPersistence ReviewPersistence interface dependency, must not be null.
+     * @param clock A clock providing access to the current instant, date and time using a time-zone, must not be null.
+     * @param sessionManager the session manager to provide info for current user, must not be null.
+     *
+     * @see Clock
+     */
+    public ReviewService(ReviewPersistence reviewPersistence, Clock clock, SessionManager sessionManager) {
+        this.reviewPersistence = reviewPersistence;
+        this.clock = clock;
+        this.sessionManager = sessionManager;
+    }
+
+    /**
+     * Allows a user to create a review for a movie.
+     * @param createReviewRequest dto that carries required information from ui layer, or frontend.
+     * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
+     * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
+     */
+    public ReviewInfo createReview(CreateReviewRequest createReviewRequest){
+
+        // get current user logged in, require that there must be a user logged in
+        AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
+
+        ReviewValidators.validateRating(createReviewRequest.getRating());
+        ReviewValidators.validateContent(createReviewRequest.getContent());
+
+        Instant createdAt = clock.instant(); // get current instant
+        Review review = new Review(null, currentAccount.getId(),
+                createReviewRequest.getMovieId(), createdAt, null, createReviewRequest.getRating(),
+                createReviewRequest.getContent());
+        long reviewId = reviewPersistence.addReview(review);
+
+        return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent());
+    }
+
+    /**
+     * Allows a user to modify one of their reviews.
+     * @param updateReviewRequest dto that carries required information from ui layer, or frontend.
+     * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
+     * @throws AuthorizationException if current user is not the author to the review
+     * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
+     */
+    public ReviewInfo updateReview(UpdateReviewRequest updateReviewRequest){
+
+        // get current user logged in, require that there must be a user logged in
+        AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
+
+        Long authorId = reviewPersistence.getAuthorIdByReviewId(updateReviewRequest.getReviewId());
+
+        if(authorId == null){
+            throw new ReviewNotFoundException("The specified review could not be found");
+        }
+
+        if(currentAccount.getId() != authorId){
+            throw new AuthorizationException("Current user does not have permission to modify this review");
+        }
+
+        ReviewValidators.validateRating(updateReviewRequest.getRating());
+        ReviewValidators.validateContent(updateReviewRequest.getContent());
+
+        Instant updatedAt = clock.instant(); // get current instant
+        if(updatedAt.isBefore(updateReviewRequest.getCreatedAt())){
+            throw new InvalidReviewTimestampException("Review update time cannot be before its creation time");
+        }
+
+        Review review = new Review(updateReviewRequest.getReviewId(), currentAccount.getId(), updateReviewRequest.getMovieId(),
+                updateReviewRequest.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
+        reviewPersistence.updateReview(review);
+
+        return new ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent());
+
+    }
+
+    /**
+     * Retrieves a list of reviews that belong to a single movie.
+     * @param movieId the unique movie id representing what movie's reviews to retrieve
+     * @return a list of reviews of a movie
+     */
+    public List<ReviewInfo> getAllReviewsByMovieId(long movieId){
+        List<ReviewWithAuthor> reviewsWithAuthor = reviewPersistence.getReviewsByMovieID(movieId);
+        List<ReviewInfo> result = new ArrayList<>();
+        reviewsWithAuthor.forEach((review) -> result.add(new ReviewInfo(
+                review.getId(), review.getAccountId(), review.getAuthorNickname(),
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent())));
+        return result;
+    }
+
+    /**
+     * Deletes a specific review when the current logged in user is the author to the review.
+     * @throws ReviewNotFoundException when the specified review could not be found
+     * @throws com.example.sceneit.business.exceptions.AuthenticationException when not user is logged in
+     * @throws AuthorizationException when the current user is not the author
+     * @param reviewId the id of the review to be deleted.
+     */
+    public void deleteReview(long reviewId){
+
+        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
+
+        Long authorId = reviewPersistence.getAuthorIdByReviewId(reviewId);
+
+        if(authorId == null){
+            throw new ReviewNotFoundException("The specified review could not be found");
+        }
+
+        if(accountInfo.getId() != authorId){
+            throw new AuthorizationException("Current user does not have permission to delete the review");
+        }
+
+        reviewPersistence.deleteReview(reviewId);
+    }
+
+}

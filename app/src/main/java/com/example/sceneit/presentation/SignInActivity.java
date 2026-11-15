@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
 import com.example.sceneit.business.domain.AccountValidationException;
-import com.example.sceneit.business.services.account.AuthenticationException;
+import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.services.account.dto.LoginRequest;
 
 public class SignInActivity extends AppCompatActivity {

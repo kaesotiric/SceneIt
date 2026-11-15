@@ -4,7 +4,7 @@ import java.time.Instant;
 
 public class Review {
 
-    private final long id;
+    private final Long id;
     private final long accountId;
     private final long movieId;
     private final Instant createdAt;
@@ -25,7 +25,7 @@ public class Review {
      * @param rating    the review's rating
      * @param content   the review's content
      */
-    public Review(long id, long accountId, long movieId, Instant createdAt, Instant updatedAt,
+    public Review(Long id, long accountId, long movieId, Instant createdAt, Instant updatedAt,
                   int rating, String content) {
         this.id = id;
         this.accountId = accountId;

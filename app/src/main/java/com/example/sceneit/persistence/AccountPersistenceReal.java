@@ -18,10 +18,10 @@ public class AccountPersistenceReal implements AccountPersistence {
         try {
             Class.forName("org.sqldroid.SQLDroidDriver");
         } catch (ClassNotFoundException e) {
-            throw new PeristenceException("SQLDroid Driver registration failed: " + e.getMessage());
+            throw new PersistenceException("SQLDroid Driver registration failed: " + e.getMessage());
         }
 
-        String dbPath = context.getDatabasePath("account.db").getAbsolutePath();
+        String dbPath = context.getDatabasePath("app.db").getAbsolutePath();
         this.DB_URL = "jdbc:sqldroid:" + dbPath;
         String createAccountTable = "CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "username TEXT NOT NULL UNIQUE, nickname TEXT NOT NULL, passwordHash TEXT NOT NULL); ";
@@ -30,7 +30,7 @@ public class AccountPersistenceReal implements AccountPersistence {
             stmt.execute(createAccountTable);
         }
         catch(SQLException e) {
-            throw new PeristenceException("Database initialization error: " + e.getMessage());
+            throw new PersistenceException("Database initialization error: " + e.getMessage());
         }
     }
 
@@ -60,7 +60,7 @@ public class AccountPersistenceReal implements AccountPersistence {
             }
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to insert account: " + e.getMessage());
+            throw new PersistenceException("Failed to insert account: " + e.getMessage());
         }
         new Account(generatedId, newAccount.getUsername(), newAccount.getNickname(), newAccount.getPasswordHash());
         return generatedId;
@@ -86,8 +86,31 @@ public class AccountPersistenceReal implements AccountPersistence {
             }
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to get account: " + e.getMessage());
+            throw new PersistenceException("Failed to get account: " + e.getMessage());
         }
         return account;
     }
+
+    @Override
+    public Account findById(long accountId){
+        Account account = null;
+        String sql = "SELECT * FROM accounts WHERE id = ?";
+
+        try(Connection connection = DriverManager.getConnection(DB_URL);
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)){
+
+            preparedStatement.setLong(1, accountId);
+            ResultSet resultSet = preparedStatement.executeQuery();
+            if(resultSet.next()){
+                account = new Account(resultSet.getLong("id"),
+                        resultSet.getString("username"), resultSet.getString("nickname"),
+                        resultSet.getString("passwordHash"));
+            }
+
+        } catch(SQLException e){
+            throw new PersistenceException("Failed to get account: " + e.getMessage());
+        }
+        return account;
+    }
+
 }
