@@ -191,8 +191,9 @@ public class ListServiceTest {
     }
 
     @Test
-    public void removeMovieFromList_shouldRemoveSpecifiedMovie(){
+    public void removeMovieFromList_shouldSuccessAndRemoveMovie_whenInputValid(){
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
         long listId = 1L, movieId = 1L;
 
         listService.removeMovieFromList(listId, movieId);
@@ -206,8 +207,27 @@ public class ListServiceTest {
     }
 
     @Test
-    public void removeMovieFromList_shouldDoNothing_whenMovieNotInSpecifiedList() {
-        // TODO: add logic after later refactor
+    public void removeMovieFromList_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
+
+        assertThrows(AuthenticationException.class, () -> listService.removeMovieFromList(1L, 1L));
+    }
+
+    @Test
+    public void removeMovieFromList_shouldThrowListNotFoundException_whenListNotFound(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(null);
+
+        assertThrows(ListNotFoundException.class, () -> listService.removeMovieFromList(1L, 1L));
+    }
+
+    @Test
+    public void removeMovieFromList_shouldThrowAuthorizationException_whenUserIsNotTheOwnerOfList(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId() + 1);
+
+        assertThrows(AuthorizationException.class, () -> listService.removeMovieFromList(1L, 1L));
     }
 
     @Test

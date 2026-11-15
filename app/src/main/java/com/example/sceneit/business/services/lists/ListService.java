@@ -83,14 +83,18 @@ public class ListService {
     }
 
     /**
-     * Remove a movie from the list
-     * @param listID the id of the list to which the movie should be removed
-     * @param movieID the id of the movie being removed from the list
+     * Remove a movie from the list, require that the current user is logged in and is the owner of the list
+     * @param listId the id of the list to which the movie should be removed
+     * @param movieId the id of the movie being removed from the list
      */
-    public void removeMovieFromList(long listID, long movieID) {
-        // TODO: also maybe check the authorization of the current user
-        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount(); // for now, just a validation for whether there is a logged in user
-        movieListPersistence.removeMovieFromList(listID, movieID);
+    public void removeMovieFromList(long listId, long movieId) {
+
+        requireLoginAndIsOwnerOfList(listId);
+
+        // don't need to check if the movie exists in the target list
+        // If they exist in the list, the persistence layer guarantees the deletion of the corresponding row;
+        // if they do not exist, there is no impact.
+        movieListPersistence.removeMovieFromList(listId, movieId);
     }
 
     /**
