@@ -14,5 +14,6 @@ public interface MovieListPersistence {
     boolean listExists(long listId);
     List<Long> getMovieIdsByList(long listId);
     Long getOwnerIdByListId(long listId);
+    void renameList(long listId, String listName);
 
 }

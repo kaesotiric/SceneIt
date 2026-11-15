@@ -204,4 +204,20 @@ public class MovieListPersistenceReal implements MovieListPersistence {
         return result;
     }
 
+    @Override
+    public void renameList(long listId, String listName){
+        String sql = "UPDATE accountListRelationship SET listName = ? WHERE listId = ?";
+
+        try(Connection connection = DriverManager.getConnection(DB_URL);
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)){
+
+            preparedStatement.setString(1, listName);
+            preparedStatement.setLong(2, listId);
+            preparedStatement.executeUpdate();
+
+        }catch (SQLException e){
+            throw new PersistenceException("Failed to rename the list: " + e.getMessage());
+        }
+    }
+
 }

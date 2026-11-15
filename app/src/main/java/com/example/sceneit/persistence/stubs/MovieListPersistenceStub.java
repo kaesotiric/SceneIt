@@ -125,5 +125,17 @@ public class MovieListPersistenceStub implements MovieListPersistence {
         return null;
     }
 
+    @Override
+    public void renameList(long listId, String listName){
+        boolean found = false;
+        for (int i = 0; i < lists.size() && !found; i++) {
+            UserList current = lists.get(i);
+            if(current.getListId() == listId){
+                lists.set(i, new UserList(listId, current.getAccountId(), listName, current.getListType()));
+                found = true;
+            }
+        }
+    }
+
 }
 
