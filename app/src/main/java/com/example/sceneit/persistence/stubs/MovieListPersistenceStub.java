@@ -126,6 +126,16 @@ public class MovieListPersistenceStub implements MovieListPersistence {
     }
 
     @Override
+    public ListType getListTypeByListId(long listId){
+        for (UserList list : lists){
+            if(list.getListId() == listId){
+                return list.getListType();
+            }
+        }
+        return null;
+    }
+
+    @Override
     public void renameList(long listId, String listName){
         boolean found = false;
         for (int i = 0; i < lists.size() && !found; i++) {

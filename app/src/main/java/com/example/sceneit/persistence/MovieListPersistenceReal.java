@@ -205,6 +205,27 @@ public class MovieListPersistenceReal implements MovieListPersistence {
     }
 
     @Override
+    public ListType getListTypeByListId(long listId){
+        ListType result = null;
+        String sql = "SELECT listType FROM accountListRelationship WHERE listId = ?";
+
+        try (Connection connection = DriverManager.getConnection(DB_URL);
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)){
+
+            preparedStatement.setLong(1, listId);
+            ResultSet resultSet = preparedStatement.executeQuery();
+            if(resultSet.next()){
+                String listTypeStr = resultSet.getString("listType");
+                result = ListType.fromString(listTypeStr);
+            }
+
+        }catch (SQLException e){
+            throw new PersistenceException("Failed to get list type of the list: " + e.getMessage());
+        }
+        return result;
+    }
+
+    @Override
     public void renameList(long listId, String listName){
         String sql = "UPDATE accountListRelationship SET listName = ? WHERE listId = ?";
 
