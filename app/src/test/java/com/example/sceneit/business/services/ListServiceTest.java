@@ -6,6 +6,7 @@ import com.example.sceneit.business.domain.entities.UserList;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.exceptions.AuthorizationException;
+import com.example.sceneit.business.services.lists.DuplicateMovieInSameListException;
 import com.example.sceneit.business.services.lists.ListNotFoundException;
 import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.session.SessionManager;
@@ -38,7 +39,7 @@ public class ListServiceTest {
     }
 
     @Test
-    public void createCustomList_shouldCreateCustomCustomList_whenInputValid() {
+    public void createCustomList_shouldSuccessAndCreateCustomList_whenInputValid() {
 
         when(movieListPersistence.createList(anyLong(), anyString(), any(ListType.class))).thenReturn(1L);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
@@ -81,7 +82,7 @@ public class ListServiceTest {
     }
 
     @Test
-    public void deleteCustomList_shouldSuccess_whenInputValid() {
+    public void deleteCustomList_shouldSuccessAndDeleteCustomList_whenInputValid() {
 
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
@@ -137,15 +138,16 @@ public class ListServiceTest {
     }
 
     @Test
-    public void addMovieToList_shouldAddMovie_whenInputValid() {
-        when(movieListPersistence.getMovieIdsByList(anyLong())).thenReturn(List.of());
+    public void addMovieToList_shouldSuccessAndAddMovie_whenInputValid() {
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
+        when(movieListPersistence.listContainsTargetMovieById(anyLong(), anyLong())).thenReturn(false);
         long listId = 1L, movieId = 1L;
 
-        listService.addMovieToList(1L, 1L);
+        listService.addMovieToList(listId, movieId);
 
         ArgumentCaptor<Long> listIdCaptor = ArgumentCaptor.forClass(Long.class);
         ArgumentCaptor<Long> movieIdCaptor = ArgumentCaptor.forClass(Long.class);
-        // TODO: later add test for check in persistence whether current movie is in list
         verify(movieListPersistence).addMovieToList(listIdCaptor.capture(), movieIdCaptor.capture());
         long listIdPassed = listIdCaptor.getValue(), movieIdPassed = movieIdCaptor.getValue();
         assertEquals(listId, listIdPassed);
@@ -153,13 +155,39 @@ public class ListServiceTest {
     }
 
     @Test
-    public void addMovieToList_shouldNotAddDuplicateMovies() {
-        // TODO: later add test for check in persistence whether current movie is in list
+    public void addMovieToList_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
+        when(movieListPersistence.listContainsTargetMovieById(anyLong(), anyLong())).thenReturn(false);
+
+        assertThrows(AuthenticationException.class, () -> listService.addMovieToList(1L, 1L));
     }
 
     @Test
     public void addMovieToList_shouldThrowListNotFoundException_whenListNotExists() {
-        // TODO: add test logic after later refactor
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(null);
+        when(movieListPersistence.listContainsTargetMovieById(anyLong(), anyLong())).thenReturn(false);
+
+        assertThrows(ListNotFoundException.class, () -> listService.addMovieToList(1L, 1L));
+    }
+
+    @Test
+    public void addMovieToList_shouldThrowAuthorizationException_whenUserIsNotTheOwnerOfList(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId() + 1);
+        when(movieListPersistence.listContainsTargetMovieById(anyLong(), anyLong())).thenReturn(false);
+
+        assertThrows(AuthorizationException.class, () -> listService.addMovieToList(1L, 1L));
+    }
+
+    @Test
+    public void addMovieToList_shouldThrowDuplicateMovieInSameListException_whenMovieAlreadyInTargetList() {
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
+        when(movieListPersistence.listContainsTargetMovieById(anyLong(), anyLong())).thenReturn(true);
+
+        assertThrows(DuplicateMovieInSameListException.class, () -> listService.addMovieToList(1L, 1L));
     }
 
     @Test

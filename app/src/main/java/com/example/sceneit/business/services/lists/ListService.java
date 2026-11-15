@@ -77,19 +77,28 @@ public class ListService {
     }
 
     /**
-     * Adds a movie to a list
+     * Adds a movie to a list, require that the current user is logged in and is the owner of the list
      * @param listId the id of the list to which the movie should be added
      * @param movieId the id of the movie being added
      */
     public void addMovieToList(long listId, long movieId) {
-        // TODO: may have toctou problems (e.g. the moment that we checked that the list doesn't
-        //  contain the movie we are adding the movie is added, and the following adding causes duplicated items),
-        //  not quite possible for our app but could be a problem though. Consider adding unique constraints
-        //  for (accountId, movieId) on the movieList table.
-        // TODO: also maybe check the authorization of the current user
-        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount(); // for now, just a validation for whether there is a logged in user
-        if(!movieListPersistence.getMovieIdsByList(listId).contains(movieId)){
+
+        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
+
+        Long ownerId = movieListPersistence.getOwnerIdByListId(listId);
+
+        if(ownerId == null){
+            throw new ListNotFoundException("Specified list not found");
+        }
+
+        if(ownerId != accountInfo.getId()){
+            throw new AuthorizationException("Current user is not the target list's owner, so do not have permission to delete the list");
+        }
+
+        if(!movieListPersistence.listContainsTargetMovieById(listId, movieId)){
             movieListPersistence.addMovieToList(listId, movieId);
+        }else{
+            throw new DuplicateMovieInSameListException("Movie already exists in target list");
         }
     }
 
