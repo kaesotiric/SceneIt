@@ -59,9 +59,10 @@ public class SignInActivity extends AppCompatActivity {
 
         //opens the create account screen on top of the sign in
         Button openCreateAccountButton = findViewById(R.id.openCreateAccountButton);
-        openCreateAccountButton.setOnClickListener(v->
-                startActivity(new Intent(this,CreateAccountActivity.class)));
-
+        openCreateAccountButton.setOnClickListener(v-> {
+            startActivity(new Intent(this, CreateAccountActivity.class));
+            //Goes back to screen user was on
+            finish();});
     }
 
 }

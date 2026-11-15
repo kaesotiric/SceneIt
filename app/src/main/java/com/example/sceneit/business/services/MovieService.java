@@ -8,6 +8,10 @@ import com.example.sceneit.persistence.interfaces.ActorPersistence;
 import com.example.sceneit.persistence.interfaces.DirectorPersistence;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 import com.example.sceneit.persistence.interfaces.TagPersistence;
+import com.example.sceneit.persistence.stubs.ActorPersistenceStub;
+import com.example.sceneit.persistence.stubs.DirectorPersistenceStub;
+import com.example.sceneit.persistence.stubs.MoviePersistenceStub;
+import com.example.sceneit.persistence.stubs.TagPersistenceStub;
 
 import java.util.List;
 import java.util.Objects;
@@ -37,9 +41,10 @@ public class MovieService {
     }
 
     // Returns all the movies from our fake db
-//    public List<SceneItMovie> getAllMovies(){
-//        return moviePersistence.getAllMovies();
-//    }
+    public List<SceneItMovie> getAllMovies(){
+        MoviePersistenceStub movieStub = new MoviePersistenceStub(new TagPersistenceStub(), new ActorPersistenceStub(), new DirectorPersistenceStub());
+        return movieStub.getAllMovies();
+    }
     public SceneItMovie getMovieById(long movieId){
         return moviePersistence.getMovieById(movieId);
     }

@@ -21,26 +21,26 @@ public class MovieGridActivity extends AppCompatActivity {
 
     //android calls this once, when the screen is first built.
     @Deprecated
-//    protected void onCreate(Bundle savedInstanceState) {
-//        super.onCreate(savedInstanceState);
-//        setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
-//
-//        //ask the composition root for the movie service, never create stubs here.
-//        List<SceneItMovie> sceneItMovies = Services.getMovieService().getAllMovies();
-//
-//        //find the grid in the layout by its id.
-//        GridView movieGrid = findViewById(R.id.movieGrid);
-//
-//        // the adapter turns each movie into a cell, the grid shows them.
-//        movieGrid.setAdapter(new MovieGridAdapter(this, sceneItMovies));
-//
-//        //tapping a poster opens its detailed screen, and passes which movie was tapped
-//        movieGrid.setOnItemClickListener((parent, view, position, id) -> {
-//            Intent intent = new Intent(this,MovieDetailsActivity.class);
-//            intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, sceneItMovies.get(position).getMovieId());
-//            startActivity(intent);
-//        });
-//    }
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_movie_grid);  //loading the activity_movie_grid.xml layout
+
+        //ask the composition root for the movie service, never create stubs here.
+        List<SceneItMovie> sceneItMovies = Services.getMovieService().getAllMovies();
+
+        //find the grid in the layout by its id.
+        GridView movieGrid = findViewById(R.id.movieGrid);
+
+        // the adapter turns each movie into a cell, the grid shows them.
+        movieGrid.setAdapter(new MovieGridAdapter(this, sceneItMovies));
+
+        //tapping a poster opens its detailed screen, and passes which movie was tapped
+        movieGrid.setOnItemClickListener((parent, view, position, id) -> {
+            Intent intent = new Intent(this,MovieDetailsActivity.class);
+            intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, sceneItMovies.get(position).getMovieId());
+            startActivity(intent);
+        });
+    }
 
 
     // android calls this everytime the grid screen comes back to the front, like after sign-in,
