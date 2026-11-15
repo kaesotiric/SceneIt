@@ -1,5 +1,48 @@
 package com.example.sceneit.business.services;
 
-// TODO: Home page and browsing. This should work on validating and limiting movie results
+import com.example.sceneit.business.domain.entities.MoviePreview;
+import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+// Home page and browsing. This should work on validating and limiting movie results
 public class HomeDiscoveryService {
+    private final MovieDiscoveryPersistence discoveryPersistence;
+
+    public HomeDiscoveryService(MovieDiscoveryPersistence discoveryPersistence) {
+        this.discoveryPersistence = Objects.requireNonNull(discoveryPersistence);
+    }
+
+    // Get popular movies from requested page w given limit. So limit is how many movies we want to show in our home page
+    public List<MoviePreview> getPopularMovies(int page, int limit) {
+        validateRequest(page, limit);
+        return limitResults(discoveryPersistence.getPopularMovies(page), limit);
+    }
+
+    public List<MoviePreview> getNowPlayingMovies(int page, int limit) {
+        validateRequest(page, limit);
+        return limitResults(discoveryPersistence.getNowPlayingMovies(page), limit);
+    }
+
+    public List<MoviePreview> getUpcomingMovies(int page, int limit) {
+        validateRequest(page, limit);
+        return limitResults(discoveryPersistence.getUpcomingMovies(page), limit);
+    }
+
+    // Reject invalid requests before calling persistence
+    private void validateRequest(int page, int limit) {
+        if (page < 1) {
+            throw new IllegalArgumentException("Page must be at least 1");
+        }
+        if (limit < 1) {
+            throw new IllegalArgumentException("Limit must be at least 1");
+        }
+    }
+
+    // Return up to the requested limit without changing the orig list
+    private List<MoviePreview> limitResults(List<MoviePreview> movies, int limit) {
+        int end = Math.min(movies.size(), limit);
+        return new ArrayList<>(movies.subList(0, end));
+    }
 }
