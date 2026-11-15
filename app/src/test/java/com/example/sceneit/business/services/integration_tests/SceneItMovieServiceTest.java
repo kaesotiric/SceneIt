@@ -18,26 +18,32 @@ import com.example.sceneit.persistence.interfaces.ActorPersistence;
 import com.example.sceneit.persistence.interfaces.DirectorPersistence;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 import com.example.sceneit.persistence.interfaces.TagPersistence;
+import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
+import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
+import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-@RunWith(AndroidJUnit4.class)
+import uk.co.conoregan.themoviedbapi.TmdbApi;
+
 public class
 SceneItMovieServiceTest
 {
-
+    //TODO: Refactor so it uses the already stored key
+    private static final String KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJlMzdmZTk5YmE0YmVlYWY0NDY0NjNhMTMyYjIzYzQwNSIsIm5iZiI6MTc5MzgwNTgwMi4yNDQsInN1YiI6IjZhZWI0ZGVhMWEwYjI3ZWEzOWFhM2EzMyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.14P1MkxmyI4vZ89_xo7LOsDKMZotyZ59Uncwgp2IgRM";
     private MovieService movieService;
-    private MoviePersistence movieDB;
+    private TmdbMoviePersistence movieDB;
 
     @Before
     public void setup()
     {
-        //Required for creating our real DB
-        Context context = getApplicationContext();
-
-        movieDB = new MoviePersistenceReal(context); //TODO: Need actual methods first
+        //Set up our TMDB API service stuff
+        TmdbApi api = new TmdbApi(KEY);
+        TmdbMovieFetcher fetcher = new TmdbMovieFetcher(api);
+        TmdbMovieConverter converter = new TmdbMovieConverter();
+        movieDB = new TmdbMoviePersistence(fetcher, converter);
 
         //We don't actually care about testing these components in this test
         //So, we can mock them instead!
@@ -51,11 +57,11 @@ SceneItMovieServiceTest
     @Test
     public void getMovieById_shouldReturnMatchingMovie()
     {
-        // Retrieves the movie with ID 1
-        SceneItMovie sceneItMovie = movieService.getMovieById(1L);
+        // Retrieves the movie with ID 550 - Fight Club
+        SceneItMovie sceneItMovie = movieService.getMovieById(550L);
 
         assertNotNull(sceneItMovie);
-        assertEquals(1L, sceneItMovie.getMovieId());
-        assertEquals("Interstellar", sceneItMovie.getTitle());
+        assertEquals(550L, sceneItMovie.getMovieId());
+        assertEquals("Fight Club", sceneItMovie.getTitle());
     }
 }
