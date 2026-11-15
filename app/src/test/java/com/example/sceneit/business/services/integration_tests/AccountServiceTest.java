@@ -56,7 +56,7 @@ public class AccountServiceTest
         sessionManager = new SessionManager();
         listService = mock(ListService.class);
         accountPersistence = new AccountPersistenceReal(context);
-        movieListPersistence = new MovieListPersistenceStub(); //Stub since we don't care about the real guy in this test
+        movieListPersistence = new MovieListPersistenceStub(); //TODO: Change to Mock when the method is fixed
         accountService = new AccountService(accountPersistence, passwordEncoder, sessionManager, listService);
     }
 

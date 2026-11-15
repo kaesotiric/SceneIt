@@ -77,8 +77,9 @@ public class AccountPersistenceReal implements AccountPersistence {
             pstmt.setString(1, username);
 
             try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    // 3. Map the database columns to a new Account object instance
+                if (rs.next())
+                {
+                    //Map the database columns to a new Account object instance
                     account = new Account(rs.getLong("id"), username,
                             rs.getString("nickname"), rs.getString("passwordHash"));
                 }
