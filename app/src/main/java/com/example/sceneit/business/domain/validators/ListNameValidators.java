@@ -1,6 +1,7 @@
 package com.example.sceneit.business.domain.validators;
 
 import com.example.sceneit.business.domain.ListNameValidationException;
+import com.example.sceneit.business.domain.entities.ListType;
 
 public class ListNameValidators {
 
@@ -18,6 +19,11 @@ public class ListNameValidators {
         for (String illegalChar : ILLEGAL_CHARS) {
             if (listName.contains(illegalChar)) {
                 throw new ListNameValidationException("List's name cannot contain " + illegalChar);
+            }
+        }
+        for (ListType listType : ListType.values()){
+            if(listType != ListType.CUSTOM && listName.equals(listType.getDefaultName())){
+                throw new ListNameValidationException("List's name cannot be " + listType.getDefaultName() + ", but is " + listName);
             }
         }
     }

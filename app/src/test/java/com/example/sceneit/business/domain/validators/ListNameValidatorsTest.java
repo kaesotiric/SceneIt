@@ -5,6 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 import com.example.sceneit.business.domain.ListNameValidationException;
+import com.example.sceneit.business.domain.entities.ListType;
 
 public class ListNameValidatorsTest {
 
@@ -32,4 +33,14 @@ public class ListNameValidatorsTest {
         assertThrows(ListNameValidationException.class, () -> ListNameValidators.validateCustomListName("list\t123"));
         assertThrows(ListNameValidationException.class, () -> ListNameValidators.validateCustomListName("list\\123"));
     }
+
+    @Test
+    public void validateCustomListName_shouldRejectTheSameNameAsDefaultLists(){
+        for(ListType listType : ListType.values()){
+            if(listType != ListType.CUSTOM){
+                assertThrows(ListNameValidationException.class, () -> ListNameValidators.validateCustomListName(listType.getDefaultName()));
+            }
+        }
+    }
+
 }
