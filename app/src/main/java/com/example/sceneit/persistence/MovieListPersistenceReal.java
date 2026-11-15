@@ -164,6 +164,29 @@ public class MovieListPersistenceReal implements MovieListPersistence {
     }
 
     @Override
+    public boolean listContainsTargetMovieById(long listId, long movieId){
+        boolean contains = false;
+        String sql = "SELECT COUNT(*) AS count FROM movieList WHERE listId = ? AND movieId = ?";
+
+        try(Connection connection = DriverManager.getConnection(DB_URL);
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)){
+
+            preparedStatement.setLong(1, listId);
+            preparedStatement.setLong(2, movieId);
+            ResultSet resultSet = preparedStatement.executeQuery();
+            if(resultSet.next()){
+                int count = resultSet.getInt("count");
+                if(count != 0){
+                    contains = true;
+                }
+            }
+        }catch (SQLException e){
+            throw new PersistenceException("Failed to check if target movie exists in target list: " + e.getMessage());
+        }
+        return contains;
+    }
+
+    @Override
     public List<Long> getMovieIdsByList(long listId) {
         List<Long> movieIds = new ArrayList<>();
         String selectSQL = "Select movieId FROM movieList WHERE listId = ?";

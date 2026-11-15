@@ -64,6 +64,20 @@ public class MovieListPersistenceStub implements MovieListPersistence {
         return movieList.containsKey(listId);
     }
 
+    @Override
+    public boolean listContainsTargetMovieById(long listId, long movieId){
+        boolean contains = false;
+        List<Long> movieIdsInList = movieList.getOrDefault(listId, null);
+        if (movieIdsInList != null) {
+            for (int i = 0; i < movieIdsInList.size() && !contains; i++) {
+                if(movieIdsInList.get(i) == movieId){
+                    contains = true;
+                }
+            }
+        }
+        return contains;
+    }
+
     // Adds a new list and initializes an empty collection of movie IDs
     @Override
     public long createList(long userId, String name, ListType listType) { // This will get called after registering an account

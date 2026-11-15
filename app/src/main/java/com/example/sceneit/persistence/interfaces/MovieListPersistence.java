@@ -12,6 +12,7 @@ public interface MovieListPersistence {
     long createList(long userId, String name, ListType listType);
     void deleteList(long listId);
     boolean listExists(long listId);
+    boolean listContainsTargetMovieById(long listId, long movieId);
     List<Long> getMovieIdsByList(long listId);
     Long getOwnerIdByListId(long listId);
     ListType getListTypeByListId(long listId);
