@@ -62,13 +62,14 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
             stmt.setLong(1, review.getAccountId());
             stmt.setLong(2, review.getMovieId());
-            stmt.setObject(3, SQLITE_FORMATTER.format(review.getCreatedAt()));
+            stmt.setString(3, SQLITE_FORMATTER.format(review.getCreatedAt()));
             stmt.setInt(4, review.getRating());
             stmt.setString(5, review.getContent());
             int affectedRows = stmt.executeUpdate();
 
             if (affectedRows > 0) {
-                try (ResultSet rs = stmt.executeQuery(lastIdSQL)) {
+                try (Statement idStmt = conn.createStatement();
+                     ResultSet rs = idStmt.executeQuery(lastIdSQL)) {
                     if (rs.next()) {
                         generatedId = rs.getLong(1);
                     }
