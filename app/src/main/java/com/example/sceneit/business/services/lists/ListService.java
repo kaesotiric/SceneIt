@@ -54,17 +54,7 @@ public class ListService {
      */
     public void deleteCustomList(long listId){
 
-        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
-
-        Long ownerId = movieListPersistence.getOwnerIdByListId(listId);
-
-        if(ownerId == null){
-            throw new ListNotFoundException("Specified list not found");
-        }
-
-        if(ownerId != accountInfo.getId()){
-            throw new AuthorizationException("Current user is not the target list's owner, so do not have permission to delete the list");
-        }
+        requireLoginAndIsOwnerOfList(listId);
 
         ListType listType = movieListPersistence.getListTypeByListId(listId);
 
@@ -83,17 +73,7 @@ public class ListService {
      */
     public void addMovieToList(long listId, long movieId) {
 
-        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
-
-        Long ownerId = movieListPersistence.getOwnerIdByListId(listId);
-
-        if(ownerId == null){
-            throw new ListNotFoundException("Specified list not found");
-        }
-
-        if(ownerId != accountInfo.getId()){
-            throw new AuthorizationException("Current user is not the target list's owner, so do not have permission to delete the list");
-        }
+        requireLoginAndIsOwnerOfList(listId);
 
         if(!movieListPersistence.listContainsTargetMovieById(listId, movieId)){
             movieListPersistence.addMovieToList(listId, movieId);
@@ -152,6 +132,25 @@ public class ListService {
                 new UserList(wishlistId, accountId, ListType.WISHLIST.getDefaultName(), ListType.WISHLIST),
                 new UserList(watchedId, accountId, ListType.WATCHED.getDefaultName(), ListType.WATCHED)
         );
+    }
+
+    // ============================== Private Helper Method ==============================
+
+    private void requireLoginAndIsOwnerOfList(long listId){
+
+        // check login status
+        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
+
+        // check whether target list exists
+        Long ownerId = movieListPersistence.getOwnerIdByListId(listId);
+        if(ownerId == null){
+            throw new ListNotFoundException("Specified list not found");
+        }
+
+        // check whether current user is the owner of the target list
+        if(ownerId != accountInfo.getId()){
+            throw new AuthorizationException("Current user is not the target list's owner, so do not have permission to delete the list");
+        }
     }
 
 }
