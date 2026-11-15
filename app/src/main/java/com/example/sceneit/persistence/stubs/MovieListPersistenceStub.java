@@ -114,5 +114,16 @@ public class MovieListPersistenceStub implements MovieListPersistence {
             movieList.get(listId).remove(Long.valueOf(movieId));
         }
     }
+
+    @Override
+    public Long getOwnerIdByListId(long listId){
+        for (UserList list: lists) {
+            if(list.getListId() == listId){
+                return list.getAccountId();
+            }
+        }
+        return null;
+    }
+
 }
 

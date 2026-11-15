@@ -183,4 +183,25 @@ public class MovieListPersistenceReal implements MovieListPersistence {
         }
         return movieIds;
     }
+
+    @Override
+    public Long getOwnerIdByListId(long listId){
+        Long result = null;
+        String sql = "SELECT userId FROM accountListRelationship WHERE listId = ?";
+
+        try (Connection connection = DriverManager.getConnection(DB_URL);
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)){
+
+            preparedStatement.setLong(1, listId);
+            ResultSet resultSet = preparedStatement.executeQuery();
+            if(resultSet.next()){
+                result = resultSet.getLong("userId");
+            }
+
+        }catch (SQLException e){
+            throw new PersistenceException("Failed to get owner id of the list: " + e.getMessage());
+        }
+        return result;
+    }
+
 }

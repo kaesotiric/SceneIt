@@ -13,5 +13,6 @@ public interface MovieListPersistence {
     void deleteList(long listId);
     boolean listExists(long listId);
     List<Long> getMovieIdsByList(long listId);
+    Long getOwnerIdByListId(long listId);
 
 }
