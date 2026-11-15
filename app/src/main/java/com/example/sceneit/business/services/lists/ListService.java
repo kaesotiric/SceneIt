@@ -49,7 +49,7 @@ public class ListService {
     }
 
     /**
-     * Deletes a user customized list, requires user to log in and is the owner of the target list
+     * Deletes a user customized list, requires user to log in and is the owner of the target list.
      * @param listId the id of the list being deleted
      */
     public void deleteCustomList(long listId){
@@ -64,6 +64,25 @@ public class ListService {
         }
 
         movieListPersistence.deleteList(listId);
+    }
+
+    /**
+     * Rename a user customized list, requires user to log in and is the owner of the target list, and list name valid.
+     * @param listId the id of the list being renamed
+     * @param listName the new name of the list
+     */
+    public void renameCustomList(long listId, String listName){
+
+        requireLoginAndIsOwnerOfList(listId);
+
+        ListNameValidators.validateCustomListName(listName);
+
+        ListType listType = movieListPersistence.getListTypeByListId(listId);
+        if(listType != ListType.CUSTOM){
+            throw new AuthorizationException("Target list is not a custom list, so current user do not have permission to rename the list");
+        }
+
+        movieListPersistence.renameList(listId, listName);
     }
 
     /**

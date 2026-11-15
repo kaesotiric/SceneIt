@@ -138,6 +138,60 @@ public class ListServiceTest {
     }
 
     @Test
+    public void renameCustomList_shouldSuccessAndRenameList_whenInputValid(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
+        when(movieListPersistence.getListTypeByListId(anyLong())).thenReturn(ListType.CUSTOM);
+        long listId = 1L;
+        String listName = "myNewList123";
+
+        listService.renameCustomList(listId, listName);
+
+        ArgumentCaptor<Long> listIdCaptor = ArgumentCaptor.forClass(Long.class);
+        ArgumentCaptor<String> listNameCaptor = ArgumentCaptor.forClass(String.class);
+        verify(movieListPersistence).renameList(listIdCaptor.capture(), listNameCaptor.capture());
+        long listIdPassed = listIdCaptor.getValue();
+        assertEquals(listId, listIdPassed);
+        assertEquals(listName, listNameCaptor.getValue());
+    }
+
+    @Test
+    public void renameCustomList_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
+        when(movieListPersistence.getListTypeByListId(anyLong())).thenReturn(ListType.CUSTOM);
+
+        assertThrows(AuthenticationException.class, () -> listService.renameCustomList(1L, "listName"));
+    }
+
+    @Test
+    public void renameCustomList_shouldThrowListNotFoundException_whenListNotFound(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(null);
+        when(movieListPersistence.getListTypeByListId(anyLong())).thenReturn(ListType.CUSTOM);
+
+        assertThrows(ListNotFoundException.class, () -> listService.renameCustomList(1L, "listName"));
+    }
+
+    @Test
+    public void renameCustomList_shouldThrowAuthorizationException_whenUserIsNotTheOwnerOfList(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId() + 1);
+        when(movieListPersistence.getListTypeByListId(anyLong())).thenReturn(ListType.CUSTOM);
+
+        assertThrows(AuthorizationException.class, () -> listService.renameCustomList(1L, "listName"));
+    }
+
+    @Test
+    public void renameCustomList_shouldThrowAuthorizationException_whenTargetListIsDefaultLists(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
+        when(movieListPersistence.getListTypeByListId(anyLong())).thenReturn(ListType.FAVOURITES);
+
+        assertThrows(AuthorizationException.class, () -> listService.renameCustomList(1L, "listName"));
+    }
+
+    @Test
     public void addMovieToList_shouldSuccessAndAddMovie_whenInputValid() {
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(movieListPersistence.getOwnerIdByListId(anyLong())).thenReturn(accountInfo.getId());
@@ -231,7 +285,7 @@ public class ListServiceTest {
     }
 
     @Test
-    public void getListsByAccount_shouldSuccessAndReturnCorrectListsId() {
+    public void getListsByAccountId_shouldSuccessAndReturnCorrectListsId() {
         long accountId = 1L;
         List<UserList> target = List.of(
                 new UserList(1L, accountId, ListType.FAVOURITES.getDefaultName(), ListType.FAVOURITES),
