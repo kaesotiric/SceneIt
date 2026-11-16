@@ -103,8 +103,10 @@ public class TmdbMovieConverter {
         //Get the genres list from the movie
         List<Genre> genres = tmdbMovie.getGenres();
 
+        //Return object
         List<MovieTag> tags = new ArrayList<>();
 
+        //Iterate through each genre and add it
         for(Genre genre : genres)
         {
             MovieTag tag = new MovieTag(genre.getId(), genre.getName());
@@ -128,6 +130,7 @@ public class TmdbMovieConverter {
 
         for(Cast castMember : castList)
         {
+            //NOTE: Not sure if we want to re-do "known for" but this will do for now
             Actor actor = new Actor(castMember.getId(), castMember.getName(), tmdbMovie.getTitle());
             actors.add(actor);
         }
