@@ -1,15 +1,14 @@
 package com.example.sceneit.business.services.account;
 
 import com.example.sceneit.business.exceptions.AuthenticationException;
-import com.example.sceneit.business.services.ListService;
-import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.services.lists.ListService;
+import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
 import com.example.sceneit.business.services.account.dto.LoginRequest;
 import com.example.sceneit.business.security.PasswordEncoder;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.domain.validators.AccountValidators;
 import com.example.sceneit.business.session.SessionManager;
-import com.example.sceneit.persistence.PersistenceException;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 
 import java.util.Objects;

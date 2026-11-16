@@ -1,8 +1,8 @@
-package com.example.sceneit.business.services.account.dto;
+package com.example.sceneit.business.dto;
 
 /**
- * Holds insensitive data of a user/<br/>
- * Should be used after account creation or login to maintain the user's session.
+ * Holds insensitive data of a user.<br/>
+ * Should be used when not accessing insensitive data from user.
  */
 public class AccountInfo {
 
