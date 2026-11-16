@@ -1,7 +1,7 @@
 package com.example.sceneit.business.session;
 
 import com.example.sceneit.business.exceptions.AuthenticationException;
-import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.dto.AccountInfo;
 
 /**
  * This class manages the login session.
