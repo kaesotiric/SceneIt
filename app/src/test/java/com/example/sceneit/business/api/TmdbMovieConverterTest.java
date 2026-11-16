@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 
+import com.example.sceneit.BuildConfig;
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.MoviePreview;
@@ -11,7 +12,7 @@ import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
-
+import com.example.sceneit.BuildConfig;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -29,11 +30,11 @@ public class TmdbMovieConverterTest
 
     private TmdbMovieConverter converter;
     private TmdbMovieFetcher fetcher;
-    private final TmdbApi api = new TmdbApi("eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJlMzdmZTk5YmE0YmVlYWY0NDY0NjNhMTMyYjIzYzQwNSIsIm5iZiI6MTc5MzgwNTgwMi4yNDQsInN1YiI6IjZhZWI0ZGVhMWEwYjI3ZWEzOWFhM2EzMyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.14P1MkxmyI4vZ89_xo7LOsDKMZotyZ59Uncwgp2IgRM");
 
     @Before
     public void setup()
     {
+        TmdbApi api = new TmdbApi(BuildConfig.TMDB_READ_TOKEN);
         fetcher = new TmdbMovieFetcher(api); //Needed to get TMDB movies to our SceneIt Movies
         converter = new TmdbMovieConverter();
     }

@@ -4,7 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 
+import com.example.sceneit.BuildConfig;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
+import com.example.sceneit.BuildConfig;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -15,13 +17,12 @@ import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 
 public class TmdbMovieFetcherTest
 {
-    private final TmdbApi api = new TmdbApi("eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJlMzdmZTk5YmE0YmVlYWY0NDY0NjNhMTMyYjIzYzQwNSIsIm5iZiI6MTc5MzgwNTgwMi4yNDQsInN1YiI6IjZhZWI0ZGVhMWEwYjI3ZWEzOWFhM2EzMyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.14P1MkxmyI4vZ89_xo7LOsDKMZotyZ59Uncwgp2IgRM");
     private TmdbMovieFetcher fetcher;
 
     @Before
     public void setup()
     {
-        fetcher = new TmdbMovieFetcher(api);
+        fetcher = new TmdbMovieFetcher(new TmdbApi(BuildConfig.TMDB_READ_TOKEN));
     }
 
     @Test
