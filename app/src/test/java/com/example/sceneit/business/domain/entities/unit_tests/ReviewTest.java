@@ -1,4 +1,4 @@
-package com.example.sceneit.business.domain.entities;
+package com.example.sceneit.business.domain.entities.unit_tests;
 
 import org.junit.Test;
 

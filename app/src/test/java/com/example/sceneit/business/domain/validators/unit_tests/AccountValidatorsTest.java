@@ -1,4 +1,4 @@
-package com.example.sceneit.business.domain.validators;
+package com.example.sceneit.business.domain.validators.unit_tests;
 
 import static org.junit.Assert.*;
 

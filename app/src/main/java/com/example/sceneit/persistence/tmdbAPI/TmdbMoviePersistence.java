@@ -20,6 +20,7 @@ public class TmdbMoviePersistence implements MoviePersistence{
         this.fetcher = Objects.requireNonNull(fetcher);
         this.converter = Objects.requireNonNull(converter);
     }
+
     // Retrieves movie details using its ID
     @Override
     public SceneItMovie getMovieById(long movieId) {

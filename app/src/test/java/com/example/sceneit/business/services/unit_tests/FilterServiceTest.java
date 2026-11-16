@@ -1,10 +1,10 @@
-package com.example.sceneit.business.services;
+package com.example.sceneit.business.services.unit_tests;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-import com.example.sceneit.business.domain.entities.SceneItMovie;
+import com.example.sceneit.business.services.FilterService;
 import com.example.sceneit.persistence.stubs.ActorPersistenceStub;
 import com.example.sceneit.persistence.stubs.DirectorPersistenceStub;
 import com.example.sceneit.persistence.stubs.MoviePersistenceStub;
@@ -15,9 +15,6 @@ import com.example.sceneit.persistence.interfaces.MoviePersistence;
 import com.example.sceneit.persistence.interfaces.TagPersistence;
 
 import org.junit.Before;
-import org.junit.Test;
-
-import java.util.List;
 
 //TODO: REFACTOR
 public class FilterServiceTest {

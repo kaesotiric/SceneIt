@@ -48,18 +48,28 @@ android {
             enableUnitTestCoverage = true
         }
     }
+
+    //Added specifically for Robolectric
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.core)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.junit)
     implementation(libs.material)
     implementation(libs.sqlite.jdbc)
     implementation("uk.co.conoregan:themoviedbapi:3.1.0") //Adds the API as a dependency to our project
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1") //Needed to test Context in real DB
+    testImplementation("androidx.test:core:1.6.1")
 }

@@ -9,7 +9,11 @@ import static org.junit.Assert.*;
 import com.example.sceneit.business.domain.AccountValidationException;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.security.PasswordEncoder;
+<<<<<<< app/src/test/java/com/example/sceneit/business/services/unit_tests/AccountServiceTest.java:app/src/test/java/com/example/sceneit/business/services/unit_tests/AccountServiceTest.java
+import com.example.sceneit.business.services.ListService;
+=======
 import com.example.sceneit.business.services.account.AccountNotFoundException;
+>>>>>>> app/src/test/java/com/example/sceneit/business/services/unit_tests/AccountServiceTest.java:app/src/test/java/com/example/sceneit/business/services/AccountServiceTest.java
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.dto.AccountInfo;
