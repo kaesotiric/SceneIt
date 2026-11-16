@@ -7,7 +7,6 @@
     <string name="greeting">Hi, %1$s!</string>
     <string name="sign_in">Sign in</string>
     <string name="log_out">Log out</string>
-    <string name="featured_films">Featured films</string>
 
     <!-- account screens -->
     <string name="username_hint">Username</string>
@@ -21,5 +20,10 @@
     <string name="runtime">%1$dh %2$dm</string>
     <string name="plot_label">Plot</string>
     <string name="cast_label">Cast</string>
+
+    <!-- homescreen movie category rows -->
+    <string name="popular">Popular</string>
+    <string name="now_playing">Now Playing</string>
+    <string name="upcoming">Upcoming</string>
 
 </resources>

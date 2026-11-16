@@ -3,28 +3,26 @@ package com.example.sceneit.presentation;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.GridView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
-import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.services.account.dto.AccountInfo;
 
-import java.util.List;
 
+// the home/main screen: displays popular, now playing and upcoming movies
 public class MovieGridActivity extends AppCompatActivity {
     //TODO: THIS WOULD NEED TO BE REFACTORED SINCE WE CAN'T PULL ALL MOVIES NOW
     //TODO: YOU'D HAVE TO GET THEM BY CATEGORY
 
     //android calls this once, when the screen is first built.
     @Deprecated
-//    protected void onCreate(Bundle savedInstanceState) {
-//        super.onCreate(savedInstanceState);
-//        setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
-//
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
+
 //        //ask the composition root for the movie service, never create stubs here.
 //        List<SceneItMovie> sceneItMovies = Services.getMovieService().getAllMovies();
 //
@@ -40,7 +38,7 @@ public class MovieGridActivity extends AppCompatActivity {
 //            intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, sceneItMovies.get(position).getMovieId());
 //            startActivity(intent);
 //        });
-//    }
+    }
 
 
     // android calls this everytime the grid screen comes back to the front, like after sign-in,
