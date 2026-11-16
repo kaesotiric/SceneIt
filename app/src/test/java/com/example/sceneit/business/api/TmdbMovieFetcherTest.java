@@ -1,54 +1,87 @@
 package com.example.sceneit.business.api;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
+
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
+import uk.co.conoregan.themoviedbapi.model.movies.MovieDb;
+import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 
 public class TmdbMovieFetcherTest
 {
-    private static final String LANGUAGE = "en-US";
-    private static final String REGION = "CA";
-    private final TmdbApi api = null;
-
+    private final TmdbApi api = new TmdbApi("eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJlMzdmZTk5YmE0YmVlYWY0NDY0NjNhMTMyYjIzYzQwNSIsIm5iZiI6MTc5MzgwNTgwMi4yNDQsInN1YiI6IjZhZWI0ZGVhMWEwYjI3ZWEzOWFhM2EzMyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.14P1MkxmyI4vZ89_xo7LOsDKMZotyZ59Uncwgp2IgRM");
     private TmdbMovieFetcher fetcher;
 
     @Before
     public void setup()
     {
-        //api = new TmdbApi();
         fetcher = new TmdbMovieFetcher(api);
     }
 
     @Test
     public void fetchMovieByID_shouldReturnCorrect()
     {
-        long id = 550; //Common example in the api. 550 should be Fight Club!
+        try
+        {
+            MovieDb movie = fetcher.fetchMovieById(957); //Should be Spaceballs
+            assertNotNull(movie);
+            assertEquals("Spaceballs", movie.getTitle());
+            assertEquals(957, movie.getId());
+        }
+        catch(TmdbException e)
+        {
+            e.getMessage();
+        }
     }
 
     @Test
     public void fetchMovieByID_shouldThrowError_movieNotFound()
     {
-        long id = -1; //No movie with this id -> should be an error
+        assertThrows(TmdbException.class, () -> fetcher.fetchMovieById(-999));
     }
 
     @Test
     public void getPopularMovies_shouldReturnCorrectList()
     {
-
+        try
+        {
+            assertNotNull(fetcher.fetchPopularMovies(1)); //Make sure the list is non-null
+        }
+        catch(TmdbException e)
+        {
+            e.getMessage();
+        }
     }
 
     @Test
     public void getUpcomingMovies_shouldReturnCorrectList()
     {
-
+        try
+        {
+            assertNotNull(fetcher.fetchUpcomingMovies(1)); //Make sure the list is non-null
+        }
+        catch(TmdbException e)
+        {
+            e.getMessage();
+        }
     }
 
     @Test
     public void getNowPlayingMovies_shouldReturnCorrectList()
     {
-
+        try
+        {
+            assertNotNull(fetcher.fetchNowPlayingMovies(1)); //Make sure the list is non-null
+        }
+        catch(TmdbException e)
+        {
+            e.getMessage();
+        }
     }
 }
