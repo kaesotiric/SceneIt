@@ -12,7 +12,6 @@ import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
-import com.example.sceneit.BuildConfig;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -27,7 +26,6 @@ import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 
 public class TmdbMovieConverterTest
 {
-
     private TmdbMovieConverter converter;
     private TmdbMovieFetcher fetcher;
 

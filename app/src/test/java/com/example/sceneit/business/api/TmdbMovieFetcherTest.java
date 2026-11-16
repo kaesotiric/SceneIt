@@ -6,7 +6,6 @@ import static org.junit.Assert.assertThrows;
 
 import com.example.sceneit.BuildConfig;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
-import com.example.sceneit.BuildConfig;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -48,7 +47,7 @@ public class TmdbMovieFetcherTest
     }
 
     @Test
-    public void getPopularMovies_shouldReturnCorrectList()
+    public void getPopularMovies_returnsNotNull()
     {
         try
         {
@@ -61,7 +60,7 @@ public class TmdbMovieFetcherTest
     }
 
     @Test
-    public void getUpcomingMovies_shouldReturnCorrectList()
+    public void getUpcomingMovies_returnsNotNull()
     {
         try
         {
@@ -74,7 +73,7 @@ public class TmdbMovieFetcherTest
     }
 
     @Test
-    public void getNowPlayingMovies_shouldReturnCorrectList()
+    public void getNowPlayingMovies_returnsNotNull()
     {
         try
         {
