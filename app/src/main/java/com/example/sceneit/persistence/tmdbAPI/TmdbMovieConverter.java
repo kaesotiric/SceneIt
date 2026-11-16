@@ -96,7 +96,6 @@ public class TmdbMovieConverter {
         return directors;
     }
 
-    //TODO: Converts TMDB genres into our MovieTags entities
     public List<MovieTag> convertToMovieTags(MovieDb tmdbMovie) {
         Objects.requireNonNull(tmdbMovie);
 
