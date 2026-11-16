@@ -1,12 +1,10 @@
-package com.example.sceneit.business.services;
+package com.example.sceneit.business.services.unit_tests;
 
 import com.example.sceneit.business.domain.ListNameValidationException;
 import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.UserList;
-<<<<<<< app/src/test/java/com/example/sceneit/business/services/unit_tests/ListServiceTest.java:app/src/test/java/com/example/sceneit/business/services/unit_tests/ListServiceTest.java
-import com.example.sceneit.business.services.ListService;
+import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
-=======
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.exceptions.AuthorizationException;
@@ -14,7 +12,6 @@ import com.example.sceneit.business.services.lists.DuplicateMovieInSameListExcep
 import com.example.sceneit.business.services.lists.ListNotFoundException;
 import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.session.SessionManager;
->>>>>>> app/src/test/java/com/example/sceneit/business/services/unit_tests/ListServiceTest.java:app/src/test/java/com/example/sceneit/business/services/ListServiceTest.java
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
 import org.junit.Before;

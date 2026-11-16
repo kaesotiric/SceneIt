@@ -146,7 +146,7 @@ public class MoviePersistenceReal implements MoviePersistence
             }
 
         } catch (SQLException e) {
-            throw new PeristenceException("Failed to get account: " + e.getMessage());
+            //throw new SQLException("Failed to get account: " + e.getMessage());
         }
         return movie;
     }
