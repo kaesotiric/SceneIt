@@ -1,6 +1,8 @@
-package com.example.sceneit.business.domain.entities;
+package com.example.sceneit.business.domain.entities.unit_tests;
 
 import static org.junit.Assert.assertEquals;
+
+import com.example.sceneit.business.domain.entities.Director;
 
 import org.junit.Test;
 

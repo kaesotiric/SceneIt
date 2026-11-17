@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Objects;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
+import uk.co.conoregan.themoviedbapi.model.core.MovieResultsPage;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 import uk.co.conoregan.themoviedbapi.model.core.Movie;
 import uk.co.conoregan.themoviedbapi.model.movies.MovieDb;
@@ -34,6 +35,12 @@ public class TmdbMovieFetcher {
 
     public List<Movie> fetchNowPlayingMovies(int page) throws TmdbException {
         return api.getMovieLists().getNowPlaying(LANGUAGE, page, REGION).getResults();
+    }
+    // Each parameter in order: title is the query movie named entered by user, adult content, lang, releaseYear, page, reg, year
+    public List<Movie> fetchSearchMovies(String title, int page) throws TmdbException {
+        // Searches tmdb api for movie titles matching the users input
+        MovieResultsPage results = api.getSearch().searchMovie(title, false, LANGUAGE, null, page, REGION, null);
+        return results.getResults();
     }
 
 }

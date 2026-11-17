@@ -3,7 +3,7 @@ package com.example.sceneit.application;
 import android.content.Context;
 
 import com.example.sceneit.business.security.PasswordEncoder;
-import com.example.sceneit.business.services.ListService;
+import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.services.review.ReviewService;
@@ -32,8 +32,7 @@ public class Services {
             TagPersistenceStub tags = new TagPersistenceStub();
             ActorPersistenceStub actors = new ActorPersistenceStub();
             DirectorPersistenceStub directors = new DirectorPersistenceStub();
-            movieService = new MovieService(new MoviePersistenceStub(tags, actors, directors),
-                    tags, actors, directors);
+            movieService = new MovieService(new MoviePersistenceStub(tags, actors, directors));
         }
         return movieService;
     }
@@ -51,7 +50,7 @@ public class Services {
         if(accountService == null){
             PasswordEncoder passwordEncoder = new PasswordEncoder();
             accountService = new AccountService(new AccountPersistenceReal(context.getApplicationContext()),
-                    passwordEncoder, getSessionManager(), new ListService(new MovieListPersistenceStub()));
+                    passwordEncoder, getSessionManager(), new ListService(new MovieListPersistenceStub(), getSessionManager()));
         }
         return accountService;
     }

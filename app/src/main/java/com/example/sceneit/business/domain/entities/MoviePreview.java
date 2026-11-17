@@ -6,7 +6,7 @@ public class MoviePreview {
     private final String overview;
     private final String posterUrl;
     private final Double rating; // Using Double bc tmdb might return a null rating value
-
+    // TODO - If time permits I can try to add popularity (from tmdb) or locally so search results can be ranked the search by popularity
     public MoviePreview(long movieId, String title,String overview, String posterUrl,Double rating) {
         this.movieId = movieId;
         this.title = title;
@@ -21,7 +21,6 @@ public class MoviePreview {
     public String getTitle() {
         return title;
     }
-
     public String getOverview() {
         return overview;
     }

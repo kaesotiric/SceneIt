@@ -1,4 +1,4 @@
-package com.example.sceneit.business.services;
+package com.example.sceneit.business.services.unit_tests;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -9,14 +9,16 @@ import static org.junit.Assert.*;
 import com.example.sceneit.business.domain.AccountValidationException;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.security.PasswordEncoder;
+import com.example.sceneit.business.services.lists.ListService;
+
 import com.example.sceneit.business.services.account.AccountNotFoundException;
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.exceptions.AuthenticationException;
-import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
 import com.example.sceneit.business.services.account.dto.LoginRequest;
+import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.session.SessionManager;
-import com.example.sceneit.persistence.PersistenceException;
 import com.example.sceneit.persistence.stubs.AccountPersistenceStub;
 import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
@@ -39,7 +41,7 @@ public class AccountServiceTest {
         accountPersistence = new AccountPersistenceStub(passwordEncoder);
         sessionManager = new SessionManager();
         movieListPersistence = new MovieListPersistenceStub();
-        listService = new ListService(movieListPersistence);
+        listService = new ListService(movieListPersistence, sessionManager);
         accountService = new AccountService(accountPersistence, passwordEncoder, sessionManager, listService);
     }
 
@@ -52,7 +54,7 @@ public class AccountServiceTest {
         assertEquals(createAccountRequest.getUsername(), accountInfo.getUsername());
         assertEquals(createAccountRequest.getNickname(), accountInfo.getNickname());
         assertEquals(sessionManager.getCurrentAccount().getId(), accountInfo.getId());
-        assertEquals(3, listService.getListsByAccount(accountInfo.getId()).size()); // watched, favourites, wishlist
+        assertEquals(3, listService.getListsByAccountId(accountInfo.getId()).size()); // watched, favourites, wishlist
     }
 
     @Test
