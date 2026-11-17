@@ -1,4 +1,5 @@
 package com.example.sceneit.persistence.tmdbAPI;
+
 import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
@@ -19,7 +20,7 @@ import uk.co.conoregan.themoviedbapi.model.movies.MovieDb;
 
 /*This class will take the tmdb objects and then convert it to usable Movie class objects */
 public class TmdbMovieConverter {
-    private static final String POSTER_BASE_URL =  "https://image.tmdb.org/t/p/w500";
+    private static final String POSTER_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
     // Converts a tmdb movie to our own movie object
     public MoviePreview convertToMoviePrev(Movie tmdbMovie) {
@@ -41,6 +42,7 @@ public class TmdbMovieConverter {
                 tmdbMovie.getVoteAverage()
         );
     }
+
     // Converts detailed tmdb movie info into our own SceneItMovie entity
     public SceneItMovie convertToMovie(MovieDb tmdbMovie, long directorId) {
         Objects.requireNonNull(tmdbMovie);
@@ -70,23 +72,21 @@ public class TmdbMovieConverter {
     public List<Director> convertToDirectors(MovieDb tmdbMovie) {
         Objects.requireNonNull(tmdbMovie);
 
-        //Create the return object
+        // Create the return object
         List<Director> directors = new ArrayList<>();
 
-        //Get the credits list from the movie
+        // Get the credits list from the movie
         Credits credits = tmdbMovie.getCredits();
 
-        //Now, get the crew list from credits, since that's where the director is
+        // Now, get the crew list from credits, since that's where the director is
         List<Crew> crewList = credits.getCrew();
 
-        //Now, look for the person who's job is director
-        //There may be multiple directors for a movie (ex. The Matrix), so we return a list
-        for(Crew crewMember : crewList)
-        {
+        // Now, look for the person whose job is director
+        // There may be multiple directors for a movie (ex. The Matrix), so we return a list
+        for (Crew crewMember : crewList) {
             String job = crewMember.getJob();
 
-            if(job.equals("Director"))
-            {
+            if (job.equals("Director")) {
                 //We found a director, so convert the Crew Member to Director object
                 Director director = new Director(crewMember.getId(), crewMember.getName());
                 directors.add(director);
@@ -100,15 +100,14 @@ public class TmdbMovieConverter {
     public List<MovieTag> convertToMovieTags(MovieDb tmdbMovie) {
         Objects.requireNonNull(tmdbMovie);
 
-        //Get the genres list from the movie
+        // Get the genres list from the movie
         List<Genre> genres = tmdbMovie.getGenres();
 
-        //Return object
+        // Return object
         List<MovieTag> tags = new ArrayList<>();
 
-        //Iterate through each genre and add it
-        for(Genre genre : genres)
-        {
+        // Iterate through each genre and add it
+        for (Genre genre : genres) {
             MovieTag tag = new MovieTag(genre.getId(), genre.getName());
             tags.add(tag);
         }
@@ -119,17 +118,16 @@ public class TmdbMovieConverter {
     public List<Actor> convertToActors(MovieDb tmdbMovie) {
         Objects.requireNonNull(tmdbMovie);
 
-        //Create the return object
+        // Create the return object
         List<Actor> actors = new ArrayList<>();
 
-        //Get the credits list from the movie
+        // Get the credits list from the movie
         Credits credits = tmdbMovie.getCredits();
 
-        //Now, get the cast list from credits
+        // Now, get the cast list from credits
         List<Cast> castList = credits.getCast();
 
-        for(Cast castMember : castList)
-        {
+        for (Cast castMember : castList) {
             //NOTE: Not sure if we want to re-do "known for" but this will do for now
             Actor actor = new Actor(castMember.getId(), castMember.getName(), tmdbMovie.getTitle());
             actors.add(actor);

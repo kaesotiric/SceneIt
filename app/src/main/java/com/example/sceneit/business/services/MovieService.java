@@ -36,16 +36,10 @@ public class MovieService {
         this.directorPersistence = Objects.requireNonNull(directorPersistence);
     }
 
-    // Returns all the movies from our fake db
-//    public List<SceneItMovie> getAllMovies(){
-//        return moviePersistence.getAllMovies();
-//    }
     public SceneItMovie getMovieById(long movieId){
         return moviePersistence.getMovieById(movieId);
     }
-//    public List<SceneItMovie> getMoviesByDirectorId(long directorId){
-//        return moviePersistence.getMoviesByDirectorId(directorId);
-//    }
+
     public List<MovieTag> getGenreByMovieId(long movieId){
         return moviePersistence.getGenreByMovieId(movieId);
     }
