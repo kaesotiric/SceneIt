@@ -1,7 +1,9 @@
 package com.example.sceneit.business.services;
 
 import com.example.sceneit.business.domain.entities.MoviePreview;
+import com.example.sceneit.business.services.search.MovieRetrievalServiceException;
 import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -17,18 +19,31 @@ public class HomeDiscoveryService {
     // Get popular movies from requested page w given limit. So limit is how many movies we want to show in our home page
     public List<MoviePreview> getPopularMovies(int page, int limit) {
         validateRequest(page, limit);
-        return limitResults(discoveryPersistence.getPopularMovies(page), limit);
+        try {
+            return limitResults(discoveryPersistence.getPopularMovies(page), limit);
+        } catch (MovieRetrievalServiceException e) {
+            throw new MovieRetrievalServiceException("Unable to load popular movies.");
+        }
     }
 
     public List<MoviePreview> getNowPlayingMovies(int page, int limit) {
         validateRequest(page, limit);
-        return limitResults(discoveryPersistence.getNowPlayingMovies(page), limit);
+        try {
+            return limitResults(discoveryPersistence.getNowPlayingMovies(page), limit);
+        } catch (MovieRetrievalServiceException e) {
+            throw new MovieRetrievalServiceException("Unable to load now playing movies.");
+        }
     }
 
     public List<MoviePreview> getUpcomingMovies(int page, int limit) {
         validateRequest(page, limit);
-        return limitResults(discoveryPersistence.getUpcomingMovies(page), limit);
+        try {
+            return limitResults(discoveryPersistence.getUpcomingMovies(page), limit);
+        } catch (MovieRetrievalServiceException e) {
+            throw new MovieRetrievalServiceException("Unable to load upcoming movies.");
+        }
     }
+
 
     // Reject invalid requests before calling persistence
     private void validateRequest(int page, int limit) {
