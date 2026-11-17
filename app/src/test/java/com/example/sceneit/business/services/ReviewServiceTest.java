@@ -3,9 +3,9 @@ package com.example.sceneit.business.services;
 import com.example.sceneit.business.domain.ReviewValidationException;
 import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.business.domain.validators.ReviewValidators;
+import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.exceptions.AuthorizationException;
-import com.example.sceneit.business.services.account.dto.AccountInfo;
 import com.example.sceneit.business.services.review.InvalidReviewTimestampException;
 import com.example.sceneit.business.services.review.ReviewNotFoundException;
 import com.example.sceneit.business.services.review.ReviewService;
@@ -201,7 +201,6 @@ public class ReviewServiceTest {
 
         assertThrows(InvalidReviewTimestampException.class, () -> reviewService.updateReview(updateReviewRequest));
     }
-
 
     @Test
     public void getAllReviewsByMovieId_shouldReturnCorrectValues(){

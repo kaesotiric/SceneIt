@@ -1,4 +1,4 @@
-package com.example.sceneit.business.security;
+package com.example.sceneit.business.security.unit_tests;
 
 import org.junit.Test;
 

@@ -8,8 +8,7 @@ import java.util.List;
 * and what we'll use while we don't have the real discovery queue */
 public interface MovieDiscoveryPersistence {
     List<MoviePreview> getPopularMovies(int page);
-
     List<MoviePreview> getNowPlayingMovies(int page);
-
     List<MoviePreview> getUpcomingMovies(int page);
+    List<MoviePreview> searchMovies(String title, int page);
 }

@@ -1,6 +1,7 @@
 package com.example.sceneit.persistence;
 import android.content.Context;
 
+import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
@@ -18,6 +19,7 @@ import uk.co.conoregan.themoviedbapi.tools.appendtoresponse.MovieAppendToRespons
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
@@ -122,8 +124,31 @@ public class MoviePersistenceReal implements MoviePersistence
     }
 
 
-    public SceneItMovie getMovieById(long movieId) {
-        return null;
+    public SceneItMovie getMovieById(long movieId)
+    {
+        SceneItMovie movie = null;
+        String selectSQL = "SELECT id, nickname, passwordHash FROM movies WHERE id = ?;";
+
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
+
+            pstmt.setLong(1, movieId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    //Get the duration ahead of time, since we need to convert to Duration class
+                    Duration duration = Duration.ofMinutes(rs.getInt("duration"));
+
+                    //Map the database columns to a new Movie object instance
+                    movie = new SceneItMovie(rs.getLong("movieID"), rs.getString("title")
+                    , rs.getLong("directorID"), duration, rs.getString("plotSummary"));
+                }
+            }
+
+        } catch (SQLException e) {
+            //throw new SQLException("Failed to get account: " + e.getMessage());
+        }
+        return movie;
     }
 
     public List<SceneItMovie> getByGenres(String genre) {

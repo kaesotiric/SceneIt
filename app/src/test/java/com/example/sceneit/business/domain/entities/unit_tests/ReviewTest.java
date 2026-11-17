@@ -1,8 +1,10 @@
-package com.example.sceneit.business.domain.entities;
+package com.example.sceneit.business.domain.entities.unit_tests;
 
 import org.junit.Test;
 
 import static org.junit.Assert.*;
+
+import com.example.sceneit.business.domain.entities.Review;
 
 import java.time.Instant;
 
