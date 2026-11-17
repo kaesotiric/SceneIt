@@ -41,4 +41,12 @@ public class TmdbMovieDiscoveryPersistence implements MovieDiscoveryPersistence 
             throw new MovieRetrievalException("Unable to retrieve upcoming movies", e);
         }
     }
+    @Override
+    public List<MoviePreview> searchMovies(String title, int page){
+        try{
+            return converter.convertToMoviePreviews(fetcher.fetchSearchMovies(title, page));
+        }catch(TmdbException e){
+            throw new MovieRetrievalException("Unable to search movies", e);
+        }
+    }
 }

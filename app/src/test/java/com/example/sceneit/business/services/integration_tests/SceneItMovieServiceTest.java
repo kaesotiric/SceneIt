@@ -45,13 +45,14 @@ SceneItMovieServiceTest
         TmdbMovieConverter converter = new TmdbMovieConverter();
         movieDB = new TmdbMoviePersistence(fetcher, converter);
 
-        //We don't actually care about testing these components in this test
-        //So, we can mock them instead!
-        TagPersistence tagDB = mock(TagPersistence.class);
-        ActorPersistence actorDB = mock(ActorPersistence.class);
-        DirectorPersistence directorDB = mock(DirectorPersistence.class);
+        //TODO keep this here so you can delete it just in case you may need it elsewhere as I forgot to refactor MovieService
+//        //We don't actually care about testing these components in this test
+//        //So, we can mock them instead!
+//        TagPersistence tagDB = mock(TagPersistence.class);
+//        ActorPersistence actorDB = mock(ActorPersistence.class);
+//        DirectorPersistence directorDB = mock(DirectorPersistence.class);
 
-        movieService = new MovieService(movieDB, tagDB, actorDB, directorDB);
+        movieService = new MovieService(movieDB);
     }
 
     @Test

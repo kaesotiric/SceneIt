@@ -27,8 +27,7 @@ public class Services {
             TagPersistenceStub tags = new TagPersistenceStub();
             ActorPersistenceStub actors = new ActorPersistenceStub();
             DirectorPersistenceStub directors = new DirectorPersistenceStub();
-            movieService = new MovieService(new MoviePersistenceStub(tags, actors, directors),
-                    tags, actors, directors);
+            movieService = new MovieService(new MoviePersistenceStub(tags, actors, directors));
         }
         return movieService;
     }
