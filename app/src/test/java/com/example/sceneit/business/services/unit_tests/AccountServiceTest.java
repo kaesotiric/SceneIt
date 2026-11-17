@@ -17,7 +17,6 @@ import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
 import com.example.sceneit.business.services.account.dto.LoginRequest;
-import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.stubs.AccountPersistenceStub;
 import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
@@ -30,7 +29,6 @@ public class AccountServiceTest {
 
     private AccountService accountService;
     private AccountPersistence accountPersistence;
-    private MovieListPersistence movieListPersistence;
     private ListService listService;
     private PasswordEncoder passwordEncoder;
     private SessionManager sessionManager;
@@ -40,7 +38,7 @@ public class AccountServiceTest {
         passwordEncoder = new PasswordEncoder();
         accountPersistence = new AccountPersistenceStub(passwordEncoder);
         sessionManager = new SessionManager();
-        movieListPersistence = new MovieListPersistenceStub();
+        MovieListPersistence movieListPersistence = new MovieListPersistenceStub();
         listService = new ListService(movieListPersistence, sessionManager);
         accountService = new AccountService(accountPersistence, passwordEncoder, sessionManager, listService);
     }
