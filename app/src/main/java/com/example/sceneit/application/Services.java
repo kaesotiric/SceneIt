@@ -15,6 +15,7 @@ import com.example.sceneit.persistence.stubs.DirectorPersistenceStub;
 import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
 import com.example.sceneit.persistence.stubs.MoviePersistenceStub;
 import com.example.sceneit.persistence.stubs.TagPersistenceStub;
+import com.example.sceneit.persistence.tmdbAPI.TmdbAndroidHttpClient;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
@@ -62,7 +63,7 @@ public class Services {
     //home screen rows from tmdb. builds the chain: token -> fetcher -> persistence -> service once.
     public static synchronized HomeDiscoveryService getHomeDiscoveryService() {
         if (homeDiscoveryService == null) {
-            TmdbMovieFetcher fetcher = new TmdbMovieFetcher(new TmdbApi(BuildConfig.TMDB_READ_TOKEN));
+            TmdbMovieFetcher fetcher = new TmdbMovieFetcher(new TmdbApi(new TmdbAndroidHttpClient(BuildConfig.TMDB_READ_TOKEN)));
             TmdbMovieDiscoveryPersistence discovery = new TmdbMovieDiscoveryPersistence(fetcher, new TmdbMovieConverter());
             homeDiscoveryService = new HomeDiscoveryService(discovery);
         }
