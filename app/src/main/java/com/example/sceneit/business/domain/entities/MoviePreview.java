@@ -21,7 +21,6 @@ public class MoviePreview {
     public String getTitle() {
         return title;
     }
-
     public String getOverview() {
         return overview;
     }
