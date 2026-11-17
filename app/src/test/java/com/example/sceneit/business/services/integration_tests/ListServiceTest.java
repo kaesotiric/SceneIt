@@ -6,13 +6,15 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
 
 import android.content.Context;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.example.sceneit.business.domain.entities.UserList;
-import com.example.sceneit.business.services.ListService;
+import com.example.sceneit.business.services.lists.ListService;
+import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.MovieListPersistenceReal;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
@@ -27,26 +29,27 @@ public class ListServiceTest
 {
     private MovieListPersistence movieListPersistence;
     private ListService listService;
+    private SessionManager sessionManager;
 
     @Before
     public void setup()
     {
         Context context = getApplicationContext();
 
+        sessionManager = mock(SessionManager.class);
         movieListPersistence = new MovieListPersistenceReal(context); //Testing the real guy this time
-        listService = new ListService(movieListPersistence);
+        listService = new ListService(movieListPersistence, sessionManager);
     }
 
     // Created custom list and returns generated ID
     private long createTestList() {
         long accountId = 999L;
 
-        listService.createList(accountId, "My Movies");
+        listService.createCustomList("My Movies");
 
-        List<UserList> lists = listService.getListsByAccount(accountId);
-        long listId = lists.get(0).getListId();
+        List<UserList> lists = listService.getListsByAccountId(accountId);
 
-        return listId;
+        return lists.get(0).getListId();
     }
 
     @Test
@@ -55,7 +58,7 @@ public class ListServiceTest
         long accountId = 999L;
         listService.createMainLists(accountId);
 
-        List<UserList> lists = listService.getListsByAccount(accountId);
+        List<UserList> lists = listService.getListsByAccountId(accountId);
 
         assertNotNull(lists);
         assertEquals(3, lists.size());
@@ -86,12 +89,12 @@ public class ListServiceTest
     @Test
     public void createListTest_shouldCreateCustomList() {
         // Checks that a custom list is created for the correct account
-        long accountId = 999L;
-        int originalSize = listService.getListsByAccount(accountId).size();
+        int accountId = 999;
+        int originalSize = listService.getListsByAccountId(accountId).size();
 
-        listService.createList(accountId, "My Movies");
+        listService.createCustomList("My Movies");
 
-        List<UserList> lists = listService.getListsByAccount(accountId);
+        List<UserList> lists = listService.getListsByAccountId(accountId);
 
         assertNotNull(lists);
         assertEquals(originalSize + 1, lists.size());
@@ -105,9 +108,9 @@ public class ListServiceTest
 
         long listId = createTestList();
 
-        listService.deleteList(listId);
+        listService.deleteCustomList(listId);
 
-        assertTrue(listService.getListsByAccount(999L).isEmpty());
+        assertTrue(listService.getListsByAccountId(999L).isEmpty());
     }
 
     @Test
@@ -117,7 +120,7 @@ public class ListServiceTest
 
         listService.addMovieToList(listId, 3L);
 
-        List<Long> movieIds = listService.getMovieIdsByList(listId);
+        List<Long> movieIds = listService.getMovieIdsByListId(listId);
 
         assertNotNull(movieIds);
         assertEquals(1, movieIds.size());
@@ -132,7 +135,7 @@ public class ListServiceTest
         listService.addMovieToList(listId, 1L);
         listService.addMovieToList(listId, 1L);
 
-        List<Long> movieIds = listService.getMovieIdsByList(listId);
+        List<Long> movieIds = listService.getMovieIdsByListId(listId);
 
         assertEquals(1, movieIds.size()); // Verifies no duplicates
         assertTrue(movieIds.contains(1L));
@@ -147,7 +150,7 @@ public class ListServiceTest
         listService.addMovieToList(listId, 2L);
         listService.removeMovieFromList(listId, 1L);
 
-        List<Long> movieIds = listService.getMovieIdsByList(listId);
+        List<Long> movieIds = listService.getMovieIdsByListId(listId);
 
         assertEquals(1, movieIds.size());
         assertFalse(movieIds.contains(1L)); // Verifies movie was removed
@@ -157,10 +160,10 @@ public class ListServiceTest
     @Test
     public void getListsByAccount_shouldReturnOnlyAccountList() {
         // Checks that lists belonging to other accounts are excluded
-        listService.createList(999L, "My Movies");
-        listService.createList(888L, "Other Movies");
+        listService.createCustomList("My Movies");
+        listService.createCustomList("Other Movies");
 
-        List<UserList> lists = listService.getListsByAccount(999L);
+        List<UserList> lists = listService.getListsByAccountId(999L);
 
         assertNotNull(lists);
         assertEquals(1, lists.size());
@@ -180,7 +183,7 @@ public class ListServiceTest
         listService.addMovieToList(listId, 1L);
         listService.addMovieToList(listId, 2L);
 
-        List<Long> movieIds = listService.getMovieIdsByList(listId);
+        List<Long> movieIds = listService.getMovieIdsByListId(listId);
 
         assertNotNull(movieIds);
         assertEquals(2, movieIds.size());
@@ -193,7 +196,7 @@ public class ListServiceTest
         // Checks that a newly created list contains no movies
         long listId = createTestList();
 
-        List<Long> movieIds = listService.getMovieIdsByList(listId);
+        List<Long> movieIds = listService.getMovieIdsByListId(listId);
 
         assertNotNull(movieIds);
         assertTrue(movieIds.isEmpty());
@@ -206,21 +209,21 @@ public class ListServiceTest
         long listId = createTestList();
 
         listService.addMovieToList(listId, 1L);
-        listService.deleteList(listId);
+        listService.deleteCustomList(listId);
 
-        assertTrue(listService.getListsByAccount(999L).isEmpty());
-        assertTrue(listService.getMovieIdsByList(listId).isEmpty());
+        assertTrue(listService.getListsByAccountId(999L).isEmpty());
+        assertTrue(listService.getMovieIdsByListId(listId).isEmpty());
     }
 
     @Test
     public void addMovieToInvalidListTest_shouldNotModifyData_whenListInvalid() {
         // Checks that an invalid list ID does not create a new list
-        int originalSize = listService.getListsByAccount(999L).size();
+        int originalSize = listService.getListsByAccountId(999L).size();
 
         listService.addMovieToList(9999L, 1L);
 
-        assertEquals(originalSize, listService.getListsByAccount(999L).size());
-        assertTrue(listService.getMovieIdsByList(9999L).isEmpty());
+        assertEquals(originalSize, listService.getListsByAccountId(999L).size());
+        assertTrue(listService.getMovieIdsByListId(9999L).isEmpty());
     }
 
     @Test
@@ -231,7 +234,7 @@ public class ListServiceTest
         listService.addMovieToList(listId, 1L);
         listService.removeMovieFromList(listId, 999L);
 
-        List<Long> movieIds = listService.getMovieIdsByList(listId);
+        List<Long> movieIds = listService.getMovieIdsByListId(listId);
 
         assertEquals(1, movieIds.size());
         assertTrue(movieIds.contains(1L));
@@ -240,7 +243,7 @@ public class ListServiceTest
     @Test
     public void getListsByInvalidAccountTest() {
         // Checks that an account with no lists returns an empty list
-        List<UserList> lists = listService.getListsByAccount(9999L);
+        List<UserList> lists = listService.getListsByAccountId(9999L);
 
         assertNotNull(lists);
         assertTrue(lists.isEmpty());

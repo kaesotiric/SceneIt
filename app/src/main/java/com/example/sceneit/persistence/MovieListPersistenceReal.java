@@ -100,18 +100,18 @@ public class MovieListPersistenceReal implements MovieListPersistence {
     @Override
     public long createList(long userId, String name, ListType listType) {
         long generatedId = -1L;
-        String insertSQL = "INSERT INTO accountListRelationship " +
-                "(userId, listName, listType) " +
-                "VALUES (?, ?, ?);";
+        String insertSQL = "INSERT INTO accountListRelationship (userId, listName, listType) VALUES (?, ?, ?);";
         String lastIdSQL = "SELECT last_insert_rowid();";
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
-             PreparedStatement stmt = conn.prepareStatement(insertSQL)) {
+             PreparedStatement pstmt = conn.prepareStatement(insertSQL);
+             Statement stmt = conn.createStatement()) {
 
-            stmt.setLong(1, userId);
-            stmt.setString(2, name);
-            stmt.setString(3, listType.name());
-            int affectedRows = stmt.executeUpdate();
+            pstmt.setLong(1, userId);
+            pstmt.setString(2, name);
+            pstmt.setString(3, listType.name());
+
+            int affectedRows = pstmt.executeUpdate();
 
             if (affectedRows > 0) {
                 try (ResultSet rs = stmt.executeQuery(lastIdSQL)) {
@@ -120,7 +120,6 @@ public class MovieListPersistenceReal implements MovieListPersistence {
                     }
                 }
             }
-
         } catch (SQLException e) {
             throw new PersistenceException("Failed to make a list: " + e.getMessage());
         }
