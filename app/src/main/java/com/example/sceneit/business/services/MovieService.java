@@ -5,6 +5,7 @@ import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.services.search.MovieRetrievalServiceException;
+import com.example.sceneit.business.services.search.MovieRetrievalServiceException.Field;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 
 import java.util.List;
@@ -30,7 +31,7 @@ public class MovieService {
         try {
             return moviePersistence.getMovieById(movieId);
         } catch (MovieRetrievalServiceException e) {
-            throw new MovieRetrievalServiceException("Unable to load movie details");
+            throw new MovieRetrievalServiceException(Field.MOVIE_DETAILS, "Unable to load movie details");
         }
     }
 
@@ -38,7 +39,7 @@ public class MovieService {
         try {
             return moviePersistence.getGenreByMovieId(movieId);
         } catch (MovieRetrievalServiceException e) {
-            throw new MovieRetrievalServiceException("Unable to load movie genres");
+            throw new MovieRetrievalServiceException(Field.GENRES, "Unable to load movie genres");
         }
     }
 
@@ -47,7 +48,7 @@ public class MovieService {
             try{
             return moviePersistence.getDirectorsByMovieId(movieId);
             } catch (MovieRetrievalServiceException e) {
-                throw new MovieRetrievalServiceException("Unable to load movie directors");
+                throw new MovieRetrievalServiceException(Field.DIRECTORS, "Unable to load movie directors");
             }
         }
 
@@ -55,7 +56,7 @@ public class MovieService {
             try {
             return moviePersistence.getActorsByMovieId(movieId);
             } catch (MovieRetrievalServiceException e) {
-                throw new MovieRetrievalServiceException("Unable to load movie actors");
+                throw new MovieRetrievalServiceException(Field.CAST, "Unable to load movie actors");
             }
         }
 

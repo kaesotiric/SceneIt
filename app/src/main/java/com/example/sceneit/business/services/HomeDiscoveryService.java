@@ -2,6 +2,7 @@ package com.example.sceneit.business.services;
 
 import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.services.search.MovieRetrievalServiceException;
+import com.example.sceneit.business.services.search.MovieRetrievalServiceException.Field;
 import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
 
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ public class HomeDiscoveryService {
         try {
             return limitResults(discoveryPersistence.getPopularMovies(page), limit);
         } catch (MovieRetrievalServiceException e) {
-            throw new MovieRetrievalServiceException("Unable to load popular movies.");
+            throw new MovieRetrievalServiceException(Field.POPULAR, "Unable to load popular movies.");
         }
     }
 
@@ -31,7 +32,7 @@ public class HomeDiscoveryService {
         try {
             return limitResults(discoveryPersistence.getNowPlayingMovies(page), limit);
         } catch (MovieRetrievalServiceException e) {
-            throw new MovieRetrievalServiceException("Unable to load now playing movies.");
+            throw new MovieRetrievalServiceException(Field.NOW_PLAYING, "Unable to load now playing movies.");
         }
     }
 
@@ -40,7 +41,7 @@ public class HomeDiscoveryService {
         try {
             return limitResults(discoveryPersistence.getUpcomingMovies(page), limit);
         } catch (MovieRetrievalServiceException e) {
-            throw new MovieRetrievalServiceException("Unable to load upcoming movies.");
+            throw new MovieRetrievalServiceException(Field.UPCOMING, "Unable to load upcoming movies.");
         }
     }
 
