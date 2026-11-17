@@ -26,4 +26,6 @@
     <string name="now_playing">Now Playing</string>
     <string name="upcoming">Upcoming</string>
 
+    <!-- load error msg-->
+    <string name="movies_load_error">Couldn\'t load movies. Check your connection.</string>
 </resources>
