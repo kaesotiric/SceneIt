@@ -13,7 +13,7 @@ import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
 import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.services.HomeDiscoveryService;
-import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.dto.AccountInfo;
 
 import java.util.List;
 
@@ -21,11 +21,8 @@ import java.util.List;
 // the home/main screen: displays popular, now playing and upcoming movies
 public class MovieGridActivity extends AppCompatActivity {
     private static final int ROW_SIZE = 20; // one full tmdb page per row ( # of movies per row)
-    //TODO: THIS WOULD NEED TO BE REFACTORED SINCE WE CAN'T PULL ALL MOVIES NOW
-    //TODO: YOU'D HAVE TO GET THEM BY CATEGORY
 
     //android calls this once, when the screen is first built.
-    @Deprecated
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
