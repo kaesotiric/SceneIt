@@ -8,10 +8,9 @@ import com.example.sceneit.business.services.HomeDiscoveryService;
 import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.business.services.account.AccountService;
-import com.example.sceneit.business.services.review.ReviewService;
+import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.AccountPersistenceReal;
-import com.example.sceneit.persistence.ReviewPersistenceReal;
 import com.example.sceneit.persistence.stubs.ActorPersistenceStub;
 import com.example.sceneit.persistence.stubs.DirectorPersistenceStub;
 import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
@@ -21,8 +20,7 @@ import com.example.sceneit.persistence.tmdbAPI.TmdbAndroidHttpClient;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
-
-import java.time.Clock;
+import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
 
@@ -35,28 +33,25 @@ public class Services {
     private static ReviewService reviewService = null;
 
     //creates the service the first time, then hands it to every screen the same one
-    public static synchronized MovieService getMovieService(){
-        if(movieService == null){
-            //one of each stub, shared so movie service and movie stub use the same data
-            TagPersistenceStub tags = new TagPersistenceStub();
-            ActorPersistenceStub actors = new ActorPersistenceStub();
-            DirectorPersistenceStub directors = new DirectorPersistenceStub();
-            movieService = new MovieService(new MoviePersistenceStub(tags, actors, directors));
+    public static synchronized MovieService getMovieService() {
+        if (movieService == null) {
+            // movie details come from tmdb now instead of the stub
+            movieService = new MovieService(new TmdbMoviePersistence(createTmdbFetcher(), new TmdbMovieConverter()));
         }
         return movieService;
     }
 
     //one shared session, so every screen agrees on who's logged in
-    public static synchronized SessionManager getSessionManager(){
-        if(sessionManager == null){
+    public static synchronized SessionManager getSessionManager() {
+        if (sessionManager == null) {
             sessionManager = new SessionManager();
         }
         return sessionManager;
     }
 
     // account service uses the shared session, so a login is seen by every screen
-    public static synchronized AccountService getAccountService(Context context){
-        if(accountService == null){
+    public static synchronized AccountService getAccountService(Context context) {
+        if (accountService == null) {
             PasswordEncoder passwordEncoder = new PasswordEncoder();
             accountService = new AccountService(new AccountPersistenceReal(context.getApplicationContext()),
                     passwordEncoder, getSessionManager(), new ListService(new MovieListPersistenceStub(),
@@ -68,12 +63,17 @@ public class Services {
     //home screen rows from tmdb. builds the chain: token -> fetcher -> persistence -> service once.
     public static synchronized HomeDiscoveryService getHomeDiscoveryService() {
         if (homeDiscoveryService == null) {
-            TmdbMovieFetcher fetcher = new TmdbMovieFetcher(new TmdbApi(new TmdbAndroidHttpClient(BuildConfig.TMDB_READ_TOKEN)));
-            TmdbMovieDiscoveryPersistence discovery = new TmdbMovieDiscoveryPersistence(fetcher, new TmdbMovieConverter());
+            TmdbMovieDiscoveryPersistence discovery = new TmdbMovieDiscoveryPersistence(createTmdbFetcher(), new TmdbMovieConverter());
             homeDiscoveryService = new HomeDiscoveryService(discovery);
         }
         return homeDiscoveryService;
     }
+
+    //a helper that builds the tmdb fetcher with our android http client, since the library's default one crashes on android
+    private static TmdbMovieFetcher createTmdbFetcher() {
+        return new TmdbMovieFetcher(new TmdbApi(new TmdbAndroidHttpClient(BuildConfig.TMDB_READ_TOKEN)));
+    }
+}
 
     public static synchronized ReviewService getReviewService(Context context){
         if(reviewService == null){
