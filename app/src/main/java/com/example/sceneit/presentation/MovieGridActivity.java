@@ -69,10 +69,11 @@ public class MovieGridActivity extends AppCompatActivity {
         row.setAdapter(new MovieRowAdapter(movies, this::openDetails));
     }
 
-    // opens the details screen for the tapped movie
-    private void openDetails(long movieId){
+    // opens the details screen for the tapped movie, sends the move id and the poster url from the tapped card
+    private void openDetails(MoviePreview movie){
         Intent intent = new Intent(this, MovieDetailsActivity.class);
-        intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, movieId);
+        intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, movie.getMovieId());
+        intent.putExtra(MovieDetailsActivity.EXTRA_POSTER_URL, movie.getPosterUrl());
         startActivity(intent);
     }
 

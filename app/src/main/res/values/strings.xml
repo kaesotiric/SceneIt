@@ -28,4 +28,6 @@
 
     <!-- load error msg-->
     <string name="movies_load_error">Couldn\'t load movies. Check your connection.</string>
+    <string name="movie_details_load_error">Couldn\'t load this movie. Check your connection.</string>
+
 </resources>
