@@ -233,6 +233,16 @@ public class ReviewServiceTest
     }
 
     @Test
+    public void deleteReview_validInfo_shouldPass(){
+        ReviewInfo review = reviewService.createReview(new CreateReviewRequest(550L, ReviewValidators.RATING_MAX, "content"));
+        long movieId = review.getMovieId();
+        reviewService.deleteReview(review.getId());
+
+        List<ReviewInfo> reviews = reviewService.getAllReviewsByMovieId(movieId);
+        assertTrue(reviews.isEmpty()); //Movie should no longer have any reviews
+    }
+
+    @Test
     public void deleteReview_shouldThrowReviewNotFoundException_whenReviewNotFound(){
         assertThrows(ReviewNotFoundException.class, () -> reviewService.deleteReview(1L));
     }

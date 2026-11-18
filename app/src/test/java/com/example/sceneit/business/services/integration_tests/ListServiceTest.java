@@ -25,7 +25,6 @@ import com.example.sceneit.business.services.lists.ListNotFoundException;
 import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.MovieListPersistenceReal;
-import com.example.sceneit.persistence.MovieRetrievalException;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
 import org.junit.Before;
