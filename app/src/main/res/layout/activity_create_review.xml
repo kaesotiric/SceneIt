@@ -57,6 +57,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="160dp"
                 android:layout_marginTop="20dp"
+                android:autofillHints="@string/review_content_hint"
                 android:background="@android:drawable/edit_text"
                 android:gravity="top|start"
                 android:hint="@string/review_content_hint"

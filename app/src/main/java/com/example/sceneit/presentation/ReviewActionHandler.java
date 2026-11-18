@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.example.sceneit.R;
 import com.example.sceneit.business.services.review.ReviewService;
