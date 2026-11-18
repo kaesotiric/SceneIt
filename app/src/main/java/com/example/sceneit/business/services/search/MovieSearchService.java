@@ -1,6 +1,8 @@
 package com.example.sceneit.business.services.search;
 
 import com.example.sceneit.business.domain.entities.MoviePreview;
+import com.example.sceneit.persistence.MovieRetrievalException;
+import com.example.sceneit.business.services.search.MovieRetrievalServiceException.Field;
 import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
 
 import java.util.ArrayList;
@@ -24,7 +26,12 @@ public class MovieSearchService {
         List<MoviePreview> results = new ArrayList<>();
         if (title != null && !title.trim().isEmpty()) {
             String searchTitle = title.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT); // Remove white space and make case insensitive
-            List<MoviePreview> movies = discoveryPersistence.searchMovies(searchTitle, page);
+            List<MoviePreview> movies;
+            try {
+                movies = discoveryPersistence.searchMovies(searchTitle, page);
+            } catch (MovieRetrievalException e) {
+                throw new MovieRetrievalServiceException(Field.SEARCH, "Unable to search movies.", e);
+            }
             for (MoviePreview movie : movies) {
                 String movieTitle = movie.getTitle().trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
                 String normalizedTitle = movieTitle.replaceFirst("^the\\s+", "");

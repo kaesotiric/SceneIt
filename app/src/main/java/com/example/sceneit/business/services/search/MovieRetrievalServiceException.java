@@ -5,8 +5,9 @@ public class MovieRetrievalServiceException extends RuntimeException {
 
     private final Field field;
 
-    public MovieRetrievalServiceException(Field field, String message) {
-        super(message);
+    // cause keeps the original persistence error so, it still shows up when debugging.
+    public MovieRetrievalServiceException(Field field, String message, Throwable cause) {
+        super(message, cause);
         this.field = field;
     }
 
