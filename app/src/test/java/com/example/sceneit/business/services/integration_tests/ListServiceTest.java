@@ -5,14 +5,20 @@ import static androidx.test.core.app.ApplicationProvider.getApplicationContext;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.mock;
+
 
 import android.content.Context;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.domain.entities.UserList;
+import com.example.sceneit.business.dto.AccountInfo;
+import com.example.sceneit.business.exceptions.AuthenticationException;
+import com.example.sceneit.business.services.lists.DuplicateMovieInSameListException;
+import com.example.sceneit.business.services.lists.ListNotFoundException;
 import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.MovieListPersistenceReal;
@@ -27,7 +33,6 @@ import java.util.List;
 @RunWith(AndroidJUnit4.class)
 public class ListServiceTest
 {
-    private MovieListPersistence movieListPersistence;
     private ListService listService;
     private SessionManager sessionManager;
 
@@ -36,9 +41,14 @@ public class ListServiceTest
     {
         Context context = getApplicationContext();
 
-        sessionManager = mock(SessionManager.class);
-        movieListPersistence = new MovieListPersistenceReal(context); //Testing the real guy this time
+        sessionManager = new SessionManager();
+        MovieListPersistence movieListPersistence = new MovieListPersistenceReal(context); //Testing the real guy this time
         listService = new ListService(movieListPersistence, sessionManager);
+
+        //Need to log a user in to use some functionality
+        Account user = new Account(999L, "buddyboy9", "buddy", "password");
+        AccountInfo account = new AccountInfo(user.getId(), user.getUsername(), user.getNickname());
+        sessionManager.startSession(account);
     }
 
     // Created custom list and returns generated ID
@@ -73,7 +83,7 @@ public class ListServiceTest
             if (list.getListName().equals("Favourites")) {
                 hasFavourites = true;
             }
-            if (list.getListName().equals("Watchlist")) {
+            if (list.getListName().equals("Wishlist")) {
                 hasWatchlist = true;
             }
             if (list.getListName().equals("Watched")) {
@@ -89,7 +99,7 @@ public class ListServiceTest
     @Test
     public void createListTest_shouldCreateCustomList() {
         // Checks that a custom list is created for the correct account
-        int accountId = 999;
+        long accountId = 999;
         int originalSize = listService.getListsByAccountId(accountId).size();
 
         listService.createCustomList("My Movies");
@@ -133,10 +143,10 @@ public class ListServiceTest
         long listId = createTestList();
 
         listService.addMovieToList(listId, 1L);
-        listService.addMovieToList(listId, 1L);
+        //If we try that again, it should throw our custom error
+        assertThrows(DuplicateMovieInSameListException.class, () -> listService.addMovieToList(listId, 1L));
 
         List<Long> movieIds = listService.getMovieIdsByListId(listId);
-
         assertEquals(1, movieIds.size()); // Verifies no duplicates
         assertTrue(movieIds.contains(1L));
     }
@@ -161,10 +171,15 @@ public class ListServiceTest
     public void getListsByAccount_shouldReturnOnlyAccountList() {
         // Checks that lists belonging to other accounts are excluded
         listService.createCustomList("My Movies");
+
+        //Make a new list but with a different account
+        sessionManager.endSession();
+        sessionManager.startSession(new AccountInfo(1L, "otherbuddyboy10", "buddyboybutevil"));
         listService.createCustomList("Other Movies");
 
         List<UserList> lists = listService.getListsByAccountId(999L);
 
+        //Now make sure that we only have the right lists for account id 999
         assertNotNull(lists);
         assertEquals(1, lists.size());
 
@@ -205,7 +220,6 @@ public class ListServiceTest
     @Test
     public void deleteList_shouldRemoveAssociatedMovies() {
         // Checks that deleting a list also removes its movie associations
-
         long listId = createTestList();
 
         listService.addMovieToList(listId, 1L);
@@ -220,7 +234,7 @@ public class ListServiceTest
         // Checks that an invalid list ID does not create a new list
         int originalSize = listService.getListsByAccountId(999L).size();
 
-        listService.addMovieToList(9999L, 1L);
+        assertThrows(ListNotFoundException.class, () -> listService.addMovieToList(9999L, 1L));
 
         assertEquals(originalSize, listService.getListsByAccountId(999L).size());
         assertTrue(listService.getMovieIdsByListId(9999L).isEmpty());
@@ -248,4 +262,14 @@ public class ListServiceTest
         assertNotNull(lists);
         assertTrue(lists.isEmpty());
     }
+
+    @Test
+    public void createCustomList_shouldThrowErrorIfNotLoggedIn()
+    {
+        sessionManager.endSession(); //Log the user out. Should not be able to create a list
+        long accountId = 999;
+
+        assertThrows(AuthenticationException.class, () -> listService.createCustomList("My Movies"));
+    }
+
 }

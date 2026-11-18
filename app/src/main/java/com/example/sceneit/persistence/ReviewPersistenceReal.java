@@ -58,14 +58,15 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
-             PreparedStatement stmt = conn.prepareStatement(insertSQL)) {
+             PreparedStatement pstmt = conn.prepareStatement(insertSQL);
+             Statement stmt = conn.createStatement()) {
 
-            stmt.setLong(1, review.getAccountId());
-            stmt.setLong(2, review.getMovieId());
-            stmt.setObject(3, SQLITE_FORMATTER.format(review.getCreatedAt()));
-            stmt.setInt(4, review.getRating());
-            stmt.setString(5, review.getContent());
-            int affectedRows = stmt.executeUpdate();
+            pstmt.setLong(1, review.getAccountId());
+            pstmt.setLong(2, review.getMovieId());
+            pstmt.setObject(3, SQLITE_FORMATTER.format(review.getCreatedAt()));
+            pstmt.setInt(4, review.getRating());
+            pstmt.setString(5, review.getContent());
+            int affectedRows = pstmt.executeUpdate();
 
             if (affectedRows > 0) {
                 try (ResultSet rs = stmt.executeQuery(lastIdSQL)) {
@@ -89,13 +90,12 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                 "FROM reviews r " +
                 "INNER JOIN accounts a ON r.accountID = a.id " +
                 "WHERE r.movieID = ?;";
-        ;
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
-             PreparedStatement stmt = conn.prepareStatement(selectSQL)) {
-            stmt.setLong(1, movieID);
+             PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
+            pstmt.setLong(1, movieID);
 
-            try (ResultSet rs = stmt.executeQuery()) {
+            try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
                     long id = rs.getLong("id");
                     long accountID = rs.getLong("accountID");
