@@ -5,7 +5,9 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
-import com.example.sceneit.BuildConfig;
+//Re-import when we figure out why it doesn't work
+//import com.example.sceneit.BuildConfig;
+
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.MovieTag;
@@ -108,20 +110,6 @@ SceneItMovieServiceTest
 
 
     //=====Helper Methods====
-
-
-    // Checks whether a movie exists in the returned list
-    private boolean containsMovie(List<SceneItMovie> sceneItMovies, long movieId) {
-        boolean found = false;
-
-        for (SceneItMovie sceneItMovie : sceneItMovies) {
-            if (sceneItMovie.getMovieId() == movieId) {
-                found = true;
-            }
-        }
-
-        return found;
-    }
 
     // Checks whether a genre exists in the returned list
     private boolean containsGenre(List<MovieTag> genres, String genreName) {

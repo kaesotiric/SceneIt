@@ -56,6 +56,18 @@ public class TmdbMovieConverterTest
             MovieDb testMovie = fetcher.fetchMovieById(-1); //Get an invalid movie
 
             assertThrows(NullPointerException.class, () -> converter.convertToMovie(testMovie, 1L));
+            assertThrows(NullPointerException.class, () -> converter.convertToMovie(null, 1L));
+        }
+        catch(TmdbException e) {
+            e.getMessage();
+        }
+    }
+
+    @Test
+    public void convertToMovie_invalidDirector_shouldThrowError_nullPointerException() {
+        try {
+            MovieDb testMovie = fetcher.fetchMovieById(550);
+            assertThrows(NullPointerException.class, () -> converter.convertToMovie(testMovie, -1L));
         }
         catch(TmdbException e) {
             e.getMessage();
@@ -75,6 +87,11 @@ public class TmdbMovieConverterTest
         catch(TmdbException e) {
             e.getMessage();
         }
+    }
+
+    @Test
+    public void convertToMoviePrev_shouldThrowError_nullPointerException() {
+            assertThrows(NullPointerException.class, () -> converter.convertToMoviePrev(null));
     }
 
     @Test
@@ -123,6 +140,7 @@ public class TmdbMovieConverterTest
         try {
             MovieDb testMovie = fetcher.fetchMovieById(-1);
             assertThrows(NullPointerException.class, () -> converter.convertToDirectors(testMovie));
+            assertThrows(NullPointerException.class, () -> converter.convertToDirectors(null));
         }
         catch(TmdbException e) {
             e.getMessage();
@@ -150,6 +168,7 @@ public class TmdbMovieConverterTest
             MovieDb testMovie = fetcher.fetchMovieById(-1); //Get an invalid movie
 
             assertThrows(NullPointerException.class, () -> converter.convertToMovieTags(testMovie));
+            assertThrows(NullPointerException.class, () -> converter.convertToMovieTags(null));
         }
         catch(TmdbException e) {
             e.getMessage();
@@ -180,6 +199,7 @@ public class TmdbMovieConverterTest
             MovieDb testMovie = fetcher.fetchMovieById(-1); //Get an invalid movie
 
             assertThrows(NullPointerException.class, () -> converter.convertToActors(testMovie));
+            assertThrows(NullPointerException.class, () -> converter.convertToActors(null));
         }
         catch(TmdbException e) {
             e.getMessage();
