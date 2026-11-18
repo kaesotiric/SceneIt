@@ -6,7 +6,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -17,7 +16,7 @@ import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.services.MovieService;
-import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
 
@@ -134,7 +133,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
         }
 
         ReviewAdapter.OnReviewActionListener listener = new ReviewActionHandler(
-                this, movieId, reviewService, this::loadReviews
+                this, movieId, reviewService, this::loadReviews, this
         );
         ReviewAdapter adapter = new ReviewAdapter(this, reviews, currentAccount, listener);
 

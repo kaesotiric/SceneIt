@@ -8,8 +8,10 @@ import com.example.sceneit.business.services.HomeDiscoveryService;
 import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.business.services.account.AccountService;
+import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.AccountPersistenceReal;
+import com.example.sceneit.persistence.ReviewPersistenceReal;
 import com.example.sceneit.persistence.stubs.ActorPersistenceStub;
 import com.example.sceneit.persistence.stubs.DirectorPersistenceStub;
 import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
@@ -20,6 +22,8 @@ import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 
+import java.time.Clock;
+
 import uk.co.conoregan.themoviedbapi.TmdbApi;
 
 // the one place that creates services and selects stub vs real persistence
@@ -28,6 +32,7 @@ public class Services {
     private static SessionManager sessionManager = null;
     private static AccountService accountService = null;
     private static HomeDiscoveryService homeDiscoveryService = null;
+    private static ReviewService reviewService = null;
 
     //creates the service the first time, then hands it to every screen the same one
     public static synchronized MovieService getMovieService(){
@@ -68,5 +73,13 @@ public class Services {
             homeDiscoveryService = new HomeDiscoveryService(discovery);
         }
         return homeDiscoveryService;
+    }
+
+    public static synchronized ReviewService getReviewService(Context context){
+        if(reviewService == null){
+            getAccountService(context);
+            reviewService = new ReviewService(new ReviewPersistenceReal(context.getApplicationContext()), Clock.systemDefaultZone(), getSessionManager());
+        }
+        return reviewService;
     }
 }

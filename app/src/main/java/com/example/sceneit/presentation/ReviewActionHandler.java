@@ -2,6 +2,8 @@ package com.example.sceneit.presentation;
 
 import android.content.Context;
 import android.content.Intent;
+import android.view.View;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.sceneit.R;
@@ -14,12 +16,14 @@ public class ReviewActionHandler implements ReviewAdapter.OnReviewActionListener
     private final long movieId;
     private final ReviewService reviewService;
     private final Runnable onReviewDeletedCallback;
+    private final MovieDetailsActivity movieDetailsActivity; //used for loading in messages in delete
 
-    public ReviewActionHandler(Context context, long movieId, ReviewService reviewService, Runnable onReviewDeletedCallback) {
+    public ReviewActionHandler(Context context, long movieId, ReviewService reviewService, Runnable onReviewDeletedCallback, MovieDetailsActivity movieDetailsActivity) {
         this.context = context;
         this.movieId = movieId;
         this.reviewService = reviewService;
         this.onReviewDeletedCallback = onReviewDeletedCallback;
+        this.movieDetailsActivity = movieDetailsActivity;
     }
 
     @Override
@@ -32,12 +36,15 @@ public class ReviewActionHandler implements ReviewAdapter.OnReviewActionListener
 
     @Override
     public void onDeleteReview(ReviewInfo review) {
+        TextView reviewDeleted = movieDetailsActivity.findViewById(R.id.reviewDeleted);
+        TextView reviewDeleteError = movieDetailsActivity.findViewById(R.id.reviewDeleteError);
         try {
             reviewService.deleteReview(review.getId());
             onReviewDeletedCallback.run();
-            Toast.makeText(context, R.string.review_deleted, Toast.LENGTH_SHORT).show();
+            reviewDeleted.setVisibility(View.VISIBLE);
         } catch (Exception e) {
-            Toast.makeText(context, e.getMessage(), Toast.LENGTH_SHORT).show();
+            reviewDeleteError.setText(e.getMessage());
+            reviewDeleteError.setVisibility(View.VISIBLE);
         }
     }
 }

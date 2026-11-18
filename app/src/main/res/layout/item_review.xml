@@ -83,6 +83,23 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/delete_review" />
+
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/reviewDeleted"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="@string/delete_review"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/reviewDeleteError"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="@string/review_delete_error"
+        android:visibility="gone" />
 
 </LinearLayout>

@@ -13,7 +13,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.example.sceneit.R;
-import com.example.sceneit.business.services.account.dto.AccountInfo;
+import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
 
 import java.time.Instant;

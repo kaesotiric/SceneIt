@@ -1,10 +1,11 @@
 package com.example.sceneit.presentation;
 
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.RatingBar;
-import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -60,6 +61,7 @@ public class CreateReviewActivity extends AppCompatActivity {
         btnSubmitReview.setOnClickListener(v -> {
             int rating = (int) ratingBar.getRating();
             String content = etReviewContent.getText().toString().trim();
+            TextView reviewError = findViewById(R.id.reviewError);
 
             try {
                 if (isEditMode) {
@@ -86,9 +88,10 @@ public class CreateReviewActivity extends AppCompatActivity {
             } catch (ReviewValidationException e) {
                 // Highlight the content box if validation fails (e.g., empty text or invalid rating)
                 etReviewContent.setError(e.getMessage());
-                Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
+                etReviewContent.requestFocus();
             } catch (AuthenticationException | AuthorizationException e) {
-                Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
+                reviewError.setText(e.getMessage());
+                reviewError.setVisibility(View.VISIBLE);
             }
         });
     }

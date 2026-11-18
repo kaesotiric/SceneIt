@@ -28,4 +28,22 @@
 
     <!-- load error msg-->
     <string name="movies_load_error">Couldn\'t load movies. Check your connection.</string>
+
+    <!-- sceneItMovie reviews grid -->
+    <string name="review">Reviews</string>
+    <string name="review_button">Make your own review!</string>
+    <string name="edit_review">Edit</string>
+    <string name="delete_review">Delete</string>
+    <string name="review_edited_format">(Edited %1$s)</string>
+    <string name="review_deleted">Review deleted</string>
+    <string name="review_delete_error">Something went wrong deleting the review.</string>
+    <string name="review_sign_in">Sign in to make a review!</string>
+
+    <!-- sceneItMovie create review -->
+    <string name="write_review_title">Write a Review</string>
+    <string name="rating_label">Your Rating</string>
+    <string name="review_content_hint">Share your thoughts about the movie…</string>
+    <string name="submit_review">Post Review</string>
+    <string name="save_changes_button">save changes</string>
+    <string name="review_error">Something went wrong with the review.</string>
 </resources>

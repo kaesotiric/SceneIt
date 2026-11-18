@@ -64,6 +64,13 @@
                 android:padding="12dp" />
 
             <!-- Submit Button -->
+            <TextView
+                android:id="@+id/reviewError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/review_error"
+                android:visibility="gone" />
+
             <Button
                 android:id="@+id/btnSubmitReview"
                 android:layout_width="match_parent"
