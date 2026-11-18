@@ -3,6 +3,7 @@ package com.example.sceneit.business.services.integration_tests;
 import static androidx.test.core.app.ApplicationProvider.getApplicationContext;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -12,6 +13,7 @@ import android.content.Context;
 import com.example.sceneit.business.domain.AccountValidationException;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.security.PasswordEncoder;
+import com.example.sceneit.business.services.account.AccountNotFoundException;
 import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.exceptions.AuthenticationException;
@@ -182,5 +184,24 @@ public class AccountServiceTest
         accountService.logout();
 
         assertNull(sessionManager.getCurrentAccount());
+    }
+
+    @Test
+    public void accountInfoById_shouldReturnCorrectInfo()
+    {
+        CreateAccountRequest createAccountRequest = new CreateAccountRequest("username", "nickname", "password123");
+        accountService.createAccount(createAccountRequest);
+        AccountInfo info = accountService.getAccountInfoById(1L);
+
+        assertNotNull(info);
+        assertEquals(1L, info.getId());
+        assertEquals("username", info.getUsername());
+        assertEquals("nickname", info.getNickname());
+    }
+
+    @Test
+    public void accountInfoById_invalidId_shouldThrowError_AccountNotFoundException()
+    {
+        assertThrows(AccountNotFoundException.class, () -> accountService.getAccountInfoById(-1L));
     }
 }
