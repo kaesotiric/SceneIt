@@ -34,43 +34,6 @@ public class SceneItMovieServiceTest {
         // Initialize MovieService with its dependencies
         movieService = new MovieService(movieDB, tagDB, actorDB, directorDB);
     }
-    //TODO: REFACTOR, NO LONGER USING GET ALL MOVIES
-//    @Test
-//    public void getAllMovies_shouldReturnAllMovies() {
-//        // Tests whether MovieService retrieves all movies from persistence
-//        // Stub currently has 4 movies
-//        List<SceneItMovie> sceneItMovies = movieService.getAllMovies();
-//
-//        assertNotNull(sceneItMovies);
-//        assertEquals(4, sceneItMovies.size());
-//
-//        // Tracks whether each expected movie exists in the returned list.
-//        boolean hasInterstellar = false;
-//        boolean hasInception = false;
-//        boolean hasTitanic = false;
-//        boolean hasBarbie = false;
-//
-//        // was
-//        for (SceneItMovie sceneItMovie : sceneItMovies) {
-//            if (sceneItMovie.getTitle().equals("Interstellar")) {
-//                hasInterstellar = true;
-//            }
-//            if (sceneItMovie.getTitle().equals("Inception")) {
-//                hasInception = true;
-//            }
-//            if (sceneItMovie.getTitle().equals("Titanic")) {
-//                hasTitanic = true;
-//            }
-//            if (sceneItMovie.getTitle().equals("Barbie")) {
-//                hasBarbie = true;
-//            }
-//        }
-//        // Changed it up because the initial test assumes a specific order and that is gonna be an issue for querying later
-//        assertTrue(hasInterstellar);
-//        assertTrue(hasInception);
-//        assertTrue(hasTitanic);
-//        assertTrue(hasBarbie);
-//    }
 
     @Test
     public void getMovieById_shouldReturnMatchingMovie() {
@@ -182,6 +145,7 @@ public class SceneItMovieServiceTest {
             for (SceneItMovie sceneItMovie : sceneItMovies) {
                 if (sceneItMovie.getMovieId() == movieId) {
                     found = true;
+                    break;
                 }
             }
 
@@ -195,6 +159,7 @@ public class SceneItMovieServiceTest {
         for (MovieTag genre : genres) {
             if (genre.getGenre().equals(genreName)) {
                 found = true;
+                break;
             }
         }
 
@@ -208,6 +173,7 @@ public class SceneItMovieServiceTest {
         for (Actor actor : actors) {
             if (actor.getName().equals(actorName)) {
                 found = true;
+                break;
             }
         }
 
