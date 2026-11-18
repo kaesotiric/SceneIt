@@ -44,12 +44,9 @@ SceneItMovieServiceTest
         TmdbMovieFetcher fetcher = new TmdbMovieFetcher(new TmdbApi(API_KEY));
         TmdbMovieConverter converter = new TmdbMovieConverter();
 
-        //Create the DBs and movieService
+        //Create the DB and movieService
         TmdbMoviePersistence movieDB = new TmdbMoviePersistence(fetcher, converter);
-        TagPersistence tagDB = new TagPersistenceStub();
-        ActorPersistence actorDB = new ActorPersistenceStub();
-        DirectorPersistence directorDB = new DirectorPersistenceStub();
-        movieService = new MovieService(movieDB, tagDB, actorDB, directorDB);
+        movieService = new MovieService(movieDB);
     }
 
     @Test
