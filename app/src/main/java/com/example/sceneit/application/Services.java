@@ -9,8 +9,10 @@ import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.services.lists.ListService;
+import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.AccountPersistenceReal;
+import com.example.sceneit.persistence.ReviewPersistenceReal;
 import com.example.sceneit.persistence.stubs.ActorPersistenceStub;
 import com.example.sceneit.persistence.stubs.DirectorPersistenceStub;
 import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
@@ -21,6 +23,8 @@ import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
+
+import java.time.Clock;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
 
@@ -73,7 +77,6 @@ public class Services {
     private static TmdbMovieFetcher createTmdbFetcher() {
         return new TmdbMovieFetcher(new TmdbApi(new TmdbAndroidHttpClient(BuildConfig.TMDB_READ_TOKEN)));
     }
-}
 
     public static synchronized ReviewService getReviewService(Context context){
         if(reviewService == null){

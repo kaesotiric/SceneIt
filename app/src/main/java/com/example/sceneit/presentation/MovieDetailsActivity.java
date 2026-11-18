@@ -42,6 +42,9 @@ public class MovieDetailsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_movie_details);
 
+        reviewService = Services.getReviewService(this);
+        reviewGrid = findViewById(R.id.reviewGrid);
+
         // read the movie id the grid sent, -1 if it is missing
         long movieId = getIntent().getLongExtra(EXTRA_MOVIE_ID, -1);
 
@@ -103,10 +106,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
         TextView castText = findViewById(R.id.detailsCast);
         castText.setText(cast);
-
-        // initialize review service and included review grid
-        reviewService = Services.getReviewService(this);
-        reviewGrid = findViewById(R.id.reviewGrid);
     }
 
     @Override
