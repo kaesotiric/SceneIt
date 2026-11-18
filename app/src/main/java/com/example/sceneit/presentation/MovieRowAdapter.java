@@ -20,7 +20,7 @@ public class MovieRowAdapter extends RecyclerView.Adapter<MovieRowAdapter.MovieC
 
     // the screen decides what a tap does, the adapter only reports which movie was tapped
     public interface OnMovieClickListener{
-        void onMovieClick(long movieID);
+        void onMovieClick(MoviePreview movie);
     }
 
     private final List<MoviePreview> movies;
@@ -63,7 +63,7 @@ public class MovieRowAdapter extends RecyclerView.Adapter<MovieRowAdapter.MovieC
                 .into(card.poster);
 
         //tapping the card tells whoever is listening which movie it was.
-        card.itemView.setOnClickListener(v->listener.onMovieClick(movie.getMovieId()));
+        card.itemView.setOnClickListener(v->listener.onMovieClick(movie));
     }
 
     // how many cards this row has
