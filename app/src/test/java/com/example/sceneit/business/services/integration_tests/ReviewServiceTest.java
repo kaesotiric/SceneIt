@@ -26,7 +26,6 @@ import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.AccountPersistenceReal;
 import com.example.sceneit.persistence.ReviewPersistenceReal;
-import com.example.sceneit.persistence.dto.ReviewWithAuthor;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
