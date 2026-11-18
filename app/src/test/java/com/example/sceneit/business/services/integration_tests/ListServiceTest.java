@@ -13,15 +13,19 @@ import android.content.Context;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.example.sceneit.business.domain.ListNameValidationException;
 import com.example.sceneit.business.domain.entities.Account;
+import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.UserList;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.exceptions.AuthenticationException;
+import com.example.sceneit.business.exceptions.AuthorizationException;
 import com.example.sceneit.business.services.lists.DuplicateMovieInSameListException;
 import com.example.sceneit.business.services.lists.ListNotFoundException;
 import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.MovieListPersistenceReal;
+import com.example.sceneit.persistence.MovieRetrievalException;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
 import org.junit.Before;
@@ -60,6 +64,17 @@ public class ListServiceTest
         List<UserList> lists = listService.getListsByAccountId(accountId);
 
         return lists.get(0).getListId();
+    }
+
+    @Test
+    public void createCustomList_invalidListName_shouldThrowError_listNameValidationException()
+    {
+        assertThrows(ListNameValidationException.class, () -> listService.createCustomList(""));
+        assertThrows(ListNameValidationException.class, () -> listService.createCustomList("My Movies\\"));
+        assertThrows(ListNameValidationException.class, () -> listService.createCustomList("My Mo\nvies"));
+        assertThrows(ListNameValidationException.class, () -> listService.createCustomList("\tMy Movies\\"));
+        assertThrows(ListNameValidationException.class, () -> listService.createCustomList("My Mo\rvies\\"));
+        assertThrows(ListNameValidationException.class, () -> listService.createCustomList(ListType.FAVOURITES.getDefaultName()));
     }
 
     @Test
@@ -168,6 +183,21 @@ public class ListServiceTest
     }
 
     @Test
+    public void getListsByAccountId_shouldReturnDefaultLists()
+    {
+        listService.createMainLists(999L); //Set up the 3 main lists
+
+        //Should return the 3 default lists
+        List<UserList> lists = listService.getListsByAccountId(999L);
+        assertNotNull(lists);
+        assertEquals(3, lists.size());
+        assertEquals(ListType.FAVOURITES.getDefaultName(), lists.get(0).getListName());
+        assertEquals(ListType.WISHLIST.getDefaultName(), lists.get(1).getListName());
+        assertEquals(ListType.WATCHED.getDefaultName(), lists.get(2).getListName());
+    }
+
+
+    @Test
     public void getListsByAccount_shouldReturnOnlyAccountList() {
         // Checks that lists belonging to other accounts are excluded
         listService.createCustomList("My Movies");
@@ -264,12 +294,117 @@ public class ListServiceTest
     }
 
     @Test
-    public void createCustomList_shouldThrowErrorIfNotLoggedIn()
-    {
+    public void createCustomList_shouldThrowErrorIfNotLoggedIn() {
         sessionManager.endSession(); //Log the user out. Should not be able to create a list
-        long accountId = 999;
 
         assertThrows(AuthenticationException.class, () -> listService.createCustomList("My Movies"));
     }
 
+    @Test
+    public void deleteCustomList_notLoggedIn_shouldThrowError() {
+        long listId = createTestList();
+        sessionManager.endSession(); //Log the user out
+        assertThrows(AuthenticationException.class, () -> listService.deleteCustomList(listId));
+    }
+
+    @Test
+    public void deleteCustomList_notOwnerOfList_shouldThrowError() {
+        long listId = createTestList();
+        sessionManager.endSession(); //Log the user out
+        sessionManager.startSession(new AccountInfo(20L, "evilguy", "muehehehe")); //Log new user in
+        assertThrows(AuthorizationException.class, () -> listService.deleteCustomList(listId));
+    }
+
+    @Test
+    public void deleteCustomList_tryToDeleteNonCustomList_shouldThrowError() {
+        listService.createMainLists(999L);
+        List<UserList> lists = listService.getListsByAccountId(999L);
+        long id = lists.get(0).getListId(); //Get one of the original lists
+        assertThrows(AuthorizationException.class, () -> listService.deleteCustomList(id)); //Should not be able to delete it
+    }
+
+    @Test
+    public void deleteCustomList_noListFound_shouldThrowError() {
+        assertThrows(ListNotFoundException.class, () -> listService.deleteCustomList(-1L));
+    }
+
+    @Test
+    public void renameCustomList_shouldWorkForValidInput() {
+        long listId = createTestList();
+
+        listService.renameCustomList(listId, "My Movies 2");
+        List<UserList> lists = listService.getListsByAccountId(999L);
+
+        assertEquals(1, lists.size());
+        assertEquals("My Movies 2", lists.get(0).getListName());
+        assertEquals(listId, lists.get(0).getListId());
+    }
+
+    @Test
+    public void renameCustomList_notLoggedIn_shouldThrowError() {
+        long listId = createTestList();
+        sessionManager.endSession(); //Log the user out
+        assertThrows(AuthenticationException.class, () -> listService.renameCustomList(listId, "List2"));
+    }
+
+    @Test
+    public void renameCustomList_notOwnerOfList_shouldThrowError() {
+        long listId = createTestList();
+        sessionManager.endSession(); //Log the user out
+        sessionManager.startSession(new AccountInfo(20L, "evilguy", "muehehehe")); //Log new user in
+        assertThrows(AuthorizationException.class, () -> listService.renameCustomList(listId, "My Movies 2"));
+    }
+
+    @Test
+    public void renameCustomList_tryToRenameNonCustomList_shouldThrowError() {
+        listService.createMainLists(999L);
+        List<UserList> lists = listService.getListsByAccountId(999L);
+        long id = lists.get(0).getListId(); //Get one of the original lists
+        assertThrows(AuthorizationException.class, () -> listService.renameCustomList(id, "New List")); //Should not be able to rename it
+    }
+
+    @Test
+    public void renameCustomList_noListFound_shouldThrowError() {
+        assertThrows(ListNotFoundException.class, () -> listService.renameCustomList(-1L, "New list"));
+    }
+
+    @Test
+    public void addMovieToList_notLoggedIn_shouldThrowError() {
+        long listId = createTestList();
+        sessionManager.endSession(); //Log the user out
+        assertThrows(AuthenticationException.class, () -> listService.addMovieToList(listId, 550L));
+    }
+
+    @Test
+    public void addMovieToList_notOwnerOfList_shouldThrowError() {
+        long listId = createTestList();
+        sessionManager.endSession(); //Log the user out
+        sessionManager.startSession(new AccountInfo(20L, "evilguy", "muehehehe")); //Log new user in
+        assertThrows(AuthorizationException.class, () -> listService.addMovieToList(listId, 550L));
+    }
+
+    @Test
+    public void addMovieToList_noListFound_shouldThrowError() {
+        assertThrows(ListNotFoundException.class, () -> listService.addMovieToList(-1L, 550L));
+    }
+
+    @Test
+    public void removeMovieFromList_notLoggedIn_shouldThrowError() {
+        long listId = createTestList();
+        sessionManager.endSession(); //Log the user out
+        assertThrows(AuthenticationException.class, () -> listService.removeMovieFromList(listId, 550L));
+    }
+
+    @Test
+    public void removeMovieFromList_notOwnerOfList_shouldThrowError() {
+        long listId = createTestList();
+        sessionManager.endSession(); //Log the user out
+        sessionManager.startSession(new AccountInfo(20L, "evilguy", "muehehehe")); //Log new user in
+        assertThrows(AuthorizationException.class, () -> listService.removeMovieFromList(listId, 550L));
+    }
+
+    @Test
+    public void removeMovieFromList_noListFound_shouldThrowError() {
+        assertThrows(ListNotFoundException.class, () -> listService.removeMovieFromList(-1L, 550L));
+    }
 }
