@@ -3,44 +3,31 @@ package com.example.sceneit.presentation;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.GridView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
-import com.example.sceneit.business.domain.entities.SceneItMovie;
+import com.example.sceneit.business.domain.entities.MoviePreview;
+import com.example.sceneit.business.services.HomeDiscoveryService;
 import com.example.sceneit.business.dto.AccountInfo;
 
 import java.util.List;
 
+
+// the home/main screen: displays popular, now playing and upcoming movies
 public class MovieGridActivity extends AppCompatActivity {
-    //TODO: THIS WOULD NEED TO BE REFACTORED SINCE WE CAN'T PULL ALL MOVIES NOW
-    //TODO: YOU'D HAVE TO GET THEM BY CATEGORY
+    private static final int ROW_SIZE = 20; // one full tmdb page per row ( # of movies per row)
 
     //android calls this once, when the screen is first built.
-    @Deprecated
-//    protected void onCreate(Bundle savedInstanceState) {
-//        super.onCreate(savedInstanceState);
-//        setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
-//
-//        //ask the composition root for the movie service, never create stubs here.
-//        List<SceneItMovie> sceneItMovies = Services.getMovieService().getAllMovies();
-//
-//        //find the grid in the layout by its id.
-//        GridView movieGrid = findViewById(R.id.movieGrid);
-//
-//        // the adapter turns each movie into a cell, the grid shows them.
-//        movieGrid.setAdapter(new MovieGridAdapter(this, sceneItMovies));
-//
-//        //tapping a poster opens its detailed screen, and passes which movie was tapped
-//        movieGrid.setOnItemClickListener((parent, view, position, id) -> {
-//            Intent intent = new Intent(this,MovieDetailsActivity.class);
-//            intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, sceneItMovies.get(position).getMovieId());
-//            startActivity(intent);
-//        });
-//    }
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
+        loadRows();
+    }
 
 
     // android calls this everytime the grid screen comes back to the front, like after sign-in,
@@ -51,6 +38,43 @@ public class MovieGridActivity extends AppCompatActivity {
         updateAccountRow();
     }
 
+    // fetches Popular, nowPlaying, upcoming rows on a background thread, since android doesn't
+    // allow network calls on the main one.
+    private void loadRows(){
+        HomeDiscoveryService discovery = Services.getHomeDiscoveryService();
+
+        new Thread(() -> {
+            try{
+                List<MoviePreview> popular = discovery.getPopularMovies(1, ROW_SIZE);
+                List<MoviePreview> nowPlaying = discovery.getNowPlayingMovies(1, ROW_SIZE);
+                List<MoviePreview> upcoming = discovery.getUpcomingMovies(1, ROW_SIZE);
+
+                //since views can only be changed on the main thread, we hop back to fill the rows.
+                runOnUiThread(()->{
+                    showRow(R.id.popularRow, popular);
+                    showRow(R.id.nowPlayingRow, nowPlaying);
+                    showRow(R.id.upcomingRow, upcoming);
+                });
+            } catch (RuntimeException e){
+                // no internet or a bad token. tells the user insteaad of craching the app.
+                runOnUiThread(() ->
+                        Toast.makeText(this, R.string.movies_load_error, Toast.LENGTH_LONG).show());
+            }
+        }).start();
+    }
+
+    // gives one row its movies. tapping a poster opens that movie's details
+    private void showRow(int rowId, List<MoviePreview> movies){
+        RecyclerView row = findViewById(rowId);
+        row.setAdapter(new MovieRowAdapter(movies, this::openDetails));
+    }
+
+    // opens the details screen for the tapped movie
+    private void openDetails(long movieId){
+        Intent intent = new Intent(this, MovieDetailsActivity.class);
+        intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, movieId);
+        startActivity(intent);
+    }
 
     // this shows a greeting and a sign-in or log out button, depending on whether someone is logged in or not.
     private void updateAccountRow() {

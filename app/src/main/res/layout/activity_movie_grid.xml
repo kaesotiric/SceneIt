@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -43,24 +44,61 @@
         android:layout_marginTop="8dp"
         android:background="@color/scene_blue" />
 
-    <!-- the "Featured films" title  -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/featured_films"
-        android:textColor="@color/scene_blue"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
-    <!-- Movie Grid view. 3 posters per row, with a gap below the title and gaps between cells -->
-    <GridView
-        android:id="@+id/movieGrid"
+    <!-- everything below the account row scrolls down, while the header stays put.
+    height = 0dp + weight = 1 means take whatever space is left. -->
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginTop="12dp"
-        android:horizontalSpacing="8dp"
-        android:numColumns="3"
-        android:verticalSpacing="12dp" />
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- scroll view can only hold one child, so we put all sections in here-->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="16dp"
+            android:orientation="vertical">
+
+            <!-- popular row: title, posters that scroll sideways -->
+            <TextView
+                style="@style/RowTitle"
+                android:text="@string/popular" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/popularRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+
+            <!-- Now Playing row: title, posters that scroll sideways -->
+            <TextView
+                style="@style/RowTitle"
+                android:text="@string/now_playing"/>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/nowPlayingRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+
+            <!-- Upcoming row: title, posters that scroll sideways -->
+            <TextView
+                style="@style/RowTitle"
+                android:text="@string/upcoming"/>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/upcomingRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
 
 </LinearLayout>

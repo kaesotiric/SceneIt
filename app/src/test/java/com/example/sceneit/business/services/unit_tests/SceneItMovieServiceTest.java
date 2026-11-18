@@ -32,7 +32,7 @@ public class SceneItMovieServiceTest {
         movieDB = new MoviePersistenceStub(tagDB, actorDB, directorDB);
 
         // Initialize MovieService with its dependencies
-        movieService = new MovieService(movieDB, tagDB, actorDB, directorDB);
+        movieService = new MovieService(movieDB);
     }
 
     @Test
