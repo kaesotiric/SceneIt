@@ -1,9 +1,8 @@
-package com.example.sceneit.business.domain.validators.unit_tests;
+package com.example.sceneit.business.domain.validators;
 
 import static org.junit.Assert.*;
 
 import com.example.sceneit.business.domain.AccountValidationException;
-import com.example.sceneit.business.domain.validators.AccountValidators;
 
 import org.junit.Test;
 

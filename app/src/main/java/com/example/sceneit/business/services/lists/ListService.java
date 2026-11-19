@@ -54,13 +54,17 @@ public class ListService {
     public void deleteCustomList(long listId){
 
         requireLoginAndIsOwnerOfList(listId);
-
         ListType listType = movieListPersistence.getListTypeByListId(listId);
 
         if(listType != ListType.CUSTOM){
             // AuthorizationException since default lists are controlled by the system, users do not have the same authority as the system
             throw new AuthorizationException("Target list is not a custom list, so current user do not have permission to delete the list");
         }
+
+        //Need to remove all movies from the list as well
+        List<Long> moviesInList = getMovieIdsByListId(listId);
+        for(int i = 0; i < moviesInList.size(); i++)
+            removeMovieFromList(listId, moviesInList.get(i));
 
         movieListPersistence.deleteList(listId);
     }

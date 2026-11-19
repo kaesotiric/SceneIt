@@ -3,15 +3,17 @@ package com.example.sceneit.business.services.integration_tests;
 import static androidx.test.core.app.ApplicationProvider.getApplicationContext;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.*;
 
 import android.content.Context;
+
 import com.example.sceneit.business.domain.AccountValidationException;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.security.PasswordEncoder;
+import com.example.sceneit.business.services.account.AccountNotFoundException;
 import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.exceptions.AuthenticationException;
@@ -20,23 +22,19 @@ import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
 import com.example.sceneit.business.services.account.dto.LoginRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.AccountPersistenceReal;
+import com.example.sceneit.persistence.MovieListPersistenceReal;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
-import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.Mock;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 @RunWith(AndroidJUnit4.class)
 public class AccountServiceTest
 {
-    //We don't need the actual functionality of list service
-    //Not sure about other classes, but it didn't really work when I tried mocking them
-    @Mock
     private ListService listService;
     private AccountPersistence accountPersistence;
     private AccountService accountService;
@@ -54,27 +52,24 @@ public class AccountServiceTest
 
         passwordEncoder = new PasswordEncoder();
         sessionManager = new SessionManager();
-        listService = mock(ListService.class);
         accountPersistence = new AccountPersistenceReal(context);
-        movieListPersistence = new MovieListPersistenceStub(); //TODO: Change to Mock when the method is fixed
+        movieListPersistence = new MovieListPersistenceReal(context);
+        listService = new ListService(movieListPersistence, sessionManager);
         accountService = new AccountService(accountPersistence, passwordEncoder, sessionManager, listService);
     }
 
-    //TODO: Something is up with movieListPersistence and createList()
-    //So we need to change that later, but this test won't work for now
-    //I'll come back later but may need help understanding the issue. I think it's the database
-//    @Test
-//    public void createAccount_shouldSuccessAndReturnCorrectInfo(){
-//        CreateAccountRequest createAccountRequest = new CreateAccountRequest("username", "nickname", "password123");
-//
-//        AccountInfo accountInfo = accountService.createAccount(createAccountRequest);
-//
-//        assertTrue(accountInfo.getId() > 0);
-//        assertEquals(createAccountRequest.getUsername(), accountInfo.getUsername());
-//        assertEquals(createAccountRequest.getNickname(), accountInfo.getNickname());
-//        assertEquals(sessionManager.getCurrentAccount().getId(), accountInfo.getId());
-//        assertEquals(3, listService.getListsByAccount(accountInfo.getId()).size()); // watched, favourites, wishlist
-//    }
+    @Test
+    public void createAccount_shouldSuccessAndReturnCorrectInfo(){
+        CreateAccountRequest createAccountRequest = new CreateAccountRequest("username", "nickname", "password123");
+
+        AccountInfo accountInfo = accountService.createAccount(createAccountRequest);
+
+        assertTrue(accountInfo.getId() > 0);
+        assertEquals(createAccountRequest.getUsername(), accountInfo.getUsername());
+        assertEquals(createAccountRequest.getNickname(), accountInfo.getNickname());
+        assertEquals(sessionManager.getCurrentAccount().getId(), accountInfo.getId());
+        assertEquals(3, listService.getListsByAccountId(accountInfo.getId()).size()); // watched, favourites, wishlist
+    }
 
     @Test
     public void createAccount_shouldThrowAccountValidationException_whenUsernameEmpty(){
@@ -133,7 +128,6 @@ public class AccountServiceTest
     @Test
     public void login_shouldSuccessAndReturnCorrectInfo(){
         CreateAccountRequest createAccountRequest = new CreateAccountRequest("username", "nickname", "password123");
-        doNothing().when(listService).createMainLists(1L); //Need to mock list service
         AccountInfo expectedAccountInfo = accountService.createAccount(createAccountRequest);
         accountService.logout(); // log out first to test for login's session behavior
         LoginRequest loginRequest = new LoginRequest(expectedAccountInfo.getUsername(), createAccountRequest.getPasswordRaw());
@@ -176,7 +170,6 @@ public class AccountServiceTest
     @Test
     public void login_shouldThrowAuthenticationException_whenPasswordIncorrect(){
         CreateAccountRequest createAccountRequest = new CreateAccountRequest("username", "nickname", "password123");
-        doNothing().when(listService).createMainLists(1L); //Need to mock list service
         accountService.createAccount(createAccountRequest);
         accountService.logout();
         LoginRequest loginRequest = new LoginRequest(createAccountRequest.getUsername(), "thisIsTheWrongPassword");
@@ -187,10 +180,28 @@ public class AccountServiceTest
     @Test
     public void logout_shouldSuccess(){
         CreateAccountRequest createAccountRequest = new CreateAccountRequest("username", "nickname", "password123");
-        doNothing().when(listService).createMainLists(1L); //Need to mock list service
         accountService.createAccount(createAccountRequest);
         accountService.logout();
 
         assertNull(sessionManager.getCurrentAccount());
+    }
+
+    @Test
+    public void accountInfoById_shouldReturnCorrectInfo()
+    {
+        CreateAccountRequest createAccountRequest = new CreateAccountRequest("username", "nickname", "password123");
+        accountService.createAccount(createAccountRequest);
+        AccountInfo info = accountService.getAccountInfoById(1L);
+
+        assertNotNull(info);
+        assertEquals(1L, info.getId());
+        assertEquals("username", info.getUsername());
+        assertEquals("nickname", info.getNickname());
+    }
+
+    @Test
+    public void accountInfoById_invalidId_shouldThrowError_AccountNotFoundException()
+    {
+        assertThrows(AccountNotFoundException.class, () -> accountService.getAccountInfoById(-1L));
     }
 }
