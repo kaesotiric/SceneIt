@@ -42,5 +42,4 @@ public class TmdbMovieFetcher {
         MovieResultsPage results = api.getSearch().searchMovie(title, false, LANGUAGE, null, page, REGION, null);
         return results.getResults();
     }
-
 }

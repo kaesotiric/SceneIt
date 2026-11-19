@@ -3,6 +3,7 @@ package com.example.sceneit.business.services.unit_tests;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -75,6 +76,8 @@ public class MovieSearchServiceTest {
 
         //Check return
         assertNotNull(results);
+        assertTrue(results.size() <= limit);
+
         MoviePreview movie = results.get(0);
         assertEquals(title, movie.getTitle());
         assertEquals(rating, movie.getRating());
