@@ -1,4 +1,4 @@
-package com.example.sceneit.business.domain.validators.unit_tests;
+package com.example.sceneit.business.domain.validators;
 
 import org.junit.Test;
 
@@ -6,7 +6,6 @@ import static org.junit.Assert.*;
 
 import com.example.sceneit.business.domain.ListNameValidationException;
 import com.example.sceneit.business.domain.entities.ListType;
-import com.example.sceneit.business.domain.validators.ListNameValidators;
 
 public class ListNameValidatorsTest {
 
