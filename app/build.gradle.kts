@@ -54,6 +54,9 @@ android {
         unitTests {
             isIncludeAndroidResources = true
         }
+        unitTests.all {
+            it.jvmArgs("-noverify") //Needed to run with coverage because of Robolectric (Known bug)
+        }
     }
 }
 

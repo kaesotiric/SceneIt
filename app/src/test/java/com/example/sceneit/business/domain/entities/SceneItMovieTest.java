@@ -1,12 +1,10 @@
-package com.example.sceneit.business.domain.entities.unit_tests;
+package com.example.sceneit.business.domain.entities;
 
 import org.junit.Test;
 
 import java.time.Duration;
 
 import static org.junit.Assert.*;
-
-import com.example.sceneit.business.domain.entities.SceneItMovie;
 
 public class SceneItMovieTest {
 
