@@ -72,7 +72,8 @@ public class ListServiceTest {
 
         when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
 
-        assertThrows(AuthenticationException.class, () -> listService.createCustomList("LongLongLongList"));
+        AuthenticationException e = assertThrows(AuthenticationException.class, () -> listService.createCustomList("LongLongLongList"));
+
     }
 
     @Test

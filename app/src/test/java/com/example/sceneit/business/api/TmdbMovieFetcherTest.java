@@ -25,36 +25,29 @@ public class TmdbMovieFetcherTest
     }
 
     @Test
-    public void fetchMovieByID_shouldReturnCorrect()
-    {
-        try
-        {
+    public void fetchMovieByID_shouldReturnCorrect() {
+        try {
             MovieDb movie = fetcher.fetchMovieById(957); //Should be Spaceballs
             assertNotNull(movie);
             assertEquals("Spaceballs", movie.getTitle());
             assertEquals(957, movie.getId());
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
 
     @Test
-    public void fetchMovieByID_shouldThrowError_movieNotFound()
-    {
+    public void fetchMovieByID_shouldThrowError_movieNotFound() {
         assertThrows(TmdbException.class, () -> fetcher.fetchMovieById(-999));
     }
 
     @Test
-    public void getPopularMovies_returnsNotNull()
-    {
-        try
-        {
+    public void getPopularMovies_returnsNotNull() {
+        try {
             assertNotNull(fetcher.fetchPopularMovies(1)); //Make sure the list is non-null
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
@@ -62,12 +55,10 @@ public class TmdbMovieFetcherTest
     @Test
     public void getUpcomingMovies_returnsNotNull()
     {
-        try
-        {
+        try {
             assertNotNull(fetcher.fetchUpcomingMovies(1)); //Make sure the list is non-null
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
@@ -75,12 +66,10 @@ public class TmdbMovieFetcherTest
     @Test
     public void getNowPlayingMovies_returnsNotNull()
     {
-        try
-        {
+        try {
             assertNotNull(fetcher.fetchNowPlayingMovies(1)); //Make sure the list is non-null
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }

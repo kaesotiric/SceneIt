@@ -1,10 +1,8 @@
-package com.example.sceneit.business.security.unit_tests;
+package com.example.sceneit.business.security;
 
 import org.junit.Test;
 
 import static org.junit.Assert.*;
-
-import com.example.sceneit.business.security.PasswordEncoder;
 
 import java.util.Base64;
 

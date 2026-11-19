@@ -1,10 +1,8 @@
-package com.example.sceneit.business.domain.entities.unit_tests;
+package com.example.sceneit.business.domain.entities;
 
 import org.junit.Test;
 
 import static org.junit.Assert.*;
-
-import com.example.sceneit.business.domain.entities.MovieTag;
 
 
 public class SceneItMovieTagTest {

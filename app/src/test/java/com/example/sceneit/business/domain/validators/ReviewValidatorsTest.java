@@ -1,7 +1,6 @@
-package com.example.sceneit.business.domain.validators.unit_tests;
+package com.example.sceneit.business.domain.validators;
 
 import com.example.sceneit.business.domain.ReviewValidationException;
-import com.example.sceneit.business.domain.validators.ReviewValidators;
 
 import org.junit.Test;
 

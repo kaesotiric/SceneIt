@@ -26,54 +26,57 @@ import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 
 public class TmdbMovieConverterTest
 {
-    private TmdbMovieConverter converter;
     private TmdbMovieFetcher fetcher;
+    private TmdbMovieConverter converter;
 
     @Before
-    public void setup()
-    {
+    public void setup() {
         TmdbApi api = new TmdbApi(BuildConfig.TMDB_READ_TOKEN);
         fetcher = new TmdbMovieFetcher(api); //Needed to get TMDB movies to our SceneIt Movies
         converter = new TmdbMovieConverter();
     }
 
     @Test
-    public void convertToMovie_shouldReturnCorrectInfo()
-    {
-        try
-        {
+    public void convertToMovie_shouldReturnCorrectInfo() {
+        try {
             MovieDb testMovie = fetcher.fetchMovieById(550); //Get the movie. 550 is Fight Club
             SceneItMovie movie = converter.convertToMovie(testMovie, 1); //Not the correct director ID, but we don't care for this test
             assertNotNull(movie);
             assertEquals("Fight Club", movie.getTitle());
             assertEquals(550, movie.getMovieId());
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
 
     @Test
-    public void convertToMovie_shouldThrowError_nullPointerException()
-    {
-        try
-        {
+    public void convertToMovie_shouldThrowError_nullPointerException() {
+        try {
             MovieDb testMovie = fetcher.fetchMovieById(-1); //Get an invalid movie
 
             assertThrows(NullPointerException.class, () -> converter.convertToMovie(testMovie, 1L));
+            assertThrows(NullPointerException.class, () -> converter.convertToMovie(null, 1L));
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
 
     @Test
-    public void convertToMoviePrev_shouldReturnCorrectInfo()
-    {
-        try
-        {
+    public void convertToMovie_invalidDirector_shouldThrowError_nullPointerException() {
+        try {
+            MovieDb testMovie = fetcher.fetchMovieById(550);
+            assertThrows(NullPointerException.class, () -> converter.convertToMovie(testMovie, -1L));
+        }
+        catch(TmdbException e) {
+            e.getMessage();
+        }
+    }
+
+    @Test
+    public void convertToMoviePrev_shouldReturnCorrectInfo() {
+        try {
             List<Movie> testMovies = fetcher.fetchNowPlayingMovies(1);
             List<MoviePreview> movies = converter.convertToMoviePreviews(testMovies);
             assertNotNull(movies);
@@ -81,17 +84,19 @@ public class TmdbMovieConverterTest
             String movieTitle1 = testMovies.get(0).getTitle();
             assertEquals(movieTitle1, movies.get(0).getTitle());
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
 
     @Test
-    public void convertToDirectors_shouldReturnCorrect_forSingleDirector()
-    {
-        try
-        {
+    public void convertToMoviePrev_shouldThrowError_nullPointerException() {
+            assertThrows(NullPointerException.class, () -> converter.convertToMoviePrev(null));
+    }
+
+    @Test
+    public void convertToDirectors_shouldReturnCorrect_forSingleDirector() {
+        try {
             //550 is Fight Club, directed by the great David Fincher
             MovieDb testMovie = fetcher.fetchMovieById(550);
             List<Director> directors = converter.convertToDirectors(testMovie);
@@ -102,17 +107,14 @@ public class TmdbMovieConverterTest
             assertEquals(directors.get(0).getDirectorName(), director.getDirectorName());
             assertEquals(directors.get(0).getDirectorId(), director.getDirectorId());
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
 
     @Test
-    public void convertToDirectors_shouldReturnCorrect_forMultipleDirectors()
-    {
-        try
-        {
+    public void convertToDirectors_shouldReturnCorrect_forMultipleDirectors() {
+        try {
             //603 is The Matrix
             //Which has two directors! Want to make sure that we get BOTH
             MovieDb testMovie = fetcher.fetchMovieById(603);
@@ -128,31 +130,26 @@ public class TmdbMovieConverterTest
             assertEquals(directors.get(1).getDirectorName(), director1.getDirectorName());
             assertEquals(directors.get(1).getDirectorId(), director1.getDirectorId());
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
 
     @Test
-    public void convertToDirectors_shouldThrowError_NullPointerException()
-    {
-        try
-        {
+    public void convertToDirectors_shouldThrowError_NullPointerException() {
+        try {
             MovieDb testMovie = fetcher.fetchMovieById(-1);
             assertThrows(NullPointerException.class, () -> converter.convertToDirectors(testMovie));
+            assertThrows(NullPointerException.class, () -> converter.convertToDirectors(null));
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
 
     @Test
-    public void convertToMovieTags_shouldReturnCorrect()
-    {
-        try
-        {
+    public void convertToMovieTags_shouldReturnCorrect() {
+        try {
             MovieDb testMovie = fetcher.fetchMovieById(550);
             List<MovieTag> movieTags = converter.convertToMovieTags(testMovie);
             assertNotNull(movieTags);
@@ -160,32 +157,27 @@ public class TmdbMovieConverterTest
             assertEquals("Drama", movieTags.get(0).getGenre());
             assertEquals("Thriller", movieTags.get(1).getGenre());
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
 
     @Test
-    public void convertToMovieTags_shouldThrowError_NullPointerException()
-    {
-        try
-        {
+    public void convertToMovieTags_shouldThrowError_NullPointerException() {
+        try {
             MovieDb testMovie = fetcher.fetchMovieById(-1); //Get an invalid movie
 
             assertThrows(NullPointerException.class, () -> converter.convertToMovieTags(testMovie));
+            assertThrows(NullPointerException.class, () -> converter.convertToMovieTags(null));
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
 
     @Test
-    public void convertToActors_shouldReturnCorrect()
-    {
-        try
-        {
+    public void convertToActors_shouldReturnCorrect() {
+        try {
             MovieDb testMovie = fetcher.fetchMovieById(550);
             List<Actor> actors = converter.convertToActors(testMovie);
             assertNotNull(actors);
@@ -196,23 +188,20 @@ public class TmdbMovieConverterTest
             assertEquals("Helena Bonham Carter", actors.get(2).getName());
             assertEquals("Meat Loaf", actors.get(3).getName());
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
 
     @Test
-    public void convertToActors_shouldThrowError_NullPointerException()
-    {
-        try
-        {
+    public void convertToActors_shouldThrowError_NullPointerException() {
+        try {
             MovieDb testMovie = fetcher.fetchMovieById(-1); //Get an invalid movie
 
             assertThrows(NullPointerException.class, () -> converter.convertToActors(testMovie));
+            assertThrows(NullPointerException.class, () -> converter.convertToActors(null));
         }
-        catch(TmdbException e)
-        {
+        catch(TmdbException e) {
             e.getMessage();
         }
     }
