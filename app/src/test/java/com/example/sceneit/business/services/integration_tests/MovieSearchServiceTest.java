@@ -25,6 +25,7 @@ import java.util.List;
 import uk.co.conoregan.themoviedbapi.TmdbApi;
 import uk.co.conoregan.themoviedbapi.model.movies.MovieDb;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
+import com.example.sceneit.BuildConfig;
 
 public class MovieSearchServiceTest {
 
@@ -34,7 +35,7 @@ public class MovieSearchServiceTest {
 
     @Before
     public void setup(){
-        String KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJlMzdmZTk5YmE0YmVlYWY0NDY0NjNhMTMyYjIzYzQwNSIsIm5iZiI6MTc5MzgwNTgwMi4yNDQsInN1YiI6IjZhZWI0ZGVhMWEwYjI3ZWEzOWFhM2EzMyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.14P1MkxmyI4vZ89_xo7LOsDKMZotyZ59Uncwgp2IgRM";
+        String KEY = BuildConfig.TMDB_READ_TOKEN;
         TmdbMovieFetcher fetcher = new TmdbMovieFetcher(new TmdbApi(KEY));
         TmdbMovieConverter converter = new TmdbMovieConverter();
         MovieDiscoveryPersistence movieDiscoveryPersistence = new TmdbMovieDiscoveryPersistence(fetcher, converter);
@@ -109,7 +110,7 @@ public class MovieSearchServiceTest {
         assertEquals("James Bond", results.get(0).getTitle());
     }
     @Test
-    public void searchMovies_shouldReturnEmptyWhenOnlyALaterWordMatches() {
+    public void searchMovies_shouldMatchAnyOtherWord() {
         MovieDiscoveryPersistence discovery = mock(MovieDiscoveryPersistence.class);
         MoviePreview movie = mock(MoviePreview.class);
         when(movie.getTitle()).thenReturn("The Dark Knight");
@@ -118,7 +119,6 @@ public class MovieSearchServiceTest {
 
         MovieSearchService service = new MovieSearchService(discovery);
         List<MoviePreview> results = service.searchMovies("knight", 1, 10);
-
-        assertEquals(0, results.size());
+        assertEquals(1, results.size());
     }
 }
