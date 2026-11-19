@@ -56,7 +56,7 @@ public class MovieGridActivity extends AppCompatActivity {
                     showRow(R.id.upcomingRow, upcoming);
                 });
             } catch (RuntimeException e){
-                // no internet or a bad token. tells the user insteaad of craching the app.
+                // no internet or a bad token. tells the user instead of crashing the app.
                 runOnUiThread(() ->
                         Toast.makeText(this, R.string.movies_load_error, Toast.LENGTH_LONG).show());
             }

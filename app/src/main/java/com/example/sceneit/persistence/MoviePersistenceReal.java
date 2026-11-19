@@ -118,12 +118,6 @@ public class MoviePersistenceReal implements MoviePersistence
         }
     }
 
-
-    public List<SceneItMovie> getAllMovies() {
-        return null;
-    }
-
-
     public SceneItMovie getMovieById(long movieId)
     {
         SceneItMovie movie = null;

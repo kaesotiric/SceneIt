@@ -36,7 +36,7 @@
     <string name="edit_review">Edit</string>
     <string name="delete_review">Delete</string>
     <string name="review_edited_format">(Edited %1$s)</string>
-    <string name="review_deleted">Review deleted</string>
+    <string name="review_deleted">Review deleted!</string>
     <string name="review_delete_error">Something went wrong deleting the review.</string>
     <string name="review_sign_in">Sign in to make a review!</string>
 
