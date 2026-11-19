@@ -90,7 +90,6 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                 "FROM reviews r " +
                 "INNER JOIN accounts a ON r.accountID = a.id " +
                 "WHERE r.movieID = ?;";
-        ;
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
