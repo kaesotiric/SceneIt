@@ -18,7 +18,7 @@ public class MovieSearchService {
         this.discoveryPersistence = Objects.requireNonNull(discoveryPersistence);
     }
 
-    // Searches movies and sorts by title word prefix
+    // Searches movies and ignore case for NOW LOL
     public List<MoviePreview> searchMovies(String title, int page, int limit) {
         if (page < 1 || limit < 1) {
             throw new IllegalArgumentException("Page and limit must be at least 1");
@@ -45,18 +45,23 @@ public class MovieSearchService {
         return new ArrayList<>(results.subList(0, end));
     }
 
-    // Checks whether the search words match the beginning of title words
+    // This would allow it so match start at any word and not just the beginning
     private boolean matchesWordPrefixes(String title, String query) {
         String[] titleWords = title.split("\\s+");
         String[] searchWords = query.split("\\s+");
-        boolean matches = searchWords.length <= titleWords.length;
+        boolean matches = false;
+        // Check pos with enough words left to match the whole query
+        int lastStart = titleWords.length - searchWords.length;
 
         // Checks each word till a mismatch is found
-        for (int i = 0; i < searchWords.length && matches; i++) {
-            if (!titleWords[i].startsWith(searchWords[i])) {
-                matches = false;
+        for (int start = 0; start <= lastStart && !matches; start++) {
+            int i = 0;
+            while(i < searchWords.length && titleWords[start+i].startsWith(searchWords[i])){
+                i++;
             }
+            matches = i == searchWords.length;
         }
         return matches;
     }
+
 }
