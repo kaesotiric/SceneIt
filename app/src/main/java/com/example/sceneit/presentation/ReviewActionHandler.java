@@ -26,8 +26,8 @@ public class ReviewActionHandler implements ReviewAdapter.OnReviewActionListener
     @Override
     public void onEditReview(ReviewInfo review) {
         Intent intent = new Intent(context, CreateReviewActivity.class);
-        intent.putExtra(CreateReviewActivity.EXTRA_MOVIE_ID, CreateReviewActivity.EXTRA_REVIEW_ID);
-        intent.putExtra("reviewId", review.getId());
+        intent.putExtra(CreateReviewActivity.EXTRA_MOVIE_ID, MovieDetailsActivity.EXTRA_MOVIE_ID);
+        intent.putExtra(CreateReviewActivity.EXTRA_REVIEW_ID, review.getId());
         context.startActivity(intent);
     }
 
