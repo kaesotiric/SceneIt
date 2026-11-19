@@ -62,13 +62,13 @@ public class MovieDetailsReviews {
             reviewButton.setText(R.string.review_button);
             reviewButton.setOnClickListener(v -> {
                 Intent intent = new Intent(activity, CreateReviewActivity.class);
-                intent.putExtra(CreateReviewActivity.EXTRA_MOVIE_ID, MovieDetailsActivity.EXTRA_MOVIE_ID);
+                intent.putExtra(CreateReviewActivity.EXTRA_MOVIE_ID, movieId);
                 activity.startActivity(intent);
             });
         }
 
         ReviewAdapter.OnReviewActionListener listener = new ReviewActionHandler(
-                activity, reviewService, this::loadReviews, activity
+                activity, movieId, reviewService, this::loadReviews, activity
         );
         ReviewAdapter adapter = new ReviewAdapter(activity, reviews, currentAccount, listener);
 
