@@ -6,6 +6,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.RatingBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -92,6 +93,11 @@ public class CreateReviewActivity extends AppCompatActivity {
             } catch (AuthenticationException | AuthorizationException e) {
                 reviewError.setText(e.getMessage());
                 reviewError.setVisibility(View.VISIBLE);
+            } catch (RuntimeException e) {
+                runOnUiThread(() -> {
+                    Toast.makeText(this, R.string.review_submit_error, Toast.LENGTH_LONG).show();
+                    finish();
+                });
             }
         });
     }

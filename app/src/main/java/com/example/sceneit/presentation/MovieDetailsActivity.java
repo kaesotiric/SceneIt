@@ -98,7 +98,14 @@ public class MovieDetailsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        movieDetailsReviews.loadReviews();
+        try {
+            movieDetailsReviews.loadReviews();
+        } catch (RuntimeException e) {
+            runOnUiThread(() -> {
+                Toast.makeText(this, R.string.review_load_error, Toast.LENGTH_LONG).show();
+                finish();
+            });
+        }
     }
 
 }
