@@ -10,8 +10,6 @@ import java.util.List;
 //TODO: Left the other methods commented for now as I try to figure out what I'm gonna do with them
 public interface MoviePersistence {
 
-//    List<SceneItMovie> getAllMovies();
-
     SceneItMovie getMovieById(long movieId);
 
 //    List<Movie> getByGenres(String genre);

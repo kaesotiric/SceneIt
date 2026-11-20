@@ -24,6 +24,8 @@ public class MovieDetailsActivity extends AppCompatActivity {
     public static final String EXTRA_MOVIE_ID = "movieId";
     public static final String EXTRA_POSTER_URL = "posterUrl";
 
+    MovieDetailsReviews movieDetailsReviews;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -31,6 +33,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
         // read the movie id the grid sent, -1 if it is missing
         long movieId = getIntent().getLongExtra(EXTRA_MOVIE_ID, -1);
+        movieDetailsReviews = new MovieDetailsReviews(this, movieId);
 
         // the poster url came with the tapped card, so glide can start loading it right away
         ImageView poster = findViewById(R.id.detailsPoster);
@@ -91,4 +94,18 @@ public class MovieDetailsActivity extends AppCompatActivity {
         TextView castText = findViewById(R.id.detailsCast);
         castText.setText(cast);
     }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        try {
+            movieDetailsReviews.loadReviews();
+        } catch (RuntimeException e) {
+            runOnUiThread(() -> {
+                Toast.makeText(this, R.string.review_load_error, Toast.LENGTH_LONG).show();
+                finish();
+            });
+        }
+    }
+
 }

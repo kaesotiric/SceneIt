@@ -97,10 +97,6 @@ public class MoviePersistenceStub implements MoviePersistence {
         return null; // Change to NoMovieFoundException error later
     }
 
-//    public List<SceneItMovie> getAllMovies() {
-//        return new ArrayList<>(sceneItMovies); // Returns a copy
-//    }
-
     // Retrieves all genres associated with a specific movie ID
     public List<MovieTag> getGenreByMovieId(long movieId) {
         List<MovieTag> results = new ArrayList<>();

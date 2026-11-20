@@ -5,17 +5,21 @@ import android.content.Context;
 import com.example.sceneit.BuildConfig;
 import com.example.sceneit.business.security.PasswordEncoder;
 import com.example.sceneit.business.services.HomeDiscoveryService;
+import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.business.services.account.AccountService;
-import com.example.sceneit.business.services.lists.ListService;
+import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.AccountPersistenceReal;
+import com.example.sceneit.persistence.ReviewPersistenceReal;
 import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
 import com.example.sceneit.persistence.tmdbAPI.TmdbAndroidHttpClient;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
+
+import java.time.Clock;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
 
@@ -25,6 +29,7 @@ public class Services {
     private static SessionManager sessionManager = null;
     private static AccountService accountService = null;
     private static HomeDiscoveryService homeDiscoveryService = null;
+    private static ReviewService reviewService = null;
 
     //creates the service the first time, then hands it to every screen the same one
     public static synchronized MovieService getMovieService() {
@@ -66,5 +71,13 @@ public class Services {
     //a helper that builds the tmdb fetcher with our android http client, since the library's default one crashes on android
     private static TmdbMovieFetcher createTmdbFetcher() {
         return new TmdbMovieFetcher(new TmdbApi(new TmdbAndroidHttpClient(BuildConfig.TMDB_READ_TOKEN)));
+    }
+
+    public static synchronized ReviewService getReviewService(Context context){
+        if(reviewService == null){
+            getAccountService(context);
+            reviewService = new ReviewService(new ReviewPersistenceReal(context.getApplicationContext()), Clock.systemDefaultZone(), getSessionManager());
+        }
+        return reviewService;
     }
 }

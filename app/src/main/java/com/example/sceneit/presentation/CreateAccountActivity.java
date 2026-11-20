@@ -45,10 +45,8 @@ public class CreateAccountActivity extends AppCompatActivity {
                 Services.getAccountService(getApplicationContext()).createAccount(
                         new CreateAccountRequest(username, nickname, password));
 
-                //go back to the movie grid screen, closing this sign in and create account screens on the way
-                Intent toGrid = new Intent(this, MovieGridActivity.class);
-                toGrid.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(toGrid);
+                //goes back to signInActivity which goes back to the screen the user was on
+                finish();
 
             }catch (AccountValidationException e){
                 // if a rule was broken, display the message on the box that broke it
