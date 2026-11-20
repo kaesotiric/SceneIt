@@ -13,17 +13,31 @@ and implementation of the domain model entities.
 | nickname     | String | the user(account)'s nickname  | TEXT NOT NULL            |
 | passwordHash | String | the account's hashed password | TEXT NOT NULL            |
 
-## Movie
+## SceneItMovie
 
-| field       | type     | description                      | database suggestion      |
-|-------------|----------|----------------------------------|--------------------------|
-| id          | long     | the sceneItMovie's unique id            | INTEGER PK AUTOINCREMENT |
-| title       | String   | the sceneItMovie's title                | TEXT NOT NULL            |
-| directorId  | long     | the sceneItMovie's director's id        | INTEGER NOT NULL         |
-| duration    | Duration | the sceneItMovie's duration, in seconds | INTEGER NOT NULL         |
-| plotSummary | String   | the sceneItMovie's plot summary         | TEXT NOT NULL            |
+| field       | type     | description                         |
+|-------------|----------|-------------------------------------|
+| movieId     | long     | unique id for each movie            |
+| title       | String   | title of each movie                 |
+| directorId  | long     | the id of the movie's main director |
+| duration    | Duration | duration of the movie               |
+| plotSummary | String   | the plot summary of the movie       |
 
-- sceneItMovie shouldn't store castList or tagList, otherwise that's violating 1NF for database; we should use another table to store their relationships and query for that when needed
+- Business movie entity.
+- This won't be stored in our database, since we are getting movie information through TMDb api.
+
+## MoviePreview
+
+| field     | type   | description                                                           |
+|-----------|--------|-----------------------------------------------------------------------|
+| movieId   | long   | unique id for each movie                                              |
+| tiitle    | String | title of each movie                                                   |
+| overview  | String | the overview of each movie                                            |
+| posterUrl | String | the url to the poster, need to fetch the eact picture when displaying |
+| rating    | Double | the TMDb rating of each movie                                         |
+
+- Preview version of each movie.
+- This won't be stored in our database, since we are getting movie information through TMDb api.
 
 ## Actor
 
@@ -52,7 +66,7 @@ and implementation of the domain model entities.
 |-----------|---------|---------------------------------------------|--------------------------|
 | id        | long    | the review's unique id                      | INTEGER PK AUTOINCREMENT |
 | accountId | long    | the reviewer's account id                   | INTEGER NOT NULL         |
-| movieId   | long    | the id of the sceneItMovie being reviewed          | INTEGER NOT NULL         |
+| movieId   | long    | the id of the sceneItMovie being reviewed   | INTEGER NOT NULL         |
 | createdAt | Instant | the instant when the review is created      | INTEGER NOT NULL         |
 | updatedAt | Instant | the instant when the review is last updated | INTEGER NOT NULL         |
 | rating    | int     | the review's rating, ranged from 1 to 5     | INTEGER NOT NULL         |
@@ -60,8 +74,20 @@ and implementation of the domain model entities.
 
 ## UserList
 
-| field     | type   | description                 | database suggestion      |
-|-----------|--------|-----------------------------|--------------------------|
-| listId    | long   | the list's unique id        | INTEGER PK AUTOINCREMENT |
-| accountId | long   | the list owner's account id | INTEGER NOT NULL         |
-| listName  | String | the list's name             | TEXT NOT NULL            |
+| field     | type     | description                 | database suggestion      |
+|-----------|----------|-----------------------------|--------------------------|
+| listId    | long     | the list's unique id        | INTEGER PK AUTOINCREMENT |
+| accountId | long     | the list owner's account id | INTEGER NOT NULL         |
+| listName  | String   | the list's name             | TEXT NOT NULL            |
+| listType  | ListType | the list's type             | TEXT NOT NULL            |
+
+- for ListType see below
+
+### ListType
+
+| field       | type   | description                          |
+|-------------|--------|--------------------------------------|
+| defaultName | String | the default name of the type of list |
+
+- Enumeration that represents all possible types of lists, for now including CUSTOM, FAVOURITES, WISHLIST, and WATCHED. 
+- This won't stored in our database as a separate table, when reading and writing to database we will store it as text and do the type conversion in code.
