@@ -42,7 +42,7 @@ public class MovieGridActivity extends AppCompatActivity {
                     searchView.clearFocus();
 
                     Intent intent = new Intent(MovieGridActivity.this, MovieSearchActivity.class);
-                    intent.putExtra("searchQuery", query.trim());
+                    intent.putExtra(MovieSearchActivity.EXTRA_QUERY, query.trim());
                     startActivity(intent);
                 }
                 return true;

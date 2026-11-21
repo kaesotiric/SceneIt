@@ -11,7 +11,6 @@ import android.widget.Toast;
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
 import com.example.sceneit.business.domain.entities.MoviePreview;
-import com.example.sceneit.business.services.search.MovieRetrievalServiceException;
 import com.example.sceneit.business.services.search.MovieSearchService;
 
 import java.util.ArrayList;
@@ -21,11 +20,12 @@ import java.util.concurrent.Executors;
 
 
 public class MovieSearchActivity extends Activity {
-
+    public static final String EXTRA_QUERY = "searchQuery";
     private MovieSearchService movieSearchService;
     private ListView resultsList;
     private TextView searchResultsTitle;
     private final List<MoviePreview> searchResults = new ArrayList<>();
+
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
@@ -39,10 +39,10 @@ public class MovieSearchActivity extends Activity {
         movieSearchService = Services.getMovieSearchService();
 
         // Gets the search query from the movie grid
-        String query = getIntent().getStringExtra("searchQuery");
+        String query = getIntent().getStringExtra(EXTRA_QUERY);
 
         if (query != null && !query.trim().isEmpty()) {
-            searchResultsTitle.setText("Results for: " + query);
+            searchResultsTitle.setText(getString(R.string.search_results_title, query));
             searchMovies(query);
         }
         // Opens movie details when a result is clicked
@@ -56,7 +56,7 @@ public class MovieSearchActivity extends Activity {
     // Searches movies using the business service
     private void searchMovies(String query) {
         if (movieSearchService == null) {
-            Toast.makeText(this, "Search service not initialized", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this,  R.string.search_service_not_initialized, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -82,14 +82,14 @@ public class MovieSearchActivity extends Activity {
                     resultsList.setAdapter(adapter);
 
                     if (movies.isEmpty()) {
-                        searchResultsTitle.setText("No movies found for: " + query);
+                        searchResultsTitle.setText(getString(R.string.no_movies_found, query));
                     }
                 });
 
-            } catch (MovieRetrievalServiceException e) {
+            } catch (RuntimeException e) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
-                        Toast.makeText(this, "Unable to search movies, Please try again!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.movie_search_error, Toast.LENGTH_SHORT).show();
                     }
                 });
             }
