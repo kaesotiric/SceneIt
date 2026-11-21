@@ -18,20 +18,24 @@ import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
+import com.example.sceneit.business.services.search.MovieSearchService;
+import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
 
 import java.time.Clock;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
 
-// the one place that creates services and selects stub vs real persistence
+// The one place that creates services and selects stub vs real persistence
 public class Services {
     private static MovieService movieService = null;
     private static SessionManager sessionManager = null;
     private static AccountService accountService = null;
     private static HomeDiscoveryService homeDiscoveryService = null;
     private static ReviewService reviewService = null;
+    private static MovieDiscoveryPersistence discoveryPersistence = null;
+    private static MovieSearchService movieSearchService = null;
 
-    //creates the service the first time, then hands it to every screen the same one
+    // Creates the service the first time, then hands it to every screen the same one
     public static synchronized MovieService getMovieService() {
         if (movieService == null) {
             // movie details come from tmdb now instead of the stub
@@ -40,7 +44,7 @@ public class Services {
         return movieService;
     }
 
-    //one shared session, so every screen agrees on who's logged in
+    // One shared session, so every screen agrees on who's logged in
     public static synchronized SessionManager getSessionManager() {
         if (sessionManager == null) {
             sessionManager = new SessionManager();
@@ -48,18 +52,16 @@ public class Services {
         return sessionManager;
     }
 
-    // account service uses the shared session, so a login is seen by every screen
+    // Account service uses the shared session, so a login is seen by every screen
     public static synchronized AccountService getAccountService(Context context) {
         if (accountService == null) {
             PasswordEncoder passwordEncoder = new PasswordEncoder();
-            accountService = new AccountService(new AccountPersistenceReal(context.getApplicationContext()),
-                    passwordEncoder, getSessionManager(), new ListService(new MovieListPersistenceStub(),
-                    getSessionManager()));
+            accountService = new AccountService(new AccountPersistenceReal(context.getApplicationContext()), passwordEncoder, getSessionManager(), new ListService(new MovieListPersistenceStub(), getSessionManager()));
         }
         return accountService;
     }
 
-    //home screen rows from tmdb. builds the chain: token -> fetcher -> persistence -> service once.
+    // Home screen rows from tmdb. builds the chain: token -> fetcher -> persistence -> service once.
     public static synchronized HomeDiscoveryService getHomeDiscoveryService() {
         if (homeDiscoveryService == null) {
             TmdbMovieDiscoveryPersistence discovery = new TmdbMovieDiscoveryPersistence(createTmdbFetcher(), new TmdbMovieConverter());
@@ -68,16 +70,33 @@ public class Services {
         return homeDiscoveryService;
     }
 
-    //a helper that builds the tmdb fetcher with our android http client, since the library's default one crashes on android
+    // A helper that builds the tmdb fetcher with our android http client, since the library's default one crashes on android
     private static TmdbMovieFetcher createTmdbFetcher() {
         return new TmdbMovieFetcher(new TmdbApi(new TmdbAndroidHttpClient(BuildConfig.TMDB_READ_TOKEN)));
     }
 
-    public static synchronized ReviewService getReviewService(Context context){
-        if(reviewService == null){
+    public static synchronized ReviewService getReviewService(Context context) {
+        if (reviewService == null) {
             getAccountService(context);
             reviewService = new ReviewService(new ReviewPersistenceReal(context.getApplicationContext()), Clock.systemDefaultZone(), getSessionManager());
         }
         return reviewService;
     }
+
+    // Creates one discovery persistence for homepage and search
+    private static synchronized MovieDiscoveryPersistence getDiscoveryPersistence() {
+        if (discoveryPersistence == null) {
+            discoveryPersistence = new TmdbMovieDiscoveryPersistence(createTmdbFetcher(), new TmdbMovieConverter());
+        }
+        return discoveryPersistence;
+    }
+
+    // Searches movies using the tmdb api
+    public static synchronized MovieSearchService getMovieSearchService() {
+        if (movieSearchService == null) {
+            movieSearchService = new MovieSearchService(getDiscoveryPersistence());
+        }
+        return movieSearchService;
+    }
+
 }
