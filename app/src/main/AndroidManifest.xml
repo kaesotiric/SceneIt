@@ -39,6 +39,10 @@
             android:name=".presentation.CreateReviewActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".presentation.MovieSearchActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
