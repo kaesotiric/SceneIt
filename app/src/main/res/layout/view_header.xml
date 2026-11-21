@@ -1,25 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical"
-    android:layout_width="match_parent"
+    android:layout_width="wrap_content"
     android:layout_height="wrap_content">
 
-    <!--shared by every screen through <include> -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textColor="@color/scene_blue"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        />
+    <!-- Shared logo for every screen -->
 
-    <!-- the thin blue line under the app name -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="2dp"
-        android:layout_marginTop="8dp"
-        android:background="@color/scene_blue"
-        />
+    <ImageView
+        android:id="@+id/sceneitLogo"
+        android:layout_width="55dp"
+        android:layout_height="55dp"
+        android:src="@drawable/sceneit_logo"
+        android:scaleType="fitCenter"
+        android:contentDescription="SceneIt logo" />
 
 </LinearLayout>

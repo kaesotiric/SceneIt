@@ -3,6 +3,7 @@ package com.example.sceneit.presentation;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.SearchView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,9 +27,33 @@ public class MovieGridActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
+        setupSearch();
         loadRows();
     }
 
+    // Listens to the search bar and opens the search results screen
+    private void setupSearch() {
+        SearchView searchView = findViewById(R.id.searchView);
+
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                if (!query.trim().isEmpty()) {
+                    searchView.clearFocus();
+
+                    Intent intent = new Intent(MovieGridActivity.this, MovieSearchActivity.class);
+                    intent.putExtra(MovieSearchActivity.EXTRA_QUERY, query.trim());
+                    startActivity(intent);
+                }
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                return false;
+            }
+        });
+    }
 
     // android calls this everytime the grid screen comes back to the front, like after sign-in,
     // creating an account or pressing back .
@@ -101,4 +126,6 @@ public class MovieGridActivity extends AppCompatActivity {
             });
         }
     }
+
+
 }

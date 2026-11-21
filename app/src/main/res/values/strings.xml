@@ -49,4 +49,11 @@
     <string name="save_changes_button">save changes</string>
     <string name="review_error">Something went wrong with the review.</string>
     <string name="review_submit_error">Couldn\'t save your review. Check your connection.</string>
+
+    <!-- Movie search -->
+    <string name="search_results_title">Results for: %1$s</string>
+    <string name="no_movies_found">No movies found for: %1$s</string>
+    <string name="search_service_not_initialized">Search service not initialized</string>
+    <string name="movie_search_error">Unable to search movies. Please try again.</string>
+
 </resources>

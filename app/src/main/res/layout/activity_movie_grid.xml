@@ -7,7 +7,41 @@
     android:padding="16dp">
 
     <!-- pulls in view_header.xml as if it were written here -->
-    <include layout="@layout/view_header" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <include
+            layout="@layout/view_header"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+
+        <SearchView
+            android:id="@+id/searchView"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/rounded_search"
+            android:queryBackground="@null"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:queryHint="Search movies"
+            android:iconifiedByDefault="false" />
+
+    </LinearLayout>
+
+    <!-- Separator black line below SceneIt header -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="8dp"
+        android:background="#D8D8DD" />
 
     <!-- the account row: greeting on the left ( only when logged in),
     sign-in or log out button on the right -->
@@ -37,12 +71,6 @@
 
     </LinearLayout>
 
-    <!-- the thin blue line  -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="8dp"
-        android:background="@color/scene_blue" />
 
     <!-- everything below the account row scrolls down, while the header stays put.
     height = 0dp + weight = 1 means take whatever space is left. -->
