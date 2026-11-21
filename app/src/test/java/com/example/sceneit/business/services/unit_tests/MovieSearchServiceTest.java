@@ -19,6 +19,7 @@ import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class MovieSearchServiceTest {
@@ -83,5 +84,39 @@ public class MovieSearchServiceTest {
         assertEquals(rating, movie.getRating());
         assertEquals(overview, movie.getOverview());
         assertEquals(url, movie.getPosterUrl());
+    }
+
+    @Test
+    public void searchMovies_shouldMatchPartialSecondWord() {
+        MoviePreview movie = new MoviePreview(1L, "James Bond", "Overview", "example.net", 8.0);
+
+        // Setting up mock, case insensitive so doesnt matter what it receives
+        when(movieDb.searchMovies("james b", 1)).thenReturn(Collections.singletonList(movie));
+
+        // This'll run the search as if the user typed James b
+        List<MoviePreview> results = searchService.searchMovies("James b", 1, 10);
+
+        assertEquals(1, results.size());
+        assertEquals("James Bond", results.get(0).getTitle());
+
+        // Checks that the lowercase query was passed to persistence
+        verify(movieDb).searchMovies("james b", 1);
+    }
+
+    @Test
+    public void searchMovies_shouldMatchAnyOtherWord() {
+        MoviePreview movie = new MoviePreview(2L, "The Dark Knight", "Overview", "example.net", 9.0);
+
+        // Mock to return a movie containing search query
+        when(movieDb.searchMovies("knight", 1)).thenReturn(Collections.singletonList(movie));
+
+        // This'll run the search as if the user typed a word from the middle or end of the title doesnt matter
+        List<MoviePreview> results = searchService.searchMovies("knight", 1, 10);
+
+        assertEquals(1, results.size());
+        assertEquals("The Dark Knight", results.get(0).getTitle());
+
+        // Checks that the correct query was passed to persistence
+        verify(movieDb).searchMovies("knight", 1);
     }
 }
