@@ -14,8 +14,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
 import com.example.sceneit.business.domain.ListNameValidationException;
-import com.example.sceneit.business.services.MovieService;
 import com.example.sceneit.business.services.lists.ListService;
+import com.example.sceneit.business.services.movie.MovieService;
 
 import java.util.ArrayList;
 import java.util.List;
