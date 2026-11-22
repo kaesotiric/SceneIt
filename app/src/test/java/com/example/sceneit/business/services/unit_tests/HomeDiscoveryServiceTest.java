@@ -10,7 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.example.sceneit.business.domain.entities.MoviePreview;
-import com.example.sceneit.business.services.HomeDiscoveryService;
+import com.example.sceneit.business.services.movie.HomeDiscoveryService;
 import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
 
 import org.junit.Before;

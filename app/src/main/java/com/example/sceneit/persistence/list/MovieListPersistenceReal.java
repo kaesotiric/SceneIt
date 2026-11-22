@@ -1,9 +1,10 @@
-package com.example.sceneit.persistence;
+package com.example.sceneit.persistence.list;
 
 import android.content.Context;
 
 import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.UserList;
+import com.example.sceneit.persistence.PersistenceException;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
 import java.sql.Connection;

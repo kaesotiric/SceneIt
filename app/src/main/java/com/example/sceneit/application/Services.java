@@ -4,14 +4,14 @@ import android.content.Context;
 
 import com.example.sceneit.BuildConfig;
 import com.example.sceneit.business.security.PasswordEncoder;
-import com.example.sceneit.business.services.HomeDiscoveryService;
+import com.example.sceneit.business.services.movie.HomeDiscoveryService;
 import com.example.sceneit.business.services.lists.ListService;
-import com.example.sceneit.business.services.MovieService;
+import com.example.sceneit.business.services.movie.MovieService;
 import com.example.sceneit.business.services.account.AccountService;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.session.SessionManager;
-import com.example.sceneit.persistence.AccountPersistenceReal;
-import com.example.sceneit.persistence.ReviewPersistenceReal;
+import com.example.sceneit.persistence.account.AccountPersistenceReal;
+import com.example.sceneit.persistence.review.ReviewPersistenceReal;
 import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
 import com.example.sceneit.persistence.tmdbAPI.TmdbAndroidHttpClient;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;

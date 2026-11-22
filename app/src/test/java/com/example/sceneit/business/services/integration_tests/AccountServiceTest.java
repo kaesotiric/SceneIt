@@ -21,8 +21,8 @@ import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.services.account.dto.CreateAccountRequest;
 import com.example.sceneit.business.services.account.dto.LoginRequest;
 import com.example.sceneit.business.session.SessionManager;
-import com.example.sceneit.persistence.AccountPersistenceReal;
-import com.example.sceneit.persistence.MovieListPersistenceReal;
+import com.example.sceneit.persistence.account.AccountPersistenceReal;
+import com.example.sceneit.persistence.list.MovieListPersistenceReal;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 

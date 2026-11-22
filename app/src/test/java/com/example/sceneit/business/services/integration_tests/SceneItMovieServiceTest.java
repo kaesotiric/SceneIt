@@ -12,7 +12,7 @@ import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
-import com.example.sceneit.business.services.MovieService;
+import com.example.sceneit.business.services.movie.MovieService;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;

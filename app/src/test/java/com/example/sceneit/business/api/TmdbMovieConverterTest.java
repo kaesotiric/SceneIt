@@ -11,7 +11,7 @@ import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
-import com.example.sceneit.persistence.InvalidDirectorException;
+import com.example.sceneit.persistence.tmdbAPI.InvalidDirectorException;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import org.junit.Before;

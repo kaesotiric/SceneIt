@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
 import com.example.sceneit.business.domain.entities.MoviePreview;
-import com.example.sceneit.business.services.HomeDiscoveryService;
+import com.example.sceneit.business.services.movie.HomeDiscoveryService;
 import com.example.sceneit.business.dto.AccountInfo;
 
 import java.util.List;

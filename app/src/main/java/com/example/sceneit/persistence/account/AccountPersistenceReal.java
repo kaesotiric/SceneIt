@@ -1,8 +1,9 @@
-package com.example.sceneit.persistence;
+package com.example.sceneit.persistence.account;
 
 import android.content.Context;
 
 import com.example.sceneit.business.domain.entities.Account;
+import com.example.sceneit.persistence.PersistenceException;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 
 import java.sql.Connection;
