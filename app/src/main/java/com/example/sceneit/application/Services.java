@@ -4,11 +4,14 @@ import android.content.Context;
 
 import com.example.sceneit.BuildConfig;
 import com.example.sceneit.business.security.PasswordEncoder;
-import com.example.sceneit.business.services.lists.ListService;
-import com.example.sceneit.business.services.movie.MovieService;
 import com.example.sceneit.business.services.account.AccountService;
+import com.example.sceneit.business.services.lists.ListService;
+import com.example.sceneit.business.services.movie.HomeDiscoveryService;
+import com.example.sceneit.business.services.movie.MovieService;
 import com.example.sceneit.business.services.review.ReviewService;
+import com.example.sceneit.business.services.search.MovieSearchService;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
 import com.example.sceneit.persistence.reals.AccountPersistenceReal;
 import com.example.sceneit.persistence.reals.ReviewPersistenceReal;
 import com.example.sceneit.persistence.stubs.MovieListPersistenceStub;
@@ -17,9 +20,6 @@ import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
-import com.example.sceneit.business.services.search.MovieSearchService;
-import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
-import com.example.sceneit.business.services.movie.HomeDiscoveryService;
 
 import java.time.Clock;
 
