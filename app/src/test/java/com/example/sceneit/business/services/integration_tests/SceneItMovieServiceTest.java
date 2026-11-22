@@ -5,9 +5,6 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
-//Re-import when we figure out why it doesn't work
-//import com.example.sceneit.BuildConfig;
-
 import com.example.sceneit.BuildConfig;
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
@@ -25,17 +22,13 @@ import java.util.List;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
 
-public class
-SceneItMovieServiceTest
-{
+public class SceneItMovieServiceTest {
     private MovieService movieService;
 
     @Before
     public void setup()
     {
-        //Set up our TMDB API service stuff
-        //NOTE: For whatever reason BuildConfig doesn't work for this?? Using the key directly for now
-        //But I have no clue how to fix otherwise
+
         String API_KEY = BuildConfig.TMDB_READ_TOKEN;
         TmdbMovieFetcher fetcher = new TmdbMovieFetcher(new TmdbApi(API_KEY));
         TmdbMovieConverter converter = new TmdbMovieConverter();
