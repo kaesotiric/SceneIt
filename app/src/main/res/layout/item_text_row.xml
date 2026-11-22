@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- one tappable row of text with thin line underneath it. used for list names and movie titles-->
+<?xml version="1.0" encoding="utf-8"?><!-- one tappable row of text with thin line underneath it. used for list names and movie titles-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -20,7 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textSize="18sp"/>
+            android:textSize="18sp" />
 
         <!-- hidden unless the screen gives a detail, lika a movie count -->
         <TextView
@@ -29,7 +28,17 @@
             android:layout_height="wrap_content"
             android:alpha="0.6"
             android:textSize="14sp"
-            android:visibility="gone"/>
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/rowRemove"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/remove"
+            android:textColor="@color/remove_red"
+            android:visibility="gone" />
+
     </LinearLayout>
 
     <View

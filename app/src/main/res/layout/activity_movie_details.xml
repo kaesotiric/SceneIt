@@ -69,6 +69,9 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- favourites, whichlist, watched and add-to-list buttons from view_list_buttons.xml-->
+        <include layout="@layout/view_list_buttons" />
+
         <!-- plot section -->
         <TextView
             android:layout_width="wrap_content"

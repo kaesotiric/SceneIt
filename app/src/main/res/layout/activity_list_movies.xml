@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?><!-- one list's movies. custom lists get rename and delete -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <include layout="@layout/view_header" />
+
+    <TextView
+        android:id="@+id/listTitle"
+        style="@style/RowTitle" />
+
+    <!-- rename and delete controls. hidden by default, and only shown for custom lists, since
+    favourites, wishlist and watched can't be renamed or deleted -->
+    <LinearLayout
+        android:id="@+id/customListActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <!-- type the new name, then tap rename -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/renameListInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="@string/new_list_hint"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences" />
+
+            <Button
+                android:id="@+id/renameListButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/rename_list" />
+
+        </LinearLayout>
+
+        <!-- asks for confirmation first since deleting cant be undone-->
+        <Button
+            android:id="@+id/deleteListButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/delete_list" />
+
+    </LinearLayout>
+
+    <!-- shown this instead of the list when it has no movies yet -->
+    <TextView
+        android:id="@+id/emptyListText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/empty_list"
+        android:visibility="gone" />
+
+    <!-- one row per movie,  each with a remove button -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/listMoviesView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+</LinearLayout>
