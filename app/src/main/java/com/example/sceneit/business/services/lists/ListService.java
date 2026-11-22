@@ -179,4 +179,7 @@ public class ListService {
         }
     }
 
+    public MovieListPersistence getMovieListPersistence() {
+        return movieListPersistence;
+    }
 }

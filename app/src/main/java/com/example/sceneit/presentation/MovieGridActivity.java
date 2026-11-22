@@ -15,6 +15,7 @@ import com.example.sceneit.application.Services;
 import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.services.movie.HomeDiscoveryService;
 import com.example.sceneit.business.dto.AccountInfo;
+import com.example.sceneit.persistence.FillDefaultContent;
 
 import java.util.List;
 
@@ -29,6 +30,8 @@ public class MovieGridActivity extends AppCompatActivity {
         setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
         setupSearch();
         loadRows();
+
+        new FillDefaultContent(this);
     }
 
     // Listens to the search bar and opens the search results screen
