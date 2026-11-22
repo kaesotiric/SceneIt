@@ -5,5 +5,6 @@
     <color name="scene_blue">#FF0D4A9A</color>
     <color name="error_red">#FFB3261E</color>
     <color name="hint_grey">#FF5F6368</color>
+    <color name="remove_red">#B3261E</color>
 
 </resources>

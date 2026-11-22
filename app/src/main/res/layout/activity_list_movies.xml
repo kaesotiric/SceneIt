@@ -1,10 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- one list's movies. custom lists get rename and delete -->
+<?xml version="1.0" encoding="utf-8"?><!-- one list's movies. custom lists get rename and delete -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:padding="16dp">
 
     <include layout="@layout/view_header" />
@@ -20,7 +19,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:visibility="gone" >
+        android:visibility="gone">
 
         <!-- type the new name, then tap rename -->
         <LinearLayout
@@ -42,7 +41,7 @@
                 android:id="@+id/renameListButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/rename_list"/>
+                android:text="@string/rename_list" />
 
         </LinearLayout>
 
@@ -51,7 +50,7 @@
             android:id="@+id/deleteListButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/delete_list"/>
+            android:text="@string/delete_list" />
 
     </LinearLayout>
 
@@ -62,7 +61,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="@string/empty_list"
-        android:visibility="gone"/>
+        android:visibility="gone" />
 
     <!-- one row per movie,  each with a remove button -->
     <androidx.recyclerview.widget.RecyclerView

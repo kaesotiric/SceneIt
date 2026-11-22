@@ -16,7 +16,7 @@ import java.util.List;
 public class TextRowAdapter extends RecyclerView.Adapter<TextRowAdapter.Row> {
 
     // the screen decides what a tap does, the adapter only reports which row it was
-    public interface OnRowClickListener{
+    public interface OnRowClickListener {
         void onRowClick(int position);
     }
 
@@ -26,7 +26,7 @@ public class TextRowAdapter extends RecyclerView.Adapter<TextRowAdapter.Row> {
     private final OnRowClickListener removeListener;
 
     // either listener can be null when a screen has nothing to do on a tap or long press
-    public TextRowAdapter(List<String> labels, List<String> details, OnRowClickListener clickListener, OnRowClickListener removeListener){
+    public TextRowAdapter(List<String> labels, List<String> details, OnRowClickListener clickListener, OnRowClickListener removeListener) {
         this.labels = labels;
         this.details = details;
         this.clickListener = clickListener;
@@ -34,11 +34,12 @@ public class TextRowAdapter extends RecyclerView.Adapter<TextRowAdapter.Row> {
     }
 
     // remembers one row's text view, so findViewById runs once per row
-    public static class Row extends RecyclerView.ViewHolder{
+    public static class Row extends RecyclerView.ViewHolder {
         final TextView label;
         final TextView detail;
         final TextView removeButton;
-        Row(View row){
+
+        Row(View row) {
             super(row);
             label = row.findViewById(R.id.rowText);
             detail = row.findViewById(R.id.rowDetail);
@@ -48,31 +49,31 @@ public class TextRowAdapter extends RecyclerView.Adapter<TextRowAdapter.Row> {
 
     @NonNull
     @Override
-    public Row onCreateViewHolder(@NonNull ViewGroup parent, int viewType){
+    public Row onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View row = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_text_row, parent, false);
         return new Row(row);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull Row row, int position){
+    public void onBindViewHolder(@NonNull Row row, int position) {
         row.label.setText(labels.get(position));
 
         //only show the right text when the screen gave one for this row
-        if(details != null){
+        if (details != null) {
             row.detail.setText(details.get(position));
             row.detail.setVisibility(View.VISIBLE);
-        } else{
+        } else {
             row.detail.setVisibility(View.GONE);
         }
 
-        if(clickListener != null){
-            row.itemView.setOnClickListener(v->clickListener.onRowClick(row.getBindingAdapterPosition()));
+        if (clickListener != null) {
+            row.itemView.setOnClickListener(v -> clickListener.onRowClick(row.getBindingAdapterPosition()));
         }
 
-        if(removeListener != null) {
+        if (removeListener != null) {
             row.removeButton.setVisibility(View.VISIBLE);
             row.removeButton.setOnClickListener(v -> removeListener.onRowClick(row.getBindingAdapterPosition()));
-        }else{
+        } else {
             row.removeButton.setVisibility(View.GONE);
         }
     }

@@ -89,9 +89,12 @@
     <!-- save buttons on movie details -->
     <string name="in_list">✓ %1$s</string>
     <string name="add_to_custom_list">Add to list...</string>
-    <string name="sign_in_to_save">Sign in to save movies to your lists </string>
-    <string name="no_custom_lists">Create a list on your account page first.</string>
+    <string name="sign_in_to_save">Sign in to save movies to your lists</string>
+    <string name="no_custom_lists">Create a list on your account page first</string>
     <string name="added_to_list">Added to %1$s</string>
     <string name="already_in_list">Already in %1$s</string>
+    <string name="favourites">Favourites</string>
+    <string name="wishlist">Wishlist</string>
+    <string name="watched">Watched</string>
 
 </resources>

@@ -62,7 +62,7 @@ public class ListMoviesActivity extends AppCompatActivity {
     // reloads every time the screen comes back, like after opening a movie and removing it from
     // this list on the movie details screen
     @Override
-    protected void onResume(){
+    protected void onResume() {
         super.onResume();
         loadMovies();
     }

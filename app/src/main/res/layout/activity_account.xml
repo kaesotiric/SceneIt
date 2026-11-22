@@ -1,33 +1,32 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- account page: who is logged in, their lists, and log out -->
+<?xml version="1.0" encoding="utf-8"?><!-- account page: who is logged in, their lists, and log out -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp" >
+    android:orientation="vertical"
+    android:padding="16dp">
 
     <!-- same header as every screen -->
     <include layout="@layout/view_header" />
 
     <TextView
-        android:id= "@+id/accountNickname"
+        android:id="@+id/accountNickname"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:textColor="@color/scene_blue"
         android:textSize="24sp"
-        android:textStyle="bold"/>
+        android:textStyle="bold" />
 
     <TextView
-        android:id= "@+id/accountUsername"
+        android:id="@+id/accountUsername"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:textSize="16sp"/>
+        android:textSize="16sp" />
 
     <Button
-        android:id= "@+id/logoutButton"
+        android:id="@+id/logoutButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -35,7 +34,7 @@
 
     <TextView
         style="@style/RowTitle"
-        android:text="@string/your_lists"/>
+        android:text="@string/your_lists" />
 
     <!-- type a name and tap create to make a custom list -->
     <LinearLayout
@@ -46,7 +45,7 @@
         android:orientation="horizontal">
 
         <EditText
-            android:id= "@+id/newListName"
+            android:id="@+id/newListName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -56,16 +55,16 @@
             android:minHeight="48dp" />
 
         <Button
-            android:id= "@+id/createListButton"
+            android:id="@+id/createListButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/create_list"/>
+            android:text="@string/create_list" />
 
     </LinearLayout>
 
     <!-- one row per list. 0dp height + weight 1 = takes the space that's left -->
     <androidx.recyclerview.widget.RecyclerView
-        android:id= "@+id/listsView"
+        android:id="@+id/listsView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="8dp"

@@ -25,6 +25,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
     public static final String EXTRA_POSTER_URL = "posterUrl";
 
     MovieDetailsReviews movieDetailsReviews;
+    private MovieDetailsLists movieDetailsLists; // used to run the save-to-list buttons
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,6 +35,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
         // read the movie id the grid sent, -1 if it is missing
         long movieId = getIntent().getLongExtra(EXTRA_MOVIE_ID, -1);
         movieDetailsReviews = new MovieDetailsReviews(this, movieId);
+        movieDetailsLists = new MovieDetailsLists(this, movieId);
 
         // the poster url came with the tapped card, so glide can start loading it right away
         ImageView poster = findViewById(R.id.detailsPoster);
@@ -98,6 +100,8 @@ public class MovieDetailsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // updates the save buttons (like after signing in or changing a list)
+        movieDetailsLists.refresh();
         try {
             movieDetailsReviews.loadReviews();
         } catch (RuntimeException e) {

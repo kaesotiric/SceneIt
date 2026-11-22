@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:padding="16dp">
 
     <!-- pulls in view_header.xml as if it were written here -->
@@ -16,8 +16,7 @@
         android:text="@string/create_account"
         android:textColor="@color/scene_blue"
         android:textSize="22sp"
-        android:textStyle="bold"
-        />
+        android:textStyle="bold" />
 
     <!-- the username box -->
     <EditText
@@ -25,12 +24,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:minHeight="48dp"
-        android:hint="@string/username_hint"
-        android:textColorHint="@color/hint_grey"
         android:autofillHints="username"
+        android:hint="@string/username_hint"
         android:inputType="text"
-        />
+        android:minHeight="48dp"
+        android:textColorHint="@color/hint_grey" />
 
     <!-- the name other users see, can differ from the username-->
     <EditText
@@ -38,12 +36,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:minHeight="48dp"
-        android:hint="@string/nickname_hint"
-        android:textColorHint="@color/hint_grey"
         android:autofillHints="nickname"
+        android:hint="@string/nickname_hint"
         android:inputType="text"
-        />
+        android:minHeight="48dp"
+        android:textColorHint="@color/hint_grey" />
 
     <!-- the password box -->
     <EditText
@@ -51,12 +48,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:minHeight="48dp"
-        android:hint="@string/password_hint"
-        android:textColorHint="@color/hint_grey"
         android:autofillHints="newPassword"
+        android:hint="@string/password_hint"
         android:inputType="textPassword"
-        />
+        android:minHeight="48dp"
+        android:textColorHint="@color/hint_grey" />
 
     <!-- create account error, hidden until the account creation fails -->
     <TextView
@@ -65,8 +61,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:textColor="@color/error_red"
-        android:visibility="gone"
-        />
+        android:visibility="gone" />
 
     <!-- create account button -->
     <Button
@@ -74,6 +69,5 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="@string/create_account"
-        />
+        android:text="@string/create_account" />
 </LinearLayout>
