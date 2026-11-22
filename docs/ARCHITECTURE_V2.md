@@ -17,8 +17,14 @@ Scene It uses a 3-tier software architecture:
     - Visual activity that lets the user creates a new reviews. Will prompt the user to log in if they are not already when attempting to access this activity
   - ExpandableGridView.java
     - A different way for our movies to be presented, allowing an expandable grid as we show more results
+  - ListIcons.java
+    - List icons for the buttons used in MovieDetailsLists and AccountActivity
+  - ListMoviesActivity.java
+    - Holds a single lists' movies
   - MovieDetailsActivity.java
     - Display more details about a movie once clicked on, including cast, director, genre(s) and more
+  - MovieDetailsLists.java
+    - The buttons found on Movie Details to add a movie to a given list
   - MovieDetailsReviews.java
     - Displays the reviews of a movie when the user accesses the extra details from MovieDetailsActivity
   - MovieGridActivty.java
@@ -27,8 +33,6 @@ Scene It uses a 3-tier software architecture:
     - Turns each movie preview into one poster card in a home screen row for our new and improved way to show movies to the user
   - MovieSearchActivity.java
     - The search bar, which allows users to manually search for a particular movie
-  - Posters.java
-    - Assigns a given poster to a movie for visual display in other activities
   - ReviewActionHandler.java
     - Handles all actions involving reviews, such as create, edit and delete, so that the user can attempt these actions
   - ReviewAdapter.java
@@ -138,9 +142,6 @@ Scene It uses a 3-tier software architecture:
       - Turns specific movie objects from the API into ones recognized in our domain
     - TmdbMovieDiscoveryPersistence.java
       - Stores the movies currently under the popular, now playing and upcmoing categories from our APU
-    - TmdbMovieDetailsPersistence.java
-      - WIP - Not used right now
-      - Holds extra information in movie details
     - TmdbMovieFetcher.java
       - Gets movie information from the API
     - TmdbMoviePersistence.java
