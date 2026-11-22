@@ -14,17 +14,12 @@ import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 import java.time.Clock;
 
 public class FillDefaultContent {
-    public FillDefaultContent(Context context) {
-        AccountPersistence accountPersistence = Services.getAccountService(context).getAccountPersistence();
-
+    public FillDefaultContent(AccountPersistence accountPersistence, MovieListPersistence movieListPersistence, ReviewPersistence reviewPersistence) {
         // Check if default data already exists before inserting anything
         // Replace 'findByUsername' with whatever lookup method your AccountPersistence interface uses
         if (accountPersistence.findByUsername("DrRobotnik") != null) {
             return;
         }
-
-        MovieListPersistence movieListPersistence = Services.getListService(context).getMovieListPersistence();
-        ReviewPersistence reviewPersistence = Services.getReviewService(context).getReviewPersistence();
         PasswordEncoder passwordEncoder = new PasswordEncoder();
         Clock clock = Clock.systemUTC();
 
