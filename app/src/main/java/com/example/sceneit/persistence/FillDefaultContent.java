@@ -31,8 +31,13 @@ public class FillDefaultContent {
         long accountId1 = accountPersistence.insert(new Account(null, "DrRobotnik", "Eggman", passwordEncoder.encode("abcde123")));
         long accountId2 = accountPersistence.insert(new Account(null, "Tony", "TheTiger", passwordEncoder.encode("password")));
 
+        // create default lists
         long listId1 = movieListPersistence.createList(accountId1, "Favourite", ListType.FAVOURITES);
+        movieListPersistence.createList(accountId1, "Watched", ListType.WATCHED);
+        movieListPersistence.createList(accountId1, "Wishlist", ListType.WISHLIST);
         long listId2 = movieListPersistence.createList(accountId2, "Wishlist", ListType.WISHLIST);
+        movieListPersistence.createList(accountId2, "Watched", ListType.WATCHED);
+        movieListPersistence.createList(accountId2, "Favoutite", ListType.FAVOURITES);
 
         // 1300968 = Hunger Games
         // 502356 = Mario Bros Movie
