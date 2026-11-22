@@ -1,4 +1,4 @@
-package com.example.sceneit.persistence.review;
+package com.example.sceneit.persistence.reals;
 
 import android.content.Context;
 
