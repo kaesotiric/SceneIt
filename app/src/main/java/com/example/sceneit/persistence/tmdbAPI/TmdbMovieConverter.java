@@ -5,6 +5,7 @@ import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.domain.entities.MovieTag;
+import com.example.sceneit.persistence.InvalidDirectorException;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -47,10 +48,15 @@ public class TmdbMovieConverter {
     public SceneItMovie convertToMovie(MovieDb tmdbMovie, long directorId) {
         Objects.requireNonNull(tmdbMovie);
         Integer runtime = tmdbMovie.getRuntime();
+        // Checks if the director id is valid
+        if (directorId <= 0) {
+            throw new InvalidDirectorException("Invalid director ID" + directorId);
+        }
 
         if (runtime == null) {
             throw new IllegalArgumentException("Movie runtime is unavailable");
         }
+
 
         return new SceneItMovie(tmdbMovie.getId(), tmdbMovie.getTitle(), directorId,
                 Duration.ofMinutes(runtime), tmdbMovie.getOverview());

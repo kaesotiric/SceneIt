@@ -10,6 +10,7 @@ import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
+import com.example.sceneit.persistence.InvalidDirectorException;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import org.junit.Before;
@@ -67,7 +68,7 @@ public class TmdbMovieConverterTest
     public void convertToMovie_invalidDirector_shouldThrowError_nullPointerException() {
         try {
             MovieDb testMovie = fetcher.fetchMovieById(550);
-            assertThrows(NullPointerException.class, () -> converter.convertToMovie(testMovie, -1L));
+            assertThrows(InvalidDirectorException.class, () -> converter.convertToMovie(testMovie, -1L));
         }
         catch(TmdbException e) {
             e.getMessage();
