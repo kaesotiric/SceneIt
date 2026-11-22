@@ -1,8 +1,5 @@
 package com.example.sceneit.persistence;
 
-import android.content.Context;
-
-import com.example.sceneit.application.Services;
 import com.example.sceneit.business.domain.entities.Account;
 import com.example.sceneit.business.domain.entities.ListType;
 import com.example.sceneit.business.domain.entities.Review;
