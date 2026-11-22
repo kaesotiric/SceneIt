@@ -11,7 +11,6 @@ import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Clock;
-import java.time.Instant;
 
 public class FillDefaultContent {
     public FillDefaultContent(Context context) {
