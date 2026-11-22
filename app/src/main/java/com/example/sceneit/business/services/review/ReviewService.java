@@ -141,8 +141,4 @@ public class ReviewService {
         reviewPersistence.deleteReview(reviewId);
     }
 
-    public ReviewPersistence getReviewPersistence() {
-        return reviewPersistence;
-    }
-
 }

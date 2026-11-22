@@ -135,7 +135,4 @@ public class AccountService {
         return accountPersistence.findByUsername(username) != null;
     }
 
-    public AccountPersistence getAccountPersistence() {
-        return accountPersistence;
-    }
 }
