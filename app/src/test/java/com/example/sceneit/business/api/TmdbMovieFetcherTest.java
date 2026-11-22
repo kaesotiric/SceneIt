@@ -24,6 +24,13 @@ public class TmdbMovieFetcherTest
         fetcher = new TmdbMovieFetcher(new TmdbApi(BuildConfig.TMDB_READ_TOKEN));
     }
 
+    /* Added what I removed from @Test - convertToMovie_shouldThrowError_nullPointerException
+    This'll check that fetching an invalid movie will throw a tmdb exception*/
+    @Test
+    public void fetchMovieById_invalidId_shouldThrowTmdbException() {
+        assertThrows(TmdbException.class, () -> fetcher.fetchMovieById(-1));
+    }
+
     @Test
     public void fetchMovieByID_shouldReturnCorrect() {
         try {
