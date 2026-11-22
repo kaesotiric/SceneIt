@@ -23,6 +23,8 @@ public class FillDefaultContent {
         long accountId1 = accountPersistence.insert(new Account(null, "DrRobotnik", "Eggman", passwordEncoder.encode("abcde123")));
         long accountId2 = accountPersistence.insert(new Account(null, "Tony", "TheTiger", passwordEncoder.encode("password")));
 
+
+
         reviewPersistence.addReview(new Review(null, accountId1, 1300968, clock.instant(), null, 3, "It's the hunger games!"));
         reviewPersistence.addReview(new Review(null, accountId2, 502356, clock.instant(), null, 4, "It's the mario movie!"));
     }
