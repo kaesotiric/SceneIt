@@ -1,7 +1,7 @@
 package com.example.sceneit.business.services.search;
 
 import com.example.sceneit.business.domain.entities.MoviePreview;
-import com.example.sceneit.persistence.MovieRetrievalException;
+import com.example.sceneit.persistence.tmdbAPI.MovieRetrievalException;
 import com.example.sceneit.business.services.search.MovieRetrievalServiceException.Field;
 import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
 

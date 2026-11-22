@@ -5,7 +5,6 @@ import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.domain.entities.MovieTag;
-import com.example.sceneit.persistence.InvalidDirectorException;
 
 import java.time.Duration;
 import java.util.ArrayList;

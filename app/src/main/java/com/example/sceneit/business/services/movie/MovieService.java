@@ -1,4 +1,4 @@
-package com.example.sceneit.business.services;
+package com.example.sceneit.business.services.movie;
 
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
@@ -6,7 +6,7 @@ import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.services.search.MovieRetrievalServiceException;
 import com.example.sceneit.business.services.search.MovieRetrievalServiceException.Field;
-import com.example.sceneit.persistence.MovieRetrievalException;
+import com.example.sceneit.persistence.tmdbAPI.MovieRetrievalException;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 
 import java.util.List;
@@ -14,8 +14,6 @@ import java.util.Objects;
 
 /* Handles the business logic */
 
-// TODO: select home page movies
-// TODO: NEEDS TO BE REFACTORED
 public class MovieService {
     private final MoviePersistence moviePersistence;
 
