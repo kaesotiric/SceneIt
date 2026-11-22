@@ -23,24 +23,26 @@ public class TextRowAdapter extends RecyclerView.Adapter<TextRowAdapter.Row> {
     private final List<String> labels;
     private final List<String> details;
     private final OnRowClickListener clickListener;
-    private final OnRowClickListener longClickListener;
+    private final OnRowClickListener removeListener;
 
     // either listener can be null when a screen has nothing to do on a tap or long press
-    public TextRowAdapter(List<String> labels, List<String> details, OnRowClickListener clickListener, OnRowClickListener longClickListener){
+    public TextRowAdapter(List<String> labels, List<String> details, OnRowClickListener clickListener, OnRowClickListener removeListener){
         this.labels = labels;
         this.details = details;
         this.clickListener = clickListener;
-        this.longClickListener = longClickListener;
+        this.removeListener = removeListener;
     }
 
     // remembers one row's text view, so findViewById runs once per row
     public static class Row extends RecyclerView.ViewHolder{
         final TextView label;
         final TextView detail;
+        final TextView removeButton;
         Row(View row){
             super(row);
             label = row.findViewById(R.id.rowText);
             detail = row.findViewById(R.id.rowDetail);
+            removeButton = row.findViewById(R.id.rowRemove);
         }
     }
 
@@ -67,11 +69,11 @@ public class TextRowAdapter extends RecyclerView.Adapter<TextRowAdapter.Row> {
             row.itemView.setOnClickListener(v->clickListener.onRowClick(row.getBindingAdapterPosition()));
         }
 
-        if(longClickListener != null){
-            row.itemView.setOnLongClickListener(v->{
-                longClickListener.onRowClick(row.getBindingAdapterPosition());
-                return true;
-            });
+        if(removeListener != null) {
+            row.removeButton.setVisibility(View.VISIBLE);
+            row.removeButton.setOnClickListener(v -> removeListener.onRowClick(row.getBindingAdapterPosition()));
+        }else{
+            row.removeButton.setVisibility(View.GONE);
         }
     }
 

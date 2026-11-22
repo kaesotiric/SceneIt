@@ -37,6 +37,32 @@
         style="@style/RowTitle"
         android:text="@string/your_lists"/>
 
+    <!-- type a name and tap create to make a custom list -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id= "@+id/newListName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/new_list_hint"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:minHeight="48dp" />
+
+        <Button
+            android:id= "@+id/createListButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/create_list"/>
+
+    </LinearLayout>
+
     <!-- one row per list. 0dp height + weight 1 = takes the space that's left -->
     <androidx.recyclerview.widget.RecyclerView
         android:id= "@+id/listsView"

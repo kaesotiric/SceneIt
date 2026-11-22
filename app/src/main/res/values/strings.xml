@@ -66,10 +66,32 @@
     <string name="icon_wishlist">🔖</string>
     <string name="icon_watched">✓</string>
     <string name="icon_custom">📁</string>
+    <string name="new_list_hint">New list name</string>
+    <string name="create_list">Create</string>
+    <string name="list_create_error">Couldn\'t create the list.</string>
+
 
     <plurals name="movie_count">
         <item quantity="one">%d movie ›</item>
         <item quantity="other">%d movies ›</item>
     </plurals>
+
+    <!-- list screen -->
+    <string name="remove">Remove</string>
+    <string name="rename_list">Rename</string>
+    <string name="delete_list">Delete list</string>
+    <string name="delete_list_confirm">Delete %1$s?</string>
+    <string name="empty_list">No movies in this list yet.</string>
+    <string name="movie_removed">Remove from %1$s</string>
+    <string name="movie_unavailable">Couldn\'t load this movie</string>
+    <string name="list_action_error">Something went wrong with this list.</string>
+
+    <!-- save buttons on movie details -->
+    <string name="in_list">✓ %1$s</string>
+    <string name="add_to_custom_list">Add to list...</string>
+    <string name="sign_in_to_save">Sign in to save movies to your lists </string>
+    <string name="no_custom_lists">Create a list on your account page first.</string>
+    <string name="added_to_list">Added to %1$s</string>
+    <string name="already_in_list">Already in %1$s</string>
 
 </resources>

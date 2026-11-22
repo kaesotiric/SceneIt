@@ -47,6 +47,8 @@
             android:name=".presentation.AccountActivity"
             android:exported="false"/>
 
+        <activity android:name=".presentation.ListMoviesActivity"
+            android:exported="false"/>
 
     </application>
 
