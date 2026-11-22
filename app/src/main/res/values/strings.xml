@@ -56,4 +56,20 @@
     <string name="search_service_not_initialized">Search service not initialized</string>
     <string name="movie_search_error">Unable to search movies. Please try again.</string>
 
+    <!-- Account page -->
+    <string name="account">Account</string>
+    <string name="your_lists">Your lists</string>
+    <string name="account_username">\@%1$s</string>
+    <string name="lists_load_error">Couldn\'t load your lists.</string>
+    <string name="list_row">%1$s %2$s</string>
+    <string name="icon_favourites">♥</string>
+    <string name="icon_wishlist">🔖</string>
+    <string name="icon_watched">✓</string>
+    <string name="icon_custom">📁</string>
+
+    <plurals name="movie_count">
+        <item quantity="one">%d movie ›</item>
+        <item quantity="other">%d movies ›</item>
+    </plurals>
+
 </resources>

@@ -116,13 +116,11 @@ public class MovieGridActivity extends AppCompatActivity {
             accountButton.setOnClickListener(v ->
                     startActivity(new Intent(this, SignInActivity.class)));
         } else {
-            //if the user is logged in, greet them by their nickname, and the logout button is displayed.
-            // the button logs user out and flips back to sign in button.
+            // if the user is logged in, greet them by their nickname, and the button opens their account page.
             greetingText.setText(getString(R.string.greeting, account.getNickname()));
-            accountButton.setText(R.string.log_out);
+            accountButton.setText(R.string.account);
             accountButton.setOnClickListener(v -> {
-                Services.getAccountService(getApplicationContext()).logout();
-                updateAccountRow();
+                startActivity(new Intent(this, AccountActivity.class));
             });
         }
     }
