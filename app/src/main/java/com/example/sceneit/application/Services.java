@@ -34,6 +34,7 @@ public class Services {
     private static ReviewService reviewService = null;
     private static MovieDiscoveryPersistence discoveryPersistence = null;
     private static MovieSearchService movieSearchService = null;
+    private static ListService listService = null;
 
     // Creates the service the first time, then hands it to every screen the same one
     public static synchronized MovieService getMovieService() {
@@ -56,9 +57,17 @@ public class Services {
     public static synchronized AccountService getAccountService(Context context) {
         if (accountService == null) {
             PasswordEncoder passwordEncoder = new PasswordEncoder();
-            accountService = new AccountService(new AccountPersistenceReal(context.getApplicationContext()), passwordEncoder, getSessionManager(), new ListService(new MovieListPersistenceStub(), getSessionManager()));
+            accountService = new AccountService(new AccountPersistenceReal(context.getApplicationContext()), passwordEncoder, getSessionManager(), getListService(context));
         }
         return accountService;
+    }
+
+    // 0ne shared list service, so account creation and every screen see the same list
+    public static synchronized ListService getListService(Context context){
+        if(listService == null){
+            listService = new ListService(new MovieListPersistenceReal(context.getApplicationContext()), getSessionManager());
+        }
+        return listService;
     }
 
     // Home screen rows from tmdb. builds the chain: token -> fetcher -> persistence -> service once.
