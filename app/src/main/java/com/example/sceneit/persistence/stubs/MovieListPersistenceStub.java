@@ -28,11 +28,6 @@ public class MovieListPersistenceStub implements MovieListPersistence {
         lists.add(new UserList(5, 101, ListType.WISHLIST.getDefaultName(), ListType.WISHLIST));
         lists.add(new UserList(6, 101, ListType.WATCHED.getDefaultName(), ListType.WATCHED));
 
-
-        lists.add(new UserList(7, 102, ListType.FAVOURITES.getDefaultName(), ListType.FAVOURITES));
-        lists.add(new UserList(8, 102, ListType.WISHLIST.getDefaultName(), ListType.WISHLIST));
-        lists.add(new UserList(9, 102, ListType.WATCHED.getDefaultName(), ListType.WATCHED));
-
         // Hardcoded movie IDs belonging to each list (Account 100)
         movieList.put(1L, new ArrayList<>(Arrays.asList(1L, 2L))); // Puts movieID 1 and 2 to listID 1 - Ex: Favourites List will now contain two movies
         movieList.put(2L, new ArrayList<>(Arrays.asList(2L, 3L)));
@@ -42,11 +37,6 @@ public class MovieListPersistenceStub implements MovieListPersistence {
         movieList.put(4L, new ArrayList<>());
         movieList.put(5L, new ArrayList<>());
         movieList.put(6L, new ArrayList<>());
-
-        // Account 102
-        movieList.put(7L, new ArrayList<>());
-        movieList.put(8L, new ArrayList<>());
-        movieList.put(9L, new ArrayList<>());
 
     }
 
