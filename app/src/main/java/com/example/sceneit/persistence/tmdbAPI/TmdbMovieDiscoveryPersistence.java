@@ -1,7 +1,6 @@
 package com.example.sceneit.persistence.tmdbAPI;
 
 import com.example.sceneit.business.domain.entities.MoviePreview;
-import com.example.sceneit.persistence.MovieRetrievalException;
 import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
 
 import java.util.List;

@@ -1,8 +1,9 @@
-package com.example.sceneit.persistence;
+package com.example.sceneit.persistence.reals;
 
 import android.content.Context;
 
 import com.example.sceneit.business.domain.entities.Review;
+import com.example.sceneit.persistence.PersistenceException;
 import com.example.sceneit.persistence.dto.ReviewWithAuthor;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 

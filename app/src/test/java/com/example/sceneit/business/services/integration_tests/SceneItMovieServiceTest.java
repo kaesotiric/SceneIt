@@ -5,14 +5,12 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
-//Re-import when we figure out why it doesn't work
-//import com.example.sceneit.BuildConfig;
-
+import com.example.sceneit.BuildConfig;
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
-import com.example.sceneit.business.services.MovieService;
+import com.example.sceneit.business.services.movie.MovieService;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
@@ -24,18 +22,14 @@ import java.util.List;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
 
-public class
-SceneItMovieServiceTest
-{
+public class SceneItMovieServiceTest {
     private MovieService movieService;
 
     @Before
     public void setup()
     {
-        //Set up our TMDB API service stuff
-        //NOTE: For whatever reason BuildConfig doesn't work for this?? Using the key directly for now
-        //But I have no clue how to fix otherwise
-        String API_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJlMzdmZTk5YmE0YmVlYWY0NDY0NjNhMTMyYjIzYzQwNSIsIm5iZiI6MTc5MzgwNTgwMi4yNDQsInN1YiI6IjZhZWI0ZGVhMWEwYjI3ZWEzOWFhM2EzMyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.14P1MkxmyI4vZ89_xo7LOsDKMZotyZ59Uncwgp2IgRM";
+
+        String API_KEY = BuildConfig.TMDB_READ_TOKEN;
         TmdbMovieFetcher fetcher = new TmdbMovieFetcher(new TmdbApi(API_KEY));
         TmdbMovieConverter converter = new TmdbMovieConverter();
 

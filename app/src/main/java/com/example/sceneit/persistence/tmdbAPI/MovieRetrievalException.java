@@ -1,4 +1,4 @@
-package com.example.sceneit.persistence;
+package com.example.sceneit.persistence.tmdbAPI;
 
 /**
  * Thrown when movie information cannot be retrieved.

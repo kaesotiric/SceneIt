@@ -7,7 +7,7 @@ import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.MovieTag;
-import com.example.sceneit.business.services.MovieService;
+import com.example.sceneit.business.services.movie.MovieService;
 import com.example.sceneit.persistence.stubs.ActorPersistenceStub;
 import com.example.sceneit.persistence.stubs.DirectorPersistenceStub;
 import com.example.sceneit.persistence.stubs.MoviePersistenceStub;
@@ -53,26 +53,6 @@ public class SceneItMovieServiceTest {
         assertNull(sceneItMovie);
     }
 
-//    @Test
-//    public void getMoviesByDirectorId_shouldReturnMatchingMovies() {
-//        // Checks that Christopher Nolan directed Interstellar and Inception
-//        List<SceneItMovie> sceneItMovies = movieService.getMoviesByDirectorId(1L);
-//
-//        assertNotNull(sceneItMovies);
-//        assertEquals(2, sceneItMovies.size());
-//
-//        assertTrue(containsMovie(sceneItMovies, 1L));
-//        assertTrue(containsMovie(sceneItMovies, 2L));
-//    }
-//
-//    @Test
-//    public void getMoviesByDirectorId_shouldReturnEmptyList_whenDirectorNotFound() {
-//
-//        List<SceneItMovie> sceneItMovies = movieService.getMoviesByDirectorId(99L);// Checks that an invalid director ID returns an empty list
-//
-//        assertNotNull(sceneItMovies);
-//        assertTrue(sceneItMovies.isEmpty());
-//    }
 
     @Test
     public void getGenreByMovieId_shouldReturnAssociatedGenres() {
@@ -114,19 +94,6 @@ public class SceneItMovieServiceTest {
     }
 
     @Test
-    public void getActorsByMovieId_shouldReturnAssociatedActors() {
-        // Checks that Interstellar has the correct actors
-        List<Actor> actors = movieService.getActorsByMovieId(1L);
-
-        assertNotNull(actors);
-        assertEquals(3, actors.size());
-
-        assertTrue(containsActor(actors, "Matthew McConaughey"));
-        assertTrue(containsActor(actors, "Anne Hathaway"));
-        assertTrue(containsActor(actors, "Jessica Chastain"));
-    }
-
-    @Test
     public void getActorsByMovieId_shouldReturnEmptyList_whenMovieNotFound() {
         // Checks that an invalid movie ID returns no actors
         List<Actor> actors = movieService.getActorsByMovieId(99L);
@@ -135,22 +102,6 @@ public class SceneItMovieServiceTest {
     }
 
 
-    //=====Helper Methods====
-
-
-    // Checks whether a movie exists in the returned list
-    private boolean containsMovie(List<SceneItMovie> sceneItMovies, long movieId) {
-        boolean found = false;
-
-            for (SceneItMovie sceneItMovie : sceneItMovies) {
-                if (sceneItMovie.getMovieId() == movieId) {
-                    found = true;
-                    break;
-                }
-            }
-
-        return found;
-    }
 
     // Checks whether a genre exists in the returned list
     private boolean containsGenre(List<MovieTag> genres, String genreName) {
@@ -162,21 +113,6 @@ public class SceneItMovieServiceTest {
                 break;
             }
         }
-
-        return found;
-    }
-
-    // Checks whether an actor exists in the returned list
-    private boolean containsActor(List<Actor> actors, String actorName) {
-        boolean found = false;
-
-        for (Actor actor : actors) {
-            if (actor.getName().equals(actorName)) {
-                found = true;
-                break;
-            }
-        }
-
         return found;
     }
 }

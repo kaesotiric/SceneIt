@@ -3,7 +3,6 @@ import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.MovieTag;
-import com.example.sceneit.persistence.MovieRetrievalException;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 
 import java.util.List;
