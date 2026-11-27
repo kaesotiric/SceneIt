@@ -61,7 +61,7 @@ public class ReviewService {
         long reviewId = reviewPersistence.addReview(review);
 
         return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent());
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), review.getLikes(), review.getDislikes());
     }
 
     /**
@@ -99,7 +99,7 @@ public class ReviewService {
         reviewPersistence.updateReview(review);
 
         return new ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent());
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), review.getLikes(), review.getDislikes());
 
     }
 
@@ -113,7 +113,7 @@ public class ReviewService {
         List<ReviewInfo> result = new ArrayList<>();
         reviewsWithAuthor.forEach((review) -> result.add(new ReviewInfo(
                 review.getId(), review.getAccountId(), review.getAuthorNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent())));
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), review.getLikes(), review.getDislikes())));
         return result;
     }
 

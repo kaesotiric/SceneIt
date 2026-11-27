@@ -73,12 +73,20 @@ public class Review {
         return content;
     }
 
+    public int getLikes() {
+        return likes;
+    }
+
+    public int getDislikes() {
+        return dislikes;
+    }
+
     public void addLikesAndDislikes(boolean isLike, int numLikes) {
         if(isLike) {
             likes += numLikes;
         }
         else {
-            dislikes += dislikes;
+            dislikes += numLikes;
         }
     }
 }
