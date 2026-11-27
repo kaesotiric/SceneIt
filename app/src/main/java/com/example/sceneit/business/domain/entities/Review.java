@@ -12,6 +12,8 @@ public class Review {
     private final Instant updatedAt;
     private final int rating;
     private final String content;
+    private int likes;
+    private int dislikes;
 
 
     /**
@@ -37,6 +39,8 @@ public class Review {
         this.updatedAt = updatedAt;
         this.rating = rating;
         this.content = content;
+        this.likes = 0;
+        this.dislikes = 0;
     }
 
     public long getId() {
@@ -69,4 +73,12 @@ public class Review {
         return content;
     }
 
+    public void addLikesAndDislikes(boolean isLike, int numLikes) {
+        if(isLike) {
+            likes += numLikes;
+        }
+        else {
+            dislikes += dislikes;
+        }
+    }
 }

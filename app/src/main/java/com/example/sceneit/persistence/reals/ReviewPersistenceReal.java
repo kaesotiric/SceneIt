@@ -91,7 +91,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     public List<ReviewWithAuthor> getReviewsByMovieID(Long movieID) {
         List<ReviewWithAuthor> reviews = new ArrayList<>();
 
-        String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content " +
+        String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content, r.likes, r.dislikes" +
                 "FROM reviews r " +
                 "INNER JOIN accounts a ON r.accountID = a.id " +
                 "WHERE r.movieID = ?;";
@@ -112,7 +112,9 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     int rating = rs.getInt("rating");
                     String content = rs.getString("content");
                     String nickname = rs.getString("nickname");
-                    ReviewWithAuthor reviewWithAuthor = new ReviewWithAuthor(id, accountID, nickname, movieID, createdAt, updatedAt, rating, content);
+                    int likes = rs.getInt("likes");
+                    int dislikes = rs.getInt("dislikes");
+                    ReviewWithAuthor reviewWithAuthor = new ReviewWithAuthor(id, accountID, nickname, movieID, createdAt, updatedAt, rating, content, likes, dislikes);
                     reviews.add(reviewWithAuthor);
                 }
             }
@@ -181,44 +183,24 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     }
 
     @Override
-    public void addLikeOrDislike(boolean isLike, long reviewId){
+    public void addLikeOrDislike(boolean isLike, int numLikes, long reviewId){
         String sql;
         if(isLike) {
-            sql = "UPDATE reviews SET likes = likes + 1 WHERE id = ?";
+            sql = "UPDATE reviews SET likes = likes + ? WHERE id = ?";
         }
         else {
-            sql = "UPDATE reviews SET dislikes = dislikes + 1 WHERE id = ?";
+            sql = "UPDATE reviews SET dislikes = dislikes + ? WHERE id = ?";
         }
 
         try(Connection connection = DriverManager.getConnection(DB_URL);
             PreparedStatement preparedStatement = connection.prepareStatement(sql)){
 
-            preparedStatement.setLong(1, reviewId);
+            preparedStatement.setInt(1, numLikes);
+            preparedStatement.setLong(2, reviewId);
             preparedStatement.executeQuery();
 
         }catch (SQLException e){
             throw new PersistenceException("Failed to add to likes or dislikes: " + e.getMessage());
-        }
-    }
-
-    @Override
-    public void subtractLikeOrDislike(boolean isLike, long reviewId){
-        String sql;
-        if(isLike) {
-            sql = "UPDATE reviews SET likes = likes - 1 WHERE id = ?";
-        }
-        else {
-            sql = "UPDATE reviews SET dislikes = dislikes - 1 WHERE id = ?";
-        }
-
-        try(Connection connection = DriverManager.getConnection(DB_URL);
-            PreparedStatement preparedStatement = connection.prepareStatement(sql)){
-
-            preparedStatement.setLong(1, reviewId);
-            preparedStatement.executeQuery();
-
-        }catch (SQLException e){
-            throw new PersistenceException("Failed to subtract to likes or dislikes: " + e.getMessage());
         }
     }
 
