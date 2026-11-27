@@ -35,11 +35,14 @@ public class ReviewPersistenceReal implements ReviewPersistence {
         String dbPath = context.getDatabasePath("app.db").getAbsolutePath();
         this.DB_URL = "jdbc:sqldroid:" + dbPath;
         String createReviewTable = "CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "accountID INTEGER NOT NULL, movieID INTEGER NOT NULL, " +
+                "accountID INTEGER NOT NULL, parentReviewID INTEGER, movieID INTEGER, " +
                 "createdAt TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW'))," +
-                "updatedAt TEXT," +
-                "rating INTEGER NOT NULL, content TEXT, " +
+                "updatedAt TEXT, " +
+                "rating INTEGER, content TEXT, " +
+                "likes INTEGER, " +
+                "dislikes INTEGER, " +
                 "FOREIGN KEY (accountID) REFERENCES accounts(id) ON DELETE CASCADE); ";
+
         try (Connection conn = DriverManager.getConnection(DB_URL);
              Statement stmt = conn.createStatement()) {
             stmt.execute("PRAGMA foreign_keys = ON;");
@@ -53,7 +56,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     public long addReview(Review review) {
         long generatedId = -1L;
         String insertSQL = "INSERT INTO reviews " +
-                "(accountID, movieID, createdAt, rating, content) " +
+                "(accountID, parentReviewID, movieID, createdAt, rating, content) " +
                 "VALUES (?, ?, ?, ?, ?);";
         String lastIdSQL = "SELECT last_insert_rowid();";
 
@@ -63,10 +66,11 @@ public class ReviewPersistenceReal implements ReviewPersistence {
              Statement stmt = conn.createStatement()) {
 
             pstmt.setLong(1, review.getAccountId());
-            pstmt.setLong(2, review.getMovieId());
-            pstmt.setObject(3, SQLITE_FORMATTER.format(review.getCreatedAt()));
-            pstmt.setInt(4, review.getRating());
-            pstmt.setString(5, review.getContent());
+            pstmt.setLong(2, review.getParentReviewId());
+            pstmt.setLong(3, review.getMovieId());
+            pstmt.setObject(4, SQLITE_FORMATTER.format(review.getCreatedAt()));
+            pstmt.setInt(5, review.getRating());
+            pstmt.setString(6, review.getContent());
             int affectedRows = pstmt.executeUpdate();
 
             if (affectedRows > 0) {
@@ -174,6 +178,48 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             throw new PersistenceException("Failed to get author id: " + e.getMessage());
         }
         return result;
+    }
+
+    @Override
+    public void addLikeOrDislike(boolean isLike, long reviewId){
+        String sql;
+        if(isLike) {
+            sql = "UPDATE reviews SET likes = likes + 1 WHERE id = ?";
+        }
+        else {
+            sql = "UPDATE reviews SET dislikes = dislikes + 1 WHERE id = ?";
+        }
+
+        try(Connection connection = DriverManager.getConnection(DB_URL);
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)){
+
+            preparedStatement.setLong(1, reviewId);
+            preparedStatement.executeQuery();
+
+        }catch (SQLException e){
+            throw new PersistenceException("Failed to add to likes or dislikes: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void subtractLikeOrDislike(boolean isLike, long reviewId){
+        String sql;
+        if(isLike) {
+            sql = "UPDATE reviews SET likes = likes - 1 WHERE id = ?";
+        }
+        else {
+            sql = "UPDATE reviews SET dislikes = dislikes - 1 WHERE id = ?";
+        }
+
+        try(Connection connection = DriverManager.getConnection(DB_URL);
+            PreparedStatement preparedStatement = connection.prepareStatement(sql)){
+
+            preparedStatement.setLong(1, reviewId);
+            preparedStatement.executeQuery();
+
+        }catch (SQLException e){
+            throw new PersistenceException("Failed to subtract to likes or dislikes: " + e.getMessage());
+        }
     }
 
 }

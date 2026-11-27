@@ -17,4 +17,7 @@ public interface ReviewPersistence {
 
     Long getAuthorIdByReviewId(long reviewId);
 
+    void addLikeOrDislike(boolean isLike, long reviewId);
+
+    void subtractLikeOrDislike(boolean isLike, long reviewId);
 }

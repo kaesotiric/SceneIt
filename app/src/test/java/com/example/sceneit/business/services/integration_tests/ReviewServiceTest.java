@@ -202,8 +202,8 @@ public class ReviewServiceTest
         long accountID1 = accountPersistence.insert(account1);
         long accountID2 = accountPersistence.insert(account2);
 
-        Review review1 = new Review(null, accountID1, 1L, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!");
-        Review review2 = new Review(null, accountID2, 1L, fixedClock.instant(), null, ReviewValidators.RATING_MAX, "a really good movie!");
+        Review review1 = new Review(null, accountID1, null, 1L, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!");
+        Review review2 = new Review(null, accountID2, null, 1L, fixedClock.instant(), null, ReviewValidators.RATING_MAX, "a really good movie!");
 
         long reviewID1 = reviewPersistence.addReview(review1);
         long reviewID2 = reviewPersistence.addReview(review2);
