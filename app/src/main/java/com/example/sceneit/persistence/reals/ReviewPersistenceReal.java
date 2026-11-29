@@ -110,7 +110,44 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     int rating = rs.getInt("rating");
                     String content = rs.getString("content");
                     String nickname = rs.getString("nickname");
-                    ReviewWithAuthor reviewWithAuthor = new ReviewWithAuthor(id, accountID, nickname, movieID, createdAt, updatedAt, rating, content);
+                    ReviewWithAuthor reviewWithAuthor = new ReviewWithAuthor(id, accountID, nickname, movieID, null, createdAt, updatedAt, rating, content);
+                    reviews.add(reviewWithAuthor);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenceException("Failed to get reviews: " + e.getMessage());
+        }
+
+        return reviews;
+    }
+
+    @Override
+    public List<ReviewWithAuthor> getReviewsByReviewID(Long reviewID) {
+        List<ReviewWithAuthor> reviews = new ArrayList<>();
+
+        String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content" +
+                "FROM reviews r " +
+                "INNER JOIN accounts a ON r.accountID = a.id " +
+                "WHERE r.parentReviewID = ?;";
+
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
+            pstmt.setLong(1, reviewID);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    long id = rs.getLong("id");
+                    long accountID = rs.getLong("accountID");
+                    Instant createdAt = LocalDateTime.parse(rs.getString("createdAt"), SQLITE_FORMATTER).toInstant(ZoneOffset.UTC);
+                    String updatedStr = rs.getString("updatedAt");
+                    Instant updatedAt = (updatedStr != null)
+                            ? LocalDateTime.parse(updatedStr, SQLITE_FORMATTER).toInstant(ZoneOffset.UTC)
+                            : null;
+                    int rating = rs.getInt("rating");
+                    String content = rs.getString("content");
+                    String nickname = rs.getString("nickname");
+                    ReviewWithAuthor reviewWithAuthor = new ReviewWithAuthor(id, accountID, nickname, null, reviewID, createdAt, updatedAt, rating, content);
                     reviews.add(reviewWithAuthor);
                 }
             }

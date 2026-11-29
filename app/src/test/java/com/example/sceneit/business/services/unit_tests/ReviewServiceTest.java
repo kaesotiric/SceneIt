@@ -205,8 +205,8 @@ public class ReviewServiceTest {
 
     @Test
     public void getAllReviewsByMovieId_shouldReturnCorrectValues(){
-        ReviewWithAuthor review1 = new ReviewWithAuthor(1L, 2L, "nickname1", 3L, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!");
-        ReviewWithAuthor review2 = new ReviewWithAuthor(4L, 5L, "nickname2", 6L, fixedClock.instant(), fixedClock.instant().plusSeconds(100), ReviewValidators.RATING_MAX, "a really good movie!");
+        ReviewWithAuthor review1 = new ReviewWithAuthor(1L, 2L, "nickname1", 3L, null, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!");
+        ReviewWithAuthor review2 = new ReviewWithAuthor(4L, 5L, "nickname2", 6L, null, fixedClock.instant(), fixedClock.instant().plusSeconds(100), ReviewValidators.RATING_MAX, "a really good movie!");
         when(reviewPersistence.getReviewsByMovieID(any(Long.class))).thenReturn(List.of(review1, review2));
 
         List<ReviewInfo> result = reviewService.getAllReviewsByMovieId(1L); // any movie id would work

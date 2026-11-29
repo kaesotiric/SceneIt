@@ -11,6 +11,8 @@ public interface ReviewPersistence {
 
     List<ReviewWithAuthor> getReviewsByMovieID(Long movieID);
 
+    List<ReviewWithAuthor> getReviewsByReviewID(Long reviewID);
+
     void updateReview(Review review);
 
     void deleteReview(long reviewId);

@@ -6,18 +6,20 @@ public class ReviewWithAuthor {
     private final long id;
     private final long accountId;
     private final String authorNickname;
-    private final long movieId;
+    private final Long movieId;
+    private final Long parentReviewId;
     private final Instant createdAt;
     private final Instant updatedAt;
     private final int rating;
     private final String content;
 
     public ReviewWithAuthor(long id, long accountId, String authorNickname,
-                            long movieId, Instant createdAt, Instant updatedAt, int rating, String content) {
+                            Long movieId, Long parentReviewId, Instant createdAt, Instant updatedAt, int rating, String content) {
         this.id = id;
         this.accountId = accountId;
         this.authorNickname = authorNickname;
         this.movieId = movieId;
+        this.parentReviewId = parentReviewId;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.rating = rating;
@@ -38,6 +40,10 @@ public class ReviewWithAuthor {
 
     public long getMovieId() {
         return movieId;
+    }
+
+    public long getParentReviewId() {
+        return parentReviewId;
     }
 
     public Instant getCreatedAt() {
