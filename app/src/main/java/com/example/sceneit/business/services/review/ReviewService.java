@@ -62,7 +62,8 @@ public class ReviewService {
 
         return new com.example.sceneit.business.services.review.dto.ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
                 review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
-                //get likes from like persistence here);
+                //get likes from like persistence here
+                );
     }
 
     /**
@@ -101,7 +102,8 @@ public class ReviewService {
 
         return new com.example.sceneit.business.services.review.dto.ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
                 review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
-                //get likes from like persistence here);
+                //get likes from like persistence here
+                );
 
     }
 

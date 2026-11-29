@@ -204,11 +204,11 @@ public class ReviewServiceTest {
 
     @Test
     public void getAllReviewsByMovieId_shouldReturnCorrectValues(){
-        ReviewInfo review1 = new ReviewInfo(1L, 2L, "nickname1", 3L, null, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!");
-        ReviewInfo review2 = new ReviewInfo(4L, 5L, "nickname2", 6L, null, fixedClock.instant(), fixedClock.instant().plusSeconds(100), ReviewValidators.RATING_MAX, "a really good movie!");
-        when(reviewPersistence.getReviewsByMovieID(any(Long.class))).thenReturn(List.of(review1, review2));
+        ReviewInfo review1 = new ReviewInfo(1L, 2L, "nickname1", 3L, null, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!", 0, 0, null);
+        ReviewInfo review2 = new ReviewInfo(4L, 5L, "nickname2", 6L, null, fixedClock.instant(), fixedClock.instant().plusSeconds(100), ReviewValidators.RATING_MAX, "a really good movie!", 0, 0, null);
+        when(reviewPersistence.getReviewsByMovieID(any(Long.class), any(Long.class))).thenReturn(List.of(review1, review2));
 
-        List<com.example.sceneit.business.services.review.dto.ReviewInfo> result = reviewService.getAllReviewsByMovieId(1L); // any movie id would work
+        List<com.example.sceneit.business.services.review.dto.ReviewInfo> result = reviewService.getAllReviewsByMovieId(1L, 1L); // any movie id would work
 
         com.example.sceneit.business.services.review.dto.ReviewInfo result1 = result.get(0);
         com.example.sceneit.business.services.review.dto.ReviewInfo result2 = result.get(1);
