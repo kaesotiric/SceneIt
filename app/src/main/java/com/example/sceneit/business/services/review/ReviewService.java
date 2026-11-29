@@ -5,10 +5,9 @@ import com.example.sceneit.business.domain.validators.ReviewValidators;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.exceptions.AuthorizationException;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
-import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
-import com.example.sceneit.persistence.dto.ReviewWithAuthor;
+import com.example.sceneit.persistence.dto.ReviewInfo;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Clock;
@@ -35,6 +34,7 @@ public class ReviewService {
      * @see Clock
      */
     public ReviewService(ReviewPersistence reviewPersistence, Clock clock, SessionManager sessionManager) {
+        //need to add like persistence
         this.reviewPersistence = reviewPersistence;
         this.clock = clock;
         this.sessionManager = sessionManager;
@@ -46,7 +46,7 @@ public class ReviewService {
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
      * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
-    public ReviewInfo createReview(CreateReviewRequest createReviewRequest){
+    public com.example.sceneit.business.services.review.dto.ReviewInfo createReview(CreateReviewRequest createReviewRequest){
 
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
@@ -60,8 +60,9 @@ public class ReviewService {
                 createReviewRequest.getContent());
         long reviewId = reviewPersistence.addReview(review);
 
-        return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), review.getLikes(), review.getDislikes());
+        return new com.example.sceneit.business.services.review.dto.ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
+                //get likes from like persistence here);
     }
 
     /**
@@ -71,7 +72,7 @@ public class ReviewService {
      * @throws AuthorizationException if current user is not the author to the review
      * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
-    public ReviewInfo updateReview(UpdateReviewRequest updateReviewRequest){
+    public com.example.sceneit.business.services.review.dto.ReviewInfo updateReview(UpdateReviewRequest updateReviewRequest){
 
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
@@ -98,8 +99,9 @@ public class ReviewService {
                 updateReviewRequest.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
         reviewPersistence.updateReview(review);
 
-        return new ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), review.getLikes(), review.getDislikes());
+        return new com.example.sceneit.business.services.review.dto.ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
+                //get likes from like persistence here);
 
     }
 
@@ -108,12 +110,12 @@ public class ReviewService {
      * @param movieId the unique movie id representing what movie's reviews to retrieve
      * @return a list of reviews of a movie
      */
-    public List<ReviewInfo> getAllReviewsByMovieId(long movieId){
-        List<ReviewWithAuthor> reviewsWithAuthor = reviewPersistence.getReviewsByMovieID(movieId);
-        List<ReviewInfo> result = new ArrayList<>();
-        reviewsWithAuthor.forEach((review) -> result.add(new ReviewInfo(
+    public List<com.example.sceneit.business.services.review.dto.ReviewInfo> getAllReviewsByMovieId(long movieId, long accountId){
+        List<ReviewInfo> reviewsWithAuthor = reviewPersistence.getReviewsByMovieID(movieId, accountId);
+        List<com.example.sceneit.business.services.review.dto.ReviewInfo> result = new ArrayList<>();
+        reviewsWithAuthor.forEach((review) -> result.add(new com.example.sceneit.business.services.review.dto.ReviewInfo(
                 review.getId(), review.getAccountId(), review.getAuthorNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), review.getLikes(), review.getDislikes())));
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), review.getLikes(), review.getDislikes(), review.getLikeType())));
         return result;
     }
 

@@ -2,12 +2,12 @@ package com.example.sceneit.business.domain.entities;
 
 public class Like {
     private final long reviewId;
-    private final long movieId;
+    private final long accountId;
     private final LikeType likeType;
 
-    public Like(long reviewId, long movieId, LikeType likeType) {
+    public Like(long reviewId, long accountId, LikeType likeType) {
         this.reviewId = reviewId;
-        this.movieId = movieId;
+        this.accountId = accountId;
         this.likeType = likeType;
     }
 
@@ -15,8 +15,8 @@ public class Like {
         return reviewId;
     }
 
-    public long getMovieId() {
-        return movieId;
+    public long getAccountId() {
+        return accountId;
     }
 
     public LikeType getLikeType() {

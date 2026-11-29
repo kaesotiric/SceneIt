@@ -7,9 +7,7 @@ import java.util.List;
 public interface LikePersistence {
     void addLike(Like like);
 
-    List<Like> getLikesByReviewId(long reviewId);
-
     void updateLike(Like like);
 
-    Long getAuthorIdByReviewId(long reviewId);
+    void deleteLike(Long accountId, Long reviewId);
 }

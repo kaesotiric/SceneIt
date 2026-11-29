@@ -1,5 +1,7 @@
 package com.example.sceneit.business.services.review.dto;
 
+import com.example.sceneit.business.domain.entities.LikeType;
+
 import java.time.Instant;
 
 /**
@@ -17,9 +19,10 @@ public class ReviewInfo {
     private final String content;
     private final int likes;
     private final int dislikes;
+    private final LikeType likeType;
 
     public ReviewInfo(long id, long accountId, String authorNickname,
-                      long movieId, Instant createdAt, Instant updatedAt, int rating, String content, int likes, int dislikes) {
+                      long movieId, Instant createdAt, Instant updatedAt, int rating, String content, int likes, int dislikes, LikeType likeType) {
         this.id = id;
         this.accountId = accountId;
         this.authorNickname = authorNickname;
@@ -30,6 +33,7 @@ public class ReviewInfo {
         this.content = content;
         this.likes = likes;
         this.dislikes = dislikes;
+        this.likeType = likeType;
     }
 
     public long getId() {
@@ -70,5 +74,9 @@ public class ReviewInfo {
 
     public int getDislikes() {
         return dislikes;
+    }
+
+    public LikeType getLikeType() {
+        return likeType;
     }
 }

@@ -17,13 +17,15 @@ import java.util.Objects;
 public class MovieDetailsReviews {
     private final MovieDetailsActivity activity;
     private final long movieId;
+    private final long accountId;
     private final ReviewService reviewService;
     private final ExpandableGridView reviewGrid;
     private final Button reviewButton;
 
-    public MovieDetailsReviews(MovieDetailsActivity activity, long movieId) {
+    public MovieDetailsReviews(MovieDetailsActivity activity, long movieId, long accountId) {
         this.activity = activity;
         this.movieId = movieId;
+        this.accountId = accountId;
         this.reviewService = Services.getReviewService(activity);
         this.reviewGrid = activity.findViewById(R.id.reviewGrid);
         this.reviewButton = activity.findViewById(R.id.createReview);
@@ -31,7 +33,7 @@ public class MovieDetailsReviews {
 
     public void loadReviews() {
         AccountInfo currentAccount = Services.getSessionManager().getCurrentAccount();
-        List<ReviewInfo> reviews = new ArrayList<>(reviewService.getAllReviewsByMovieId(movieId));
+        List<ReviewInfo> reviews = new ArrayList<>(reviewService.getAllReviewsByMovieId(movieId, accountId));
 
         boolean hasUserReviewed = false;
 

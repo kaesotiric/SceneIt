@@ -10,7 +10,6 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.List;
 
 public class LikePersistenceReal implements LikePersistence {
 
@@ -47,17 +46,13 @@ public class LikePersistenceReal implements LikePersistence {
     }
 
     @Override
-    public List<Like> getLikesByReviewId(long reviewId) {
-        return null;
-    }
-
-    @Override
     public void updateLike(Like like) {
 
     }
 
     @Override
-    public Long getAuthorIdByReviewId(long reviewId) {
-        return 0L;
+    public void deleteLike(Long accountId, Long reviewId) {
+
     }
+
 }
