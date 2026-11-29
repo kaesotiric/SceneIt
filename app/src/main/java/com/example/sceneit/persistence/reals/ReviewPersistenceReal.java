@@ -89,7 +89,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     public List<ReviewWithAuthor> getReviewsByMovieID(Long movieID) {
         List<ReviewWithAuthor> reviews = new ArrayList<>();
 
-        String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content, r.likes, r.dislikes" +
+        String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content" +
                 "FROM reviews r " +
                 "INNER JOIN accounts a ON r.accountID = a.id " +
                 "WHERE r.movieID = ?;";
@@ -110,8 +110,6 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     int rating = rs.getInt("rating");
                     String content = rs.getString("content");
                     String nickname = rs.getString("nickname");
-                    int likes = rs.getInt("likes");
-                    int dislikes = rs.getInt("dislikes");
                     ReviewWithAuthor reviewWithAuthor = new ReviewWithAuthor(id, accountID, nickname, movieID, createdAt, updatedAt, rating, content);
                     reviews.add(reviewWithAuthor);
                 }
