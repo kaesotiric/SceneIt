@@ -1,7 +1,7 @@
 package com.example.sceneit.persistence.interfaces;
 
 import com.example.sceneit.business.domain.entities.Review;
-import com.example.sceneit.persistence.dto.ReviewInfo;
+import com.example.sceneit.persistence.dto.ReviewDetails;
 
 import java.util.List;
 
@@ -9,9 +9,9 @@ public interface ReviewPersistence {
 
     long addReview(Review review);
 
-    List<ReviewInfo> getReviewsByMovieID(Long movieID, Long accountID);
+    List<ReviewDetails> getReviewsByMovieID(Long movieID, Long accountID);
 
-    List<ReviewInfo> getCommentsByReviewID(Long reviewID, Long accountID);
+    List<ReviewDetails> getCommentsByReviewID(Long reviewID, Long accountID);
 
     void updateReview(Review review);
 

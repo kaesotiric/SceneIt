@@ -7,7 +7,7 @@ import com.example.sceneit.business.exceptions.AuthorizationException;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
-import com.example.sceneit.persistence.dto.ReviewInfo;
+import com.example.sceneit.persistence.dto.ReviewDetails;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Clock;
@@ -113,7 +113,7 @@ public class ReviewService {
      * @return a list of reviews of a movie
      */
     public List<com.example.sceneit.business.services.review.dto.ReviewInfo> getAllReviewsByMovieId(long movieId, long accountId){
-        List<ReviewInfo> reviewsWithAuthor = reviewPersistence.getReviewsByMovieID(movieId, accountId);
+        List<ReviewDetails> reviewsWithAuthor = reviewPersistence.getReviewsByMovieID(movieId, accountId);
         List<com.example.sceneit.business.services.review.dto.ReviewInfo> result = new ArrayList<>();
         reviewsWithAuthor.forEach((review) -> result.add(new com.example.sceneit.business.services.review.dto.ReviewInfo(
                 review.getId(), review.getAccountId(), review.getAuthorNickname(),

@@ -4,7 +4,7 @@ import com.example.sceneit.business.domain.entities.LikeType;
 
 import java.time.Instant;
 
-public class ReviewInfo {
+public class ReviewDetails {
     private final long id;
     private final long accountId;
     private final String authorNickname;
@@ -18,8 +18,8 @@ public class ReviewInfo {
     private final int dislikes;
     private final LikeType likeType;
 
-    public ReviewInfo(long id, long accountId, String authorNickname,
-                      Long movieId, Long parentReviewId, Instant createdAt, Instant updatedAt, int rating, String content, int likes, int dislikes, LikeType likeType) {
+    public ReviewDetails(long id, long accountId, String authorNickname,
+                         Long movieId, Long parentReviewId, Instant createdAt, Instant updatedAt, int rating, String content, int likes, int dislikes, LikeType likeType) {
         this.id = id;
         this.accountId = accountId;
         this.authorNickname = authorNickname;

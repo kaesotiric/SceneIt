@@ -12,7 +12,7 @@ import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
-import com.example.sceneit.persistence.dto.ReviewInfo;
+import com.example.sceneit.persistence.dto.ReviewDetails;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import org.junit.Before;
@@ -204,8 +204,8 @@ public class ReviewServiceTest {
 
     @Test
     public void getAllReviewsByMovieId_shouldReturnCorrectValues(){
-        ReviewInfo review1 = new ReviewInfo(1L, 2L, "nickname1", 3L, null, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!", 0, 0, null);
-        ReviewInfo review2 = new ReviewInfo(4L, 5L, "nickname2", 6L, null, fixedClock.instant(), fixedClock.instant().plusSeconds(100), ReviewValidators.RATING_MAX, "a really good movie!", 0, 0, null);
+        ReviewDetails review1 = new ReviewDetails(1L, 2L, "nickname1", 3L, null, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!", 0, 0, null);
+        ReviewDetails review2 = new ReviewDetails(4L, 5L, "nickname2", 6L, null, fixedClock.instant(), fixedClock.instant().plusSeconds(100), ReviewValidators.RATING_MAX, "a really good movie!", 0, 0, null);
         when(reviewPersistence.getReviewsByMovieID(any(Long.class), any(Long.class))).thenReturn(List.of(review1, review2));
 
         List<com.example.sceneit.business.services.review.dto.ReviewInfo> result = reviewService.getAllReviewsByMovieId(1L, 1L); // any movie id would work

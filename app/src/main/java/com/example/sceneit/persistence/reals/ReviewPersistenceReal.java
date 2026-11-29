@@ -4,7 +4,7 @@ import android.content.Context;
 
 import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.persistence.PersistenceException;
-import com.example.sceneit.persistence.dto.ReviewInfo;
+import com.example.sceneit.persistence.dto.ReviewDetails;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.sql.Connection;
@@ -86,8 +86,8 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     }
 
     @Override
-    public List<ReviewInfo> getReviewsByMovieID(Long movieID, Long accountId) {
-        List<ReviewInfo> reviews = new ArrayList<>();
+    public List<ReviewDetails> getReviewsByMovieID(Long movieID, Long accountId) {
+        List<ReviewDetails> reviews = new ArrayList<>();
 
         String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content" +
                 "FROM reviews r " +
@@ -110,8 +110,8 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     int rating = rs.getInt("rating");
                     String content = rs.getString("content");
                     String nickname = rs.getString("nickname");
-                    ReviewInfo reviewInfo = new ReviewInfo(id, accountID, nickname, movieID, null, createdAt, updatedAt, rating, content, likes, dislikes, likeType);
-                    reviews.add(reviewInfo);
+                    ReviewDetails reviewDetails = new ReviewDetails(id, accountID, nickname, movieID, null, createdAt, updatedAt, rating, content, likes, dislikes, likeType);
+                    reviews.add(reviewDetails);
                 }
             }
 
@@ -123,8 +123,8 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     }
 
     @Override
-    public List<ReviewInfo> getCommentsByReviewID(Long reviewID, Long accountId) {
-        List<ReviewInfo> reviews = new ArrayList<>();
+    public List<ReviewDetails> getCommentsByReviewID(Long reviewID, Long accountId) {
+        List<ReviewDetails> reviews = new ArrayList<>();
 
         String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content" +
                 "FROM reviews r " +
@@ -147,8 +147,8 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     int rating = rs.getInt("rating");
                     String content = rs.getString("content");
                     String nickname = rs.getString("nickname");
-                    ReviewInfo reviewInfo = new ReviewInfo(id, accountID, nickname, null, reviewID, createdAt, updatedAt, rating, content, likes, dislikes, likeType);
-                    reviews.add(reviewInfo);
+                    ReviewDetails reviewDetails = new ReviewDetails(id, accountID, nickname, null, reviewID, createdAt, updatedAt, rating, content, likes, dislikes, likeType);
+                    reviews.add(reviewDetails);
                 }
             }
 
