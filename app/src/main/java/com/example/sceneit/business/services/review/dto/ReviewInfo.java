@@ -15,9 +15,11 @@ public class ReviewInfo {
     private final Instant updatedAt;
     private final int rating;
     private final String content;
+    private final int likes;
+    private final int dislikes;
 
     public ReviewInfo(long id, long accountId, String authorNickname,
-                      long movieId, Instant createdAt, Instant updatedAt, int rating, String content) {
+                      long movieId, Instant createdAt, Instant updatedAt, int rating, String content, int likes, int dislikes) {
         this.id = id;
         this.accountId = accountId;
         this.authorNickname = authorNickname;
@@ -26,6 +28,8 @@ public class ReviewInfo {
         this.updatedAt = updatedAt;
         this.rating = rating;
         this.content = content;
+        this.likes = likes;
+        this.dislikes = dislikes;
     }
 
     public long getId() {
@@ -58,5 +62,13 @@ public class ReviewInfo {
 
     public String getContent() {
         return content;
+    }
+
+    public int getLikes() {
+        return likes;
+    }
+
+    public int getDislikes() {
+        return dislikes;
     }
 }
