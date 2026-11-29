@@ -36,8 +36,8 @@ public class FillDefaultContent {
         movieListPersistence.addMovieToList(listId1, 1300968);
         movieListPersistence.addMovieToList(listId2, 502356);
 
-        reviewPersistence.addReview(new Review(null, accountId1, 1300968, clock.instant(), null, 3, "It's the hunger games!"));
-        reviewPersistence.addReview(new Review(null, accountId2, 502356, clock.instant(), null, 4, "It's the mario movie!"));
+        reviewPersistence.addReview(new Review(null, accountId1, null, (long) 1300968, clock.instant(), null, 3, "It's the hunger games!"));
+        reviewPersistence.addReview(new Review(null, accountId2, null, (long) 502356, clock.instant(), null, 4, "It's the mario movie!"));
     }
 }
 

@@ -10,7 +10,6 @@ public class ReviewWithAuthor {
     private final Instant createdAt;
     private final Instant updatedAt;
     private final int rating;
-
     private final String content;
 
     public ReviewWithAuthor(long id, long accountId, String authorNickname,
@@ -56,6 +55,4 @@ public class ReviewWithAuthor {
     public String getContent() {
         return content;
     }
-
-
 }

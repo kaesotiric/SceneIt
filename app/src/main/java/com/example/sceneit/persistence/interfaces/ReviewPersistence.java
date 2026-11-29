@@ -16,5 +16,4 @@ public interface ReviewPersistence {
     void deleteReview(long reviewId);
 
     Long getAuthorIdByReviewId(long reviewId);
-
 }

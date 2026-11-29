@@ -16,7 +16,6 @@ public class ReviewInfo {
     private final int rating;
     private final String content;
 
-
     public ReviewInfo(long id, long accountId, String authorNickname,
                       long movieId, Instant createdAt, Instant updatedAt, int rating, String content) {
         this.id = id;
