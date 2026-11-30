@@ -20,7 +20,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class ReviewPersistenceReal implements ReviewPersistence {
@@ -318,7 +317,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     //Used for getting a comments parent review/comment
     @Override
     public ReviewDetails getReviewByID(Long reviewID, Long accountID) {
-        ReviewDetails reviewDetails = null;
+        ReviewDetails reviewDetails;
 
         String selectSQL =
                 "SELECT r.id, r.accountID, r.parentReviewID, r.movieID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content, " +
