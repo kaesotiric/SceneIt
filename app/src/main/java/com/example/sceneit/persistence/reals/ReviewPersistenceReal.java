@@ -2,9 +2,11 @@ package com.example.sceneit.persistence.reals;
 
 import android.content.Context;
 
+import com.example.sceneit.business.domain.entities.LikeType;
 import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.persistence.PersistenceException;
-import com.example.sceneit.persistence.dto.ReviewWithAuthor;
+import com.example.sceneit.persistence.dto.ReviewDetails;
+import com.example.sceneit.persistence.dto.ReviewLike;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.sql.Connection;
@@ -35,11 +37,12 @@ public class ReviewPersistenceReal implements ReviewPersistence {
         String dbPath = context.getDatabasePath("app.db").getAbsolutePath();
         this.DB_URL = "jdbc:sqldroid:" + dbPath;
         String createReviewTable = "CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "accountID INTEGER NOT NULL, movieID INTEGER NOT NULL, " +
+                "accountID INTEGER NOT NULL, parentReviewID INTEGER, movieID INTEGER, " +
                 "createdAt TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW'))," +
-                "updatedAt TEXT," +
+                "updatedAt TEXT, " +
                 "rating INTEGER NOT NULL, content TEXT, " +
                 "FOREIGN KEY (accountID) REFERENCES accounts(id) ON DELETE CASCADE); ";
+        // rating is set to 0 for a comment
         try (Connection conn = DriverManager.getConnection(DB_URL);
              Statement stmt = conn.createStatement()) {
             stmt.execute("PRAGMA foreign_keys = ON;");
@@ -53,7 +56,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     public long addReview(Review review) {
         long generatedId = -1L;
         String insertSQL = "INSERT INTO reviews " +
-                "(accountID, movieID, createdAt, rating, content) " +
+                "(accountID, parentReviewID, movieID, createdAt, rating, content) " +
                 "VALUES (?, ?, ?, ?, ?);";
         String lastIdSQL = "SELECT last_insert_rowid();";
 
@@ -63,10 +66,11 @@ public class ReviewPersistenceReal implements ReviewPersistence {
              Statement stmt = conn.createStatement()) {
 
             pstmt.setLong(1, review.getAccountId());
-            pstmt.setLong(2, review.getMovieId());
-            pstmt.setObject(3, SQLITE_FORMATTER.format(review.getCreatedAt()));
-            pstmt.setInt(4, review.getRating());
-            pstmt.setString(5, review.getContent());
+            pstmt.setLong(2, review.getParentReviewId());
+            pstmt.setLong(3, review.getMovieId());
+            pstmt.setObject(4, SQLITE_FORMATTER.format(review.getCreatedAt()));
+            pstmt.setInt(5, review.getRating());
+            pstmt.setString(6, review.getContent());
             int affectedRows = pstmt.executeUpdate();
 
             if (affectedRows > 0) {
@@ -84,17 +88,23 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     }
 
     @Override
-    public List<ReviewWithAuthor> getReviewsByMovieID(Long movieID) {
-        List<ReviewWithAuthor> reviews = new ArrayList<>();
+    public List<ReviewDetails> getReviewsByMovieID(Long movieId, Long accountId) {
+        List<ReviewDetails> reviews = new ArrayList<>();
 
-        String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content " +
+        String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content, " +
+                "COUNT(CASE WHEN l.likeType = 'LIKE' THEN 1 END) AS likeCount, " +
+                "COUNT(CASE WHEN l.likeType = 'DISLIKE' THEN 1 END) AS dislikeCount, " +
+                "MAX(CASE WHEN l.accountID = ? THEN l.likeType END) AS accountLike " +
                 "FROM reviews r " +
                 "INNER JOIN accounts a ON r.accountID = a.id " +
-                "WHERE r.movieID = ?;";
+                "LEFT JOIN likes l ON r.id = l.reviewID " +
+                "WHERE r.movieID = ? " +
+                "GROUP BY r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content;";
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, movieID);
+            pstmt.setLong(1, accountId);
+            pstmt.setLong(2, movieId);
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
@@ -108,8 +118,58 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     int rating = rs.getInt("rating");
                     String content = rs.getString("content");
                     String nickname = rs.getString("nickname");
-                    ReviewWithAuthor reviewWithAuthor = new ReviewWithAuthor(id, accountID, nickname, movieID, createdAt, updatedAt, rating, content);
-                    reviews.add(reviewWithAuthor);
+                    int likes = rs.getInt("likeCount");
+                    int dislikes = rs.getInt("dislikeCount");
+                    LikeType likeType = LikeType.fromString(rs.getString("accountLike"));
+                    ReviewDetails reviewDetails = new ReviewDetails(id, accountID, nickname, movieId, null, createdAt, updatedAt, rating, content, likes, dislikes, likeType);
+                    reviews.add(reviewDetails);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenceException("Failed to get reviews: " + e.getMessage());
+        }
+
+        return reviews;
+    }
+
+    @Override
+    public List<ReviewDetails> getCommentsByReviewID(Long reviewID, Long accountId) {
+        List<ReviewDetails> reviews = new ArrayList<>();
+
+        String selectSQL =
+                "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content, " +
+                        "COUNT(CASE WHEN l.likeType = 'LIKE' THEN 1 END) AS likeCount, " +
+                        "COUNT(CASE WHEN l.likeType = 'DISLIKE' THEN 1 END) AS dislikeCount, " +
+                        "MAX(CASE WHEN l.accountID = ? THEN l.likeType END) AS accountLike " +
+                        "FROM reviews r " +
+                        "INNER JOIN accounts a ON r.accountID = a.id " +
+                        "LEFT JOIN likes l ON r.id = l.reviewID " +
+                        "WHERE r.parentReviewID = ? " +
+                        "GROUP BY r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content;";
+
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
+            pstmt.setLong(1, accountId);
+            pstmt.setLong(2, reviewID);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    long id = rs.getLong("id");
+                    long accountID = rs.getLong("accountID");
+                    Instant createdAt = LocalDateTime.parse(rs.getString("createdAt"), SQLITE_FORMATTER).toInstant(ZoneOffset.UTC);
+                    String updatedStr = rs.getString("updatedAt");
+                    Instant updatedAt = (updatedStr != null)
+                            ? LocalDateTime.parse(updatedStr, SQLITE_FORMATTER).toInstant(ZoneOffset.UTC)
+                            : null;
+                    int rating = rs.getInt("rating");
+                    String content = rs.getString("content");
+                    String nickname = rs.getString("nickname");
+                    int likes = rs.getInt("likeCount");
+                    int dislikes = rs.getInt("dislikeCount");
+                    LikeType likeType = LikeType.fromString(rs.getString("accountLike"));
+                    ReviewDetails reviewDetails = new ReviewDetails(id, accountID, nickname, null, reviewID, createdAt, updatedAt, rating, content, likes, dislikes, likeType);
+                    reviews.add(reviewDetails);
                 }
             }
 
@@ -176,4 +236,125 @@ public class ReviewPersistenceReal implements ReviewPersistence {
         return result;
     }
 
+    @Override
+    public ReviewLike getLikesByReviewID(Long reviewID, Long accountID) {
+        ReviewLike reviewLike;
+
+        String selectSQL =
+                "SELECT COUNT(CASE WHEN l.likeType = 'LIKE' THEN 1 END) AS likeCount, " +
+                        "COUNT(CASE WHEN l.likeType = 'DISLIKE' THEN 1 END) AS dislikeCount, " +
+                        "MAX(CASE WHEN l.accountID = ? THEN l.likeType END) AS accountLike " +
+                        "FROM reviews r " +
+                        "LEFT JOIN likes l ON r.id = l.reviewID " +
+                        "WHERE r.id = ? " +
+                        "GROUP BY r.id";
+
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
+            pstmt.setLong(1, accountID);
+            pstmt.setLong(2, reviewID);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                int likes = rs.getInt("likeCount");
+                int dislikes = rs.getInt("dislikeCount");
+                LikeType likeType = LikeType.fromString(rs.getString("accountLike"));
+                reviewLike = new ReviewLike(likes, dislikes, likeType);
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenceException("Failed to get like counts: " + e.getMessage());
+        }
+
+        return reviewLike;
+    }
+
+    @Override
+    public List<ReviewDetails> getReviewsByAccountID(Long accountID) {
+        List<ReviewDetails> reviews = new ArrayList<>();
+
+        String selectSQL =
+                "SELECT r.id, r.accountID, r.parentReviewID, r.movieID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content, " +
+                        "COUNT(CASE WHEN l.likeType = 'LIKE' THEN 1 END) AS likeCount, " +
+                        "COUNT(CASE WHEN l.likeType = 'DISLIKE' THEN 1 END) AS dislikeCount, " +
+                        "MAX(CASE WHEN l.accountID = ? THEN l.likeType END) AS accountLike " +
+                        "FROM reviews r " +
+                        "INNER JOIN accounts a ON r.accountID = a.id " +
+                        "LEFT JOIN likes l ON r.id = l.reviewID " +
+                        "GROUP BY r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content;";
+
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
+            pstmt.setLong(1, accountID);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    long id = rs.getLong("id");
+                    long parentReviewID = rs.getLong("parentReviewID");
+                    long movieID = rs.getLong("movieID");
+                    Instant createdAt = LocalDateTime.parse(rs.getString("createdAt"), SQLITE_FORMATTER).toInstant(ZoneOffset.UTC);
+                    String updatedStr = rs.getString("updatedAt");
+                    Instant updatedAt = (updatedStr != null)
+                            ? LocalDateTime.parse(updatedStr, SQLITE_FORMATTER).toInstant(ZoneOffset.UTC)
+                            : null;
+                    int rating = rs.getInt("rating");
+                    String content = rs.getString("content");
+                    String nickname = rs.getString("nickname");
+                    int likes = rs.getInt("likeCount");
+                    int dislikes = rs.getInt("dislikeCount");
+                    LikeType likeType = LikeType.fromString(rs.getString("accountLike"));
+                    ReviewDetails reviewDetails = new ReviewDetails(id, accountID, nickname, movieID, parentReviewID, createdAt, updatedAt, rating, content, likes, dislikes, likeType);
+                    reviews.add(reviewDetails);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenceException("Failed to get reviews: " + e.getMessage());
+        }
+
+        return reviews;
+    }
+
+    //Used for getting a comments parent review/comment
+    @Override
+    public ReviewDetails getReviewByID(Long reviewID, Long accountID) {
+        ReviewDetails reviewDetails;
+
+        String selectSQL =
+                "SELECT r.id, r.accountID, r.parentReviewID, r.movieID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content, " +
+                        "COUNT(CASE WHEN l.likeType = 'LIKE' THEN 1 END) AS likeCount, " +
+                        "COUNT(CASE WHEN l.likeType = 'DISLIKE' THEN 1 END) AS dislikeCount, " +
+                        "MAX(CASE WHEN l.accountID = ? THEN l.likeType END) AS accountLike " +
+                        "FROM reviews r " +
+                        "INNER JOIN accounts a ON r.accountID = a.id " +
+                        "LEFT JOIN likes l ON r.id = l.reviewID " +
+                        "WHERE id = ?" +
+                        "GROUP BY r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content;";
+
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
+            pstmt.setLong(1, accountID);
+            pstmt.setLong(2, reviewID);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                long parentReviewID = rs.getLong("parentReviewID");
+                long movieID = rs.getLong("movieID");
+                Instant createdAt = LocalDateTime.parse(rs.getString("createdAt"), SQLITE_FORMATTER).toInstant(ZoneOffset.UTC);
+                String updatedStr = rs.getString("updatedAt");
+                Instant updatedAt = (updatedStr != null)
+                        ? LocalDateTime.parse(updatedStr, SQLITE_FORMATTER).toInstant(ZoneOffset.UTC)
+                        : null;
+                int rating = rs.getInt("rating");
+                String content = rs.getString("content");
+                String nickname = rs.getString("nickname");
+                int likes = rs.getInt("likeCount");
+                int dislikes = rs.getInt("dislikeCount");
+                LikeType likeType = LikeType.fromString(rs.getString("accountLike"));
+                reviewDetails = new ReviewDetails(reviewID, accountID, nickname, movieID, parentReviewID, createdAt, updatedAt, rating, content, likes, dislikes, likeType);
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenceException("Failed to get review: " + e.getMessage());
+        }
+        return reviewDetails;
+    }
 }

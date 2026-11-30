@@ -25,9 +25,11 @@ import java.util.List;
 
 public class CreateReviewActivity extends AppCompatActivity {
     public static final String EXTRA_MOVIE_ID = "movieId";
+    public static final String EXTRA_ACCOUNT_ID = "accountId";
     public static final String EXTRA_REVIEW_ID = "reviewId";
 
     private long movieId;
+    private long accountId;
     private long reviewId;
     private Instant originalCreatedAt;
     private ReviewService reviewService;
@@ -38,6 +40,7 @@ public class CreateReviewActivity extends AppCompatActivity {
         setContentView(R.layout.activity_create_review);
 
         movieId = getIntent().getLongExtra(EXTRA_MOVIE_ID, -1);
+        accountId = getIntent().getLongExtra(EXTRA_ACCOUNT_ID, -1);
         reviewId = getIntent().getLongExtra(EXTRA_REVIEW_ID, -1);
 
         if (movieId == -1) {
@@ -103,7 +106,7 @@ public class CreateReviewActivity extends AppCompatActivity {
     }
 
     private void loadExistingReview(RatingBar ratingBar, EditText etReviewContent) {
-        List<ReviewInfo> reviews = reviewService.getAllReviewsByMovieId(movieId);
+        List<ReviewInfo> reviews = reviewService.getAllReviewsByMovieId(movieId, accountId);
         for (ReviewInfo review : reviews) {
             if (review.getId() == reviewId) {
                 ratingBar.setRating(review.getRating());

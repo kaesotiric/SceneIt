@@ -8,7 +8,8 @@ import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
-import com.example.sceneit.persistence.dto.ReviewWithAuthor;
+import com.example.sceneit.persistence.dto.ReviewDetails;
+import com.example.sceneit.persistence.dto.ReviewLike;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Clock;
@@ -35,6 +36,7 @@ public class ReviewService {
      * @see Clock
      */
     public ReviewService(ReviewPersistence reviewPersistence, Clock clock, SessionManager sessionManager) {
+        //need to add like persistence
         this.reviewPersistence = reviewPersistence;
         this.clock = clock;
         this.sessionManager = sessionManager;
@@ -55,13 +57,14 @@ public class ReviewService {
         ReviewValidators.validateContent(createReviewRequest.getContent());
 
         Instant createdAt = clock.instant(); // get current instant
-        Review review = new Review(null, currentAccount.getId(),
+        Review review = new Review(null, currentAccount.getId(), null,
                 createReviewRequest.getMovieId(), createdAt, null, createReviewRequest.getRating(),
                 createReviewRequest.getContent());
         long reviewId = reviewPersistence.addReview(review);
 
         return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent());
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), 0, 0, null);
+        //likes/dislikes 0 as review was just created
     }
 
     /**
@@ -94,12 +97,14 @@ public class ReviewService {
             throw new InvalidReviewTimestampException("Review update time cannot be before its creation time");
         }
 
-        Review review = new Review(updateReviewRequest.getReviewId(), currentAccount.getId(), updateReviewRequest.getMovieId(),
+        Review review = new Review(updateReviewRequest.getReviewId(), currentAccount.getId(), null, updateReviewRequest.getMovieId(),
                 updateReviewRequest.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
         reviewPersistence.updateReview(review);
+        ReviewLike reviewLike = reviewPersistence.getLikesByReviewID(review.getId(), review.getAccountId());
 
         return new ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent());
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
+                reviewLike.getLikes(), reviewLike.getDislikes(), reviewLike.getLikeType());
 
     }
 
@@ -108,12 +113,12 @@ public class ReviewService {
      * @param movieId the unique movie id representing what movie's reviews to retrieve
      * @return a list of reviews of a movie
      */
-    public List<ReviewInfo> getAllReviewsByMovieId(long movieId){
-        List<ReviewWithAuthor> reviewsWithAuthor = reviewPersistence.getReviewsByMovieID(movieId);
+    public List<ReviewInfo> getAllReviewsByMovieId(long movieId, long accountId){
+        List<ReviewDetails> reviewsWithAuthor = reviewPersistence.getReviewsByMovieID(movieId, accountId);
         List<ReviewInfo> result = new ArrayList<>();
         reviewsWithAuthor.forEach((review) -> result.add(new ReviewInfo(
                 review.getId(), review.getAccountId(), review.getAuthorNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent())));
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), review.getLikes(), review.getDislikes(), review.getLikeType())));
         return result;
     }
 

@@ -22,6 +22,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
     // the keys that grid will use to pass in which movie was tapped
     public static final String EXTRA_MOVIE_ID = "movieId";
+    public static final String EXTRA_ACCOUNT_ID = "accountId";
     public static final String EXTRA_POSTER_URL = "posterUrl";
 
     MovieDetailsReviews movieDetailsReviews;
@@ -34,7 +35,8 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
         // read the movie id the grid sent, -1 if it is missing
         long movieId = getIntent().getLongExtra(EXTRA_MOVIE_ID, -1);
-        movieDetailsReviews = new MovieDetailsReviews(this, movieId);
+        long accountId = getIntent().getLongExtra(EXTRA_ACCOUNT_ID, -1);
+        movieDetailsReviews = new MovieDetailsReviews(this, movieId, accountId);
         movieDetailsLists = new MovieDetailsLists(this, movieId);
 
         // the poster url came with the tapped card, so glide can start loading it right away

@@ -6,7 +6,8 @@ public class Review {
 
     private final Long id;
     private final long accountId;
-    private final long movieId;
+    private final Long parentReviewId;
+    private final Long movieId;
     private final Instant createdAt;
     private final Instant updatedAt;
     private final int rating;
@@ -19,16 +20,18 @@ public class Review {
      *
      * @param id        the review's unique id, primary key
      * @param accountId the account's id, who made the review
+     * @param parentReviewId another reviews id, that the review is on
      * @param movieId   the movie's id, that the review is on
      * @param createdAt the instant when the review is created
      * @param updatedAt the last instant when the review is updated
      * @param rating    the review's rating
      * @param content   the review's content
      */
-    public Review(Long id, long accountId, long movieId, Instant createdAt, Instant updatedAt,
+    public Review(Long id, long accountId, Long parentReviewId, Long movieId, Instant createdAt, Instant updatedAt,
                   int rating, String content) {
         this.id = id;
         this.accountId = accountId;
+        this.parentReviewId = parentReviewId;
         this.movieId = movieId;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -42,6 +45,10 @@ public class Review {
 
     public long getAccountId() {
         return accountId;
+    }
+
+    public long getParentReviewId() {
+        return parentReviewId;
     }
 
     public long getMovieId() {
