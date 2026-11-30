@@ -21,4 +21,8 @@ public interface ReviewPersistence {
     Long getAuthorIdByReviewId(long reviewId);
 
     ReviewLike getLikesByReviewID(Long reviewID, Long accountID);
+
+    List<ReviewDetails> getReviewsByAccountID(Long accountID);
+
+    ReviewDetails getReviewByID(Long reviewID, Long accountID);
 }
