@@ -5,6 +5,7 @@ import com.example.sceneit.business.domain.validators.ReviewValidators;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.exceptions.AuthorizationException;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
+import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.dto.ReviewDetails;
@@ -47,7 +48,7 @@ public class ReviewService {
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
      * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
-    public com.example.sceneit.business.services.review.dto.ReviewInfo createReview(CreateReviewRequest createReviewRequest){
+    public ReviewInfo createReview(CreateReviewRequest createReviewRequest){
 
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
@@ -61,7 +62,7 @@ public class ReviewService {
                 createReviewRequest.getContent());
         long reviewId = reviewPersistence.addReview(review);
 
-        return new com.example.sceneit.business.services.review.dto.ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
+        return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
                 review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), 0, 0, null);
         //likes/dislikes 0 as review was just created
     }
@@ -73,7 +74,7 @@ public class ReviewService {
      * @throws AuthorizationException if current user is not the author to the review
      * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
-    public com.example.sceneit.business.services.review.dto.ReviewInfo updateReview(UpdateReviewRequest updateReviewRequest){
+    public ReviewInfo updateReview(UpdateReviewRequest updateReviewRequest){
 
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
@@ -101,7 +102,7 @@ public class ReviewService {
         reviewPersistence.updateReview(review);
         ReviewLike reviewLike = reviewPersistence.getLikesByReviewID(review.getId(), review.getAccountId());
 
-        return new com.example.sceneit.business.services.review.dto.ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
+        return new ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
                 review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
                 reviewLike.getLikes(), reviewLike.getDislikes(), reviewLike.getLikeType());
 
@@ -112,10 +113,10 @@ public class ReviewService {
      * @param movieId the unique movie id representing what movie's reviews to retrieve
      * @return a list of reviews of a movie
      */
-    public List<com.example.sceneit.business.services.review.dto.ReviewInfo> getAllReviewsByMovieId(long movieId, long accountId){
+    public List<ReviewInfo> getAllReviewsByMovieId(long movieId, long accountId){
         List<ReviewDetails> reviewsWithAuthor = reviewPersistence.getReviewsByMovieID(movieId, accountId);
-        List<com.example.sceneit.business.services.review.dto.ReviewInfo> result = new ArrayList<>();
-        reviewsWithAuthor.forEach((review) -> result.add(new com.example.sceneit.business.services.review.dto.ReviewInfo(
+        List<ReviewInfo> result = new ArrayList<>();
+        reviewsWithAuthor.forEach((review) -> result.add(new ReviewInfo(
                 review.getId(), review.getAccountId(), review.getAuthorNickname(),
                 review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), review.getLikes(), review.getDislikes(), review.getLikeType())));
         return result;
