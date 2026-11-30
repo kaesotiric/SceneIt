@@ -2,6 +2,7 @@ package com.example.sceneit.persistence.reals;
 
 import android.content.Context;
 
+import com.example.sceneit.business.domain.entities.LikeType;
 import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.persistence.PersistenceException;
 import com.example.sceneit.persistence.dto.ReviewDetails;
@@ -89,10 +90,15 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     public List<ReviewDetails> getReviewsByMovieID(Long movieID, Long accountId) {
         List<ReviewDetails> reviews = new ArrayList<>();
 
-        String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content" +
+        String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content, " +
+                "COUNT(CASE WHEN l.likeType = 'LIKE' THEN 1 END) AS likeCount, " +
+                "COUNT(CASE WHEN l.likeType = 'DISLIKE' THEN 1 END) AS dislikeCount, " +
+                "MAX(CASE WHEN l.accountID = ? THEN l.likeType END) AS accountLike " +
                 "FROM reviews r " +
                 "INNER JOIN accounts a ON r.accountID = a.id " +
-                "WHERE r.movieID = ?;";
+                "LEFT JOIN likes l ON r.id = l.reviewID " +
+                "WHERE r.movieID = ? " +
+                "GROUP BY r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content;";
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
@@ -110,6 +116,9 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     int rating = rs.getInt("rating");
                     String content = rs.getString("content");
                     String nickname = rs.getString("nickname");
+                    int likes = rs.getInt("likeCount");
+                    int dislikes = rs.getInt("dislikeCount");
+                    LikeType likeType = LikeType.fromString(rs.getString("accountLike"));
                     ReviewDetails reviewDetails = new ReviewDetails(id, accountID, nickname, movieID, null, createdAt, updatedAt, rating, content, likes, dislikes, likeType);
                     reviews.add(reviewDetails);
                 }
@@ -126,10 +135,16 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     public List<ReviewDetails> getCommentsByReviewID(Long reviewID, Long accountId) {
         List<ReviewDetails> reviews = new ArrayList<>();
 
-        String selectSQL = "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content" +
-                "FROM reviews r " +
-                "INNER JOIN accounts a ON r.accountID = a.id " +
-                "WHERE r.parentReviewID = ?;";
+        String selectSQL =
+                "SELECT r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content, " +
+                        "COUNT(CASE WHEN l.likeType = 'LIKE' THEN 1 END) AS likeCount, " +
+                        "COUNT(CASE WHEN l.likeType = 'DISLIKE' THEN 1 END) AS dislikeCount, " +
+                        "MAX(CASE WHEN l.accountID = ? THEN l.likeType END) AS accountLike " +
+                        "FROM reviews r " +
+                        "INNER JOIN accounts a ON r.accountID = a.id " +
+                        "LEFT JOIN likes l ON r.id = l.reviewID " +
+                        "WHERE r.parentReviewID = ? " +
+                        "GROUP BY r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content;";
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
@@ -147,6 +162,9 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     int rating = rs.getInt("rating");
                     String content = rs.getString("content");
                     String nickname = rs.getString("nickname");
+                    int likes = rs.getInt("likeCount");
+                    int dislikes = rs.getInt("dislikeCount");
+                    LikeType likeType = LikeType.fromString(rs.getString("accountLike"));
                     ReviewDetails reviewDetails = new ReviewDetails(id, accountID, nickname, null, reviewID, createdAt, updatedAt, rating, content, likes, dislikes, likeType);
                     reviews.add(reviewDetails);
                 }
