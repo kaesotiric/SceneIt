@@ -1,6 +1,5 @@
 package com.example.sceneit.business.services.review;
 
-import com.example.sceneit.business.domain.entities.Like;
 import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.business.domain.validators.ReviewValidators;
 import com.example.sceneit.business.dto.AccountInfo;
@@ -10,7 +9,6 @@ import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.dto.ReviewDetails;
 import com.example.sceneit.persistence.dto.ReviewLike;
-import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Clock;
