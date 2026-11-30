@@ -42,38 +42,22 @@ public class LikePersistenceReal implements LikePersistence {
     }
 
     @Override
-    public void addLike(Like like) {
+    public void addUpdateLike(Like like) {
         String insertSQL = "INSERT INTO likes " +
                 "(accountID, reviewID, likeType) " +
-                "VALUES (?, ?, ?, ?, ?);";
+                "VALUES (?, ?, ?)" +
+                "ON CONFLICT (reviewID)" +
+                "DO UPDATE SET likeType = ?;";
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(insertSQL)) {
-             pstmt.setLong(1, like.getAccountId());
-             pstmt.setLong(2, like.getReviewId());
-             pstmt.setString(3, like.getLikeType().toString());
-
-            } catch (SQLException e) {
-                throw new PersistenceException("Failed to insert like: " + e.getMessage());
-            }
-        }
-// need to combine
-    @Override
-    public void updateLike(Like like) {
-        String updateSQL = "UPDATE likes SET likeType = ? " +
-                "WHERE accountId = ? AND reviewID = ?;";
-
-        try (Connection conn = DriverManager.getConnection(DB_URL);
-             PreparedStatement stmt = conn.prepareStatement(updateSQL)) {
-
-            stmt.setString(1, like.getLikeType().toString());
-            stmt.setLong(2, like.getAccountId());
-            stmt.setLong(3, like.getReviewId());
-
-            stmt.executeUpdate();
+            pstmt.setLong(1, like.getAccountId());
+            pstmt.setLong(2, like.getReviewId());
+            pstmt.setString(3, like.getLikeType().toString());
+            pstmt.setString(4, like.getLikeType().toString());
 
         } catch (SQLException e) {
-            throw new PersistenceException("Failed to update like: " + e.getMessage());
+            throw new PersistenceException("Failed to insert or update like: " + e.getMessage());
         }
     }
 
