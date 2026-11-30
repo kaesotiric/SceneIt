@@ -15,6 +15,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -40,7 +41,9 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                 "accountID INTEGER NOT NULL, parentReviewID INTEGER, movieID INTEGER, " +
                 "createdAt TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW'))," +
                 "updatedAt TEXT, " +
-                "rating INTEGER NOT NULL, content TEXT, " +
+                "rating INTEGER, content TEXT, " +
+                "CHECK((parentReviewID IS NULL AND movieID IS NOT NULL AND rating IS NOT NULL) " +
+                "OR (parentReviewID IS NOT NULL AND movieID IS NULL AND rating IS NULL))" +
                 "FOREIGN KEY (accountID) REFERENCES accounts(id) ON DELETE CASCADE); ";
         // rating is set to 0 for a comment
         try (Connection conn = DriverManager.getConnection(DB_URL);
@@ -57,7 +60,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
         long generatedId = -1L;
         String insertSQL = "INSERT INTO reviews " +
                 "(accountID, parentReviewID, movieID, createdAt, rating, content) " +
-                "VALUES (?, ?, ?, ?, ?);";
+                "VALUES (?, ?, ?, ?, ?, ?);";
         String lastIdSQL = "SELECT last_insert_rowid();";
 
 
@@ -66,10 +69,23 @@ public class ReviewPersistenceReal implements ReviewPersistence {
              Statement stmt = conn.createStatement()) {
 
             pstmt.setLong(1, review.getAccountId());
-            pstmt.setLong(2, review.getParentReviewId());
-            pstmt.setLong(3, review.getMovieId());
+            // review under a movie
+            if(review.getParentReviewId() == null && review.getMovieId() != null && review.getRating() != null){
+                pstmt.setNull(2, Types.INTEGER);
+                pstmt.setLong(3, review.getMovieId());
+                pstmt.setInt(5, review.getRating());
+            }
+            // review under other reviews (comments)
+            else if(review.getParentReviewId() != null && review.getMovieId() == null && review.getRating() == null){
+                pstmt.setLong(2, review.getParentReviewId());
+                pstmt.setNull(3, Types.INTEGER);
+                pstmt.setNull(5, Types.INTEGER);
+            }
+            // none of the above, means the review passed in is neither a movie review or review comment
+            else{
+                throw new PersistenceException("Failed to insert review: a review must either be a movie review or a comment on other reviews");
+            }
             pstmt.setObject(4, SQLITE_FORMATTER.format(review.getCreatedAt()));
-            pstmt.setInt(5, review.getRating());
             pstmt.setString(6, review.getContent());
             int affectedRows = pstmt.executeUpdate();
 
@@ -238,7 +254,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
     @Override
     public ReviewLike getLikesByReviewID(Long reviewID, Long accountID) {
-        ReviewLike reviewLike;
+        ReviewLike reviewLike = null;
 
         String selectSQL =
                 "SELECT COUNT(CASE WHEN l.likeType = 'LIKE' THEN 1 END) AS likeCount, " +
@@ -255,10 +271,12 @@ public class ReviewPersistenceReal implements ReviewPersistence {
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
-                int likes = rs.getInt("likeCount");
-                int dislikes = rs.getInt("dislikeCount");
-                LikeType likeType = LikeType.fromString(rs.getString("accountLike"));
-                reviewLike = new ReviewLike(likes, dislikes, likeType);
+                if(rs.next()){
+                    int likes = rs.getInt("likeCount");
+                    int dislikes = rs.getInt("dislikeCount");
+                    LikeType likeType = LikeType.fromString(rs.getString("accountLike"));
+                    reviewLike = new ReviewLike(likes, dislikes, likeType);
+                }
             }
 
         } catch (SQLException e) {

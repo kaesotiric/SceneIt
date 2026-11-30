@@ -10,6 +10,7 @@ import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.dto.ReviewDetails;
 import com.example.sceneit.persistence.dto.ReviewLike;
+import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Clock;
@@ -23,6 +24,7 @@ import java.util.List;
 public class ReviewService {
 
     private final ReviewPersistence reviewPersistence;
+    private final LikePersistence likePersistence;
     private final Clock clock; // recommended way to construct: Clock.systemUTC();
     private final SessionManager sessionManager;
 
@@ -30,14 +32,16 @@ public class ReviewService {
      * Constructs an ReviewService instance
      *
      * @param reviewPersistence ReviewPersistence interface dependency, must not be null.
+     * @param likePersistence LikePersistence interface dependency, must not be null.
      * @param clock A clock providing access to the current instant, date and time using a time-zone, must not be null.
      * @param sessionManager the session manager to provide info for current user, must not be null.
-     *
      * @see Clock
      */
-    public ReviewService(ReviewPersistence reviewPersistence, Clock clock, SessionManager sessionManager) {
+    public ReviewService(ReviewPersistence reviewPersistence, LikePersistence likePersistence,
+                         Clock clock, SessionManager sessionManager) {
         //need to add like persistence
         this.reviewPersistence = reviewPersistence;
+        this.likePersistence = likePersistence;
         this.clock = clock;
         this.sessionManager = sessionManager;
     }
@@ -104,7 +108,8 @@ public class ReviewService {
 
         return new ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
                 review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
-                reviewLike.getLikes(), reviewLike.getDislikes(), reviewLike.getLikeType());
+                (reviewLike == null ? 0 : reviewLike.getLikes()), (reviewLike == null ? 0 : reviewLike.getDislikes()),
+                (reviewLike == null ? null : reviewLike.getLikeType()));
 
     }
 
@@ -113,12 +118,19 @@ public class ReviewService {
      * @param movieId the unique movie id representing what movie's reviews to retrieve
      * @return a list of reviews of a movie
      */
-    public List<ReviewInfo> getAllReviewsByMovieId(long movieId, long accountId){
-        List<ReviewDetails> reviewsWithAuthor = reviewPersistence.getReviewsByMovieID(movieId, accountId);
+    public List<ReviewInfo> getAllReviewsByMovieId(long movieId){
+
+        // get the current user's id
+        // not using the required one since unlogged in user should also be able to view the reviews under a movie
+        AccountInfo accountInfo = sessionManager.getCurrentAccount();
+        Long accountId = accountInfo == null ? null : accountInfo.getId();
+
+        List<ReviewDetails> reviewsDetails = reviewPersistence.getReviewsByMovieID(movieId, accountId);
         List<ReviewInfo> result = new ArrayList<>();
-        reviewsWithAuthor.forEach((review) -> result.add(new ReviewInfo(
+        reviewsDetails.forEach((review) -> result.add(new ReviewInfo(
                 review.getId(), review.getAccountId(), review.getAuthorNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), review.getLikes(), review.getDislikes(), review.getLikeType())));
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
+                review.getLikes(), review.getDislikes(), review.getLikeType())));
         return result;
     }
 

@@ -33,7 +33,7 @@ public class MovieDetailsReviews {
 
     public void loadReviews() {
         AccountInfo currentAccount = Services.getSessionManager().getCurrentAccount();
-        List<ReviewInfo> reviews = new ArrayList<>(reviewService.getAllReviewsByMovieId(movieId, accountId));
+        List<ReviewInfo> reviews = new ArrayList<>(reviewService.getAllReviewsByMovieId(movieId));
 
         boolean hasUserReviewed = false;
 

@@ -10,9 +10,11 @@ import com.example.sceneit.business.services.review.InvalidReviewTimestampExcept
 import com.example.sceneit.business.services.review.ReviewNotFoundException;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
+import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.dto.ReviewDetails;
+import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import org.junit.Before;
@@ -31,6 +33,7 @@ public class ReviewServiceTest {
 
     private ReviewService reviewService;
     private ReviewPersistence reviewPersistence;
+    private LikePersistence likePersistence;
     private SessionManager sessionManager;
     private final Clock fixedClock = Clock.fixed(Instant.parse("2007-12-03T10:15:30.00Z"), ZoneOffset.UTC);
     private final AccountInfo accountInfo = new AccountInfo(1L, "username", "nickname");
@@ -39,8 +42,9 @@ public class ReviewServiceTest {
     public void setUp()
     {
         this.reviewPersistence = mock(ReviewPersistence.class);
+        this.likePersistence = mock(LikePersistence.class);
         this.sessionManager = mock(SessionManager.class);
-        this.reviewService = new ReviewService(reviewPersistence, fixedClock, sessionManager);
+        this.reviewService = new ReviewService(reviewPersistence, likePersistence, fixedClock, sessionManager);
     }
 
     @Test
@@ -49,17 +53,17 @@ public class ReviewServiceTest {
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.addReview(any(Review.class))).thenReturn(1L);
 
-        com.example.sceneit.business.services.review.dto.ReviewInfo reviewInfo = reviewService.createReview(createReviewRequest);
+        ReviewInfo reviewInfo = reviewService.createReview(createReviewRequest);
 
         // check for values passed to persistence
         ArgumentCaptor<Review> captor = ArgumentCaptor.forClass(Review.class);
         verify(reviewPersistence).addReview(captor.capture());
         Review passed = captor.getValue();
         assertEquals(accountInfo.getId(), passed.getAccountId());
-        assertEquals(createReviewRequest.getMovieId(), passed.getMovieId());
+        assertEquals(Long.valueOf(createReviewRequest.getMovieId()), passed.getMovieId());
         assertEquals(fixedClock.instant(), passed.getCreatedAt());
         assertNull(passed.getUpdatedAt());
-        assertEquals(createReviewRequest.getRating(), passed.getRating());
+        assertEquals(Integer.valueOf(createReviewRequest.getRating()), passed.getRating());
         assertEquals(createReviewRequest.getContent(), passed.getContent());
         // check for values returned
         assertTrue(reviewInfo.getId() > 0);
@@ -111,17 +115,17 @@ public class ReviewServiceTest {
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
 
-        com.example.sceneit.business.services.review.dto.ReviewInfo reviewInfo = reviewService.updateReview(updateReviewRequest);
+        ReviewInfo reviewInfo = reviewService.updateReview(updateReviewRequest);
 
         // check for values passed to persistence
         ArgumentCaptor<Review> captor = ArgumentCaptor.forClass(Review.class);
         verify(reviewPersistence).updateReview(captor.capture());
         Review passed = captor.getValue();
         assertEquals(updateReviewRequest.getReviewId(), passed.getId());
-        assertEquals(updateReviewRequest.getMovieId(), passed.getMovieId());
+        assertEquals(Long.valueOf(updateReviewRequest.getMovieId()), passed.getMovieId());
         assertEquals(updateReviewRequest.getCreatedAt(), passed.getCreatedAt());
         assertEquals(fixedClock.instant(), passed.getUpdatedAt());
-        assertEquals(updateReviewRequest.getRating(), passed.getRating());
+        assertEquals(Integer.valueOf(updateReviewRequest.getRating()), passed.getRating());
         assertEquals(updateReviewRequest.getContent(), passed.getContent());
         // check for values returned
         assertEquals(updateReviewRequest.getReviewId(), reviewInfo.getId());
@@ -206,12 +210,13 @@ public class ReviewServiceTest {
     public void getAllReviewsByMovieId_shouldReturnCorrectValues(){
         ReviewDetails review1 = new ReviewDetails(1L, 2L, "nickname1", 3L, null, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!", 0, 0, null);
         ReviewDetails review2 = new ReviewDetails(4L, 5L, "nickname2", 6L, null, fixedClock.instant(), fixedClock.instant().plusSeconds(100), ReviewValidators.RATING_MAX, "a really good movie!", 0, 0, null);
-        when(reviewPersistence.getReviewsByMovieID(any(Long.class), any(Long.class))).thenReturn(List.of(review1, review2));
+        when(sessionManager.getCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getReviewsByMovieID(anyLong(), anyLong())).thenReturn(List.of(review1, review2));
 
-        List<com.example.sceneit.business.services.review.dto.ReviewInfo> result = reviewService.getAllReviewsByMovieId(1L, 1L); // any movie id would work
+        List<ReviewInfo> result = reviewService.getAllReviewsByMovieId(1L); // any movie id would work
 
-        com.example.sceneit.business.services.review.dto.ReviewInfo result1 = result.get(0);
-        com.example.sceneit.business.services.review.dto.ReviewInfo result2 = result.get(1);
+        ReviewInfo result1 = result.get(0);
+        ReviewInfo result2 = result.get(1);
         // review 1
         assertEquals(review1.getId(), result1.getId());
         assertEquals(review1.getAccountId(), result1.getAccountId());

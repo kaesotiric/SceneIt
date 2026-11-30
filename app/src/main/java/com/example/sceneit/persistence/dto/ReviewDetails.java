@@ -16,7 +16,7 @@ public class ReviewDetails {
     private final String content;
     private final int likes;
     private final int dislikes;
-    private final LikeType likeType;
+    private final LikeType likeType; // whether the current logged in user liked/disliked this review, null if the user never liked/disliked.
 
     public ReviewDetails(long id, long accountId, String authorNickname,
                          Long movieId, Long parentReviewId, Instant createdAt, Instant updatedAt, int rating, String content, int likes, int dislikes, LikeType likeType) {

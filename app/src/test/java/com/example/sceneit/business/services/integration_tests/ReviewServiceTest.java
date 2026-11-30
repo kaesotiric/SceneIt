@@ -24,7 +24,9 @@ import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.reals.AccountPersistenceReal;
+import com.example.sceneit.persistence.reals.LikePersistenceReal;
 import com.example.sceneit.persistence.reals.ReviewPersistenceReal;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
@@ -46,8 +48,8 @@ public class ReviewServiceTest
     private final Clock fixedClock = Clock.fixed(Instant.parse("2007-12-03T10:15:30.00Z"), ZoneOffset.UTC);
     private final AccountInfo accountInfo = new AccountInfo(1L, "username", "nickname");
     private AccountPersistence accountPersistence;
-
     private ReviewPersistence reviewPersistence;
+    private LikePersistence likePersistence;
 
     @Before
     public void setUp()
@@ -55,8 +57,9 @@ public class ReviewServiceTest
         Context context = getApplicationContext();
         reviewPersistence = new ReviewPersistenceReal(context);
         accountPersistence = new AccountPersistenceReal(context);
+        likePersistence = new LikePersistenceReal(context);
         this.sessionManager = new SessionManager();
-        this.reviewService = new ReviewService(reviewPersistence, fixedClock, sessionManager);
+        this.reviewService = new ReviewService(reviewPersistence, likePersistence, fixedClock, sessionManager);
         sessionManager.startSession(accountInfo); //Need to log a user in for this to work
     }
 
@@ -216,19 +219,19 @@ public class ReviewServiceTest
         assertEquals(reviewID1, result1.getId());
         assertEquals(review1.getAccountId(), result1.getAccountId());
         assertEquals(account1.getNickname(), result1.getAuthorNickname());
-        assertEquals(review1.getMovieId(), result1.getMovieId());
+        assertEquals(review1.getMovieId().longValue(), result1.getMovieId());
         assertEquals(review1.getCreatedAt(), result1.getCreatedAt());
         assertEquals(review1.getUpdatedAt(), result1.getUpdatedAt());
-        assertEquals(review1.getRating(), result1.getRating());
+        assertEquals(review1.getRating().intValue(), result1.getRating());
         assertEquals(review1.getContent(), result1.getContent());
         // review 2
         assertEquals(reviewID2, result2.getId());
         assertEquals(review2.getAccountId(), result2.getAccountId());
         assertEquals(account2.getNickname(), result2.getAuthorNickname());
-        assertEquals(review2.getMovieId(), result2.getMovieId());
+        assertEquals(review2.getMovieId().longValue(), result2.getMovieId());
         assertEquals(review2.getCreatedAt(), result2.getCreatedAt());
         assertEquals(review2.getUpdatedAt(), result2.getUpdatedAt());
-        assertEquals(review2.getRating(), result2.getRating());
+        assertEquals(review2.getRating().intValue(), result2.getRating());
         assertEquals(review2.getContent(), result2.getContent());
     }
 
