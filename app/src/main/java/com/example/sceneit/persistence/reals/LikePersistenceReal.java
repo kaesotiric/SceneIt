@@ -3,14 +3,12 @@ package com.example.sceneit.persistence.reals;
 import android.content.Context;
 
 import com.example.sceneit.business.domain.entities.Like;
-import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.persistence.PersistenceException;
 import com.example.sceneit.persistence.interfaces.LikePersistence;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -45,7 +43,6 @@ public class LikePersistenceReal implements LikePersistence {
 
     @Override
     public void addLike(Like like) {
-        long generatedId = -1L;
         String insertSQL = "INSERT INTO likes " +
                 "(accountID, reviewID, likeType) " +
                 "VALUES (?, ?, ?, ?, ?);";
@@ -60,7 +57,7 @@ public class LikePersistenceReal implements LikePersistence {
                 throw new PersistenceException("Failed to insert like: " + e.getMessage());
             }
         }
-
+// need to combine
     @Override
     public void updateLike(Like like) {
         String updateSQL = "UPDATE likes SET likeType = ? " +

@@ -1,5 +1,6 @@
 package com.example.sceneit.business.services.review;
 
+import com.example.sceneit.business.domain.entities.Like;
 import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.business.domain.validators.ReviewValidators;
 import com.example.sceneit.business.dto.AccountInfo;
@@ -8,6 +9,8 @@ import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.dto.ReviewDetails;
+import com.example.sceneit.persistence.dto.ReviewLike;
+import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Clock;
@@ -61,9 +64,8 @@ public class ReviewService {
         long reviewId = reviewPersistence.addReview(review);
 
         return new com.example.sceneit.business.services.review.dto.ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
-                //get likes from like persistence here
-                );
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), 0, 0, null);
+        //likes/dislikes 0 as review was just created
     }
 
     /**
@@ -99,11 +101,11 @@ public class ReviewService {
         Review review = new Review(updateReviewRequest.getReviewId(), currentAccount.getId(), null, updateReviewRequest.getMovieId(),
                 updateReviewRequest.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
         reviewPersistence.updateReview(review);
+        ReviewLike reviewLike = reviewPersistence.getLikesByReviewID(review.getId(), review.getAccountId());
 
         return new com.example.sceneit.business.services.review.dto.ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
                 review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
-                //get likes from like persistence here
-                );
+                reviewLike.getLikes(), reviewLike.getDislikes(), reviewLike.getLikeType());
 
     }
 

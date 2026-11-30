@@ -2,6 +2,7 @@ package com.example.sceneit.persistence.interfaces;
 
 import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.persistence.dto.ReviewDetails;
+import com.example.sceneit.persistence.dto.ReviewLike;
 
 import java.util.List;
 
@@ -18,4 +19,6 @@ public interface ReviewPersistence {
     void deleteReview(long reviewId);
 
     Long getAuthorIdByReviewId(long reviewId);
+
+    ReviewLike getLikesByReviewID(Long reviewID, Long accountID);
 }
