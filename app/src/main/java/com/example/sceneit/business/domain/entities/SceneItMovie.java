@@ -10,6 +10,8 @@ public class SceneItMovie {
     private final Duration duration; // Turn into seconds or milliseconds when stored in data base
     private final String plotSummary;
 
+    private boolean hideFromDiscoveryQueue = false; //Determines whether the movie will be shown by the discovery queue. User can control this
+
     /**
      * AllArgsConstructor<br/>
      * Should be used when reading data from database.
@@ -46,6 +48,9 @@ public class SceneItMovie {
     public String getPlotSummary() {
         return plotSummary;
     }
+
+    public void toggleHideFromQueue(){this.hideFromDiscoveryQueue = !hideFromDiscoveryQueue;}
+
 
 }
 
