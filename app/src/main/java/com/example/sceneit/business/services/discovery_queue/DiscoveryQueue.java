@@ -13,8 +13,6 @@ import com.example.sceneit.business.services.lists.ListService;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
-import com.example.sceneit.persistence.interfaces.TagPersistence;
-import com.example.sceneit.persistence.stubs.TagPersistenceStub;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
@@ -22,20 +20,19 @@ import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
-import uk.co.conoregan.themoviedbapi.TmdbMovies;
 import uk.co.conoregan.themoviedbapi.model.core.Genre;
+import uk.co.conoregan.themoviedbapi.model.core.Genres;
 import uk.co.conoregan.themoviedbapi.model.movies.MovieDb;
 
 public class DiscoveryQueue {
     private MoviePersistence moviePersistence;
     private final SessionManager sessionManager;
     private ListService listService;
-    private List<Genre> genres;
+    private List<MovieTag> genres;
 
-    //Constants
+    //Constants for weighting scores
     private static final int WISHLIST_SCORE = 2;
 
     private static final int WATCHED_SCORE = 5;
@@ -64,7 +61,23 @@ public class DiscoveryQueue {
         this.moviePersistence = new TmdbMoviePersistence(fetcher, converter);
         this.sessionManager = new SessionManager();
         this.listService = new ListService(movieListPersistence, sessionManager);
+        MovieDb movies = new MovieDb();
+        TmdbMovieConverter movieConverter = new TmdbMovieConverter();
+        List<Genre> apiGenres = movies.getGenres(); //Get all genres from the movie database
+        convertGenres(apiGenres); //Convert to our MovieTag object(s)
     }
+
+    private void convertGenres(List<Genre> genres)
+    {
+        int i = 1;
+        for(Genre genre : genres)
+        {
+            String name = genre.getName();
+            MovieTag tag = new MovieTag(i, name);
+            this.genres.add(tag); //Add the newly converted genre to our list
+        }
+    }
+
 
     /**
      * Gets the "interaction score" for the user, summing the totality of their interactions on SceneIt
@@ -80,10 +93,14 @@ public class DiscoveryQueue {
         double total = 0;
 
         //For each genre, calculate the score
-        //genres = api.getAllGenres();
+        for(int i = 0; i < genres.size(); i++)
+        {
+            double score = getGenreScore(genres.get(i));
+            scores.add(score);
+            total += score; //Add to the total weight
+        }
 
-        //Divide each score in the list by total for the final weight
-
+        //Convert to weights by dividing each genre score by the total score
 
         return scores;
     }
@@ -174,12 +191,15 @@ public class DiscoveryQueue {
         List<SceneItMovie> movies = new ArrayList<>();
 
         //Get all scores and store the total score
+        //Sort in descending order
         List<Double> scores = getTotalScore();
+        scores.sort(Comparator.reverseOrder());
 
         //Find the best combination(s) of N movies
         List<Double> best3 = bestNCombinations(scores, MOVIES_PER_COMBINATION);
 
         //Based on these weights, (potentially) weight further on how many of each movie to show
+        //Optional, but more fine grained
 
         //Get N movies that contain these combinations of genres
         //Could also add criteria that the user has not added them to a list, nor have they "blocked" it
@@ -200,15 +220,17 @@ public class DiscoveryQueue {
      */
     private List<Double> bestNCombinations(List<Double> nums, int order)
     {
-        List<Double> bestThree = new ArrayList<>();
+        List<Double> bestN = new ArrayList<>();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            bestThree = nums.stream().distinct().sorted().limit(order).toList();
+            bestN = nums.stream().distinct().sorted().limit(order).toList();
         }
 
-        return bestThree;
+        return bestN;
     }
 
+    //Sets a movies' status to ignored
+    //I.e., will not be shown in the queue or other services
     private void ignoreMovie(long movieId)
     {
         SceneItMovie movie = moviePersistence.getMovieById(movieId);
