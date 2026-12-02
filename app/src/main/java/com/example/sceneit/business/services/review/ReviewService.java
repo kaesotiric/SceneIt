@@ -128,12 +128,8 @@ public class ReviewService {
         Long accountId = accountInfo == null ? null : accountInfo.getId();
 
         List<ReviewDetails> reviewsDetails = reviewPersistence.getReviewsByMovieID(movieId, accountId);
-        List<ReviewInfo> result = new ArrayList<>();
-        reviewsDetails.forEach((review) -> result.add(new ReviewInfo(
-                review.getId(), review.getAccountId(), review.getAuthorNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
-                review.getLikes(), review.getDislikes(), review.getLikeType())));
-        return result;
+
+        return convertReviewDetailsToReviewInfo(reviewsDetails);
     }
 
     /**
@@ -201,17 +197,41 @@ public class ReviewService {
         // get all details of comments under a review
         List<ReviewDetails> reviewDetails = reviewPersistence.getCommentsByReviewID(reviewId, accountId);
 
-        List<ReviewInfo> result = new ArrayList<>();
-        reviewDetails.forEach((review) -> result.add(new ReviewInfo(review.getId(),
-                review.getAccountId(), review.getAuthorNickname(), review.getMovieId(),
-                review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
-                review.getLikes(), review.getDislikes(), review.getLikeType())));
+        return convertReviewDetailsToReviewInfo(reviewDetails);
+    }
 
-        return result;
+    /**
+     * Retrieves all reviews made by the current logged in user.
+     * @return a list of reviews' information made by the current logged in user
+     */
+    public List<ReviewInfo> getAllReviewsByAccountId(){
+
+        // require current user to log in
+        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
+
+        List<ReviewDetails> reviewDetails = reviewPersistence.getReviewsByAccountID(accountInfo.getId());
+
+        return convertReviewDetailsToReviewInfo(reviewDetails);
     }
 
     public ReviewPersistence getReviewPersistence() {
         return reviewPersistence;
+    }
+
+    // =================================== Private Helper Methods ===================================
+
+    /**
+     * Converts the ReviewDetails class to ReviewInfo class
+     * @param reviews the list of ReviewDetails
+     * @return the list of ReviewInfo
+     */
+    private List<ReviewInfo> convertReviewDetailsToReviewInfo(List<ReviewDetails> reviews){
+        List<ReviewInfo> result = new ArrayList<>();
+        reviews.forEach((review) -> result.add(new ReviewInfo(review.getId(),
+                review.getAccountId(), review.getAuthorNickname(), review.getMovieId(),
+                review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
+                review.getLikes(), review.getDislikes(), review.getLikeType())));
+        return result;
     }
 
 }

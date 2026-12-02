@@ -298,10 +298,12 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                         "FROM reviews r " +
                         "INNER JOIN accounts a ON r.accountID = a.id " +
                         "LEFT JOIN likes l ON r.id = l.reviewID " +
+                        "WHERE r.accountID = ?" +
                         "GROUP BY r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content;";
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
+            pstmt.setLong(1, accountID);
             pstmt.setLong(1, accountID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
