@@ -1,5 +1,7 @@
 package com.example.sceneit.business.services.review;
 
+import com.example.sceneit.business.domain.entities.Like;
+import com.example.sceneit.business.domain.entities.LikeType;
 import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.business.domain.validators.ReviewValidators;
 import com.example.sceneit.business.dto.AccountInfo;
@@ -156,6 +158,22 @@ public class ReviewService {
         }
 
         reviewPersistence.deleteReview(reviewId);
+    }
+
+    /**
+     * Allows user to interact with a review by like/dislike the review (including comments).<br/>
+     * @param reviewId the review's id
+     * @param likeType the type of the like (like/dislike), null if cancel like/dislike
+     */
+    public void likeOrDislikeReview(long reviewId, LikeType likeType){
+
+        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
+
+        if(likeType == null){
+            throw new InvalidReviewInteractionException("Unexpected review interaction type, must be either like or dislike, but is null");
+        }
+
+        likePersistence.addUpdateLike(new Like(reviewId, accountInfo.getId(), likeType));
     }
 
     public ReviewPersistence getReviewPersistence() {
