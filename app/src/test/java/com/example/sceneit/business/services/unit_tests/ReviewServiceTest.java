@@ -305,4 +305,26 @@ public class ReviewServiceTest {
         assertThrows(InvalidReviewInteractionException.class, () -> reviewService.likeOrDislikeReview(1L, null));
     }
 
+    @Test
+    public void deleteLikeOrDislike_shouldSuccess(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        long reviewId = 1L;
+
+        reviewService.deleteLikeOrDislike(reviewId);
+
+        ArgumentCaptor<Long> accountIdCaptor = ArgumentCaptor.forClass(Long.class);
+        ArgumentCaptor<Long> reviewIdCaptor = ArgumentCaptor.forClass(Long.class);
+        verify(likePersistence).deleteLike(accountIdCaptor.capture(), reviewIdCaptor.capture());
+        long accountIdPassed = accountIdCaptor.getValue(), reviewIdPassed = reviewIdCaptor.getValue();
+        assertEquals(accountInfo.getId(), accountIdPassed);
+        assertEquals(reviewId, reviewIdPassed);
+    }
+
+    @Test
+    public void deleteLikeOrDislike_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+
+        assertThrows(AuthenticationException.class, () -> reviewService.deleteLikeOrDislike(1L));
+    }
+
 }
