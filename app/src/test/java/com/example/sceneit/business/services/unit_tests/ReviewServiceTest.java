@@ -17,6 +17,7 @@ import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.dto.ReviewDetails;
+import com.example.sceneit.persistence.dto.ReviewLike;
 import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
@@ -115,8 +116,10 @@ public class ReviewServiceTest {
         Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
                 new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+        ReviewLike likes = new ReviewLike(10, 10, LikeType.LIKE);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
+        when(reviewPersistence.getLikesByReviewID(anyLong(), anyLong())).thenReturn(likes);
 
         ReviewInfo reviewInfo = reviewService.updateReview(updateReviewRequest);
 
@@ -138,6 +141,28 @@ public class ReviewServiceTest {
         assertEquals(fixedClock.instant(), reviewInfo.getUpdatedAt());
         assertEquals(updateReviewRequest.getRating(), reviewInfo.getRating());
         assertEquals(updateReviewRequest.getContent(), reviewInfo.getContent());
+        assertEquals(likes.getLikes(), reviewInfo.getLikes());
+        assertEquals(likes.getDislikes(), reviewInfo.getDislikes());
+        assertEquals(likes.getLikeType(), reviewInfo.getLikeType());
+    }
+
+    @Test
+    public void updateReview_shouldSuccessAndReturnCorrectValues_whenNoLikeDataFound(){
+        Instant createdAt = fixedClock.instant().minusSeconds(1);
+        UpdateReviewRequest updateReviewRequest =
+                new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
+        when(reviewPersistence.getLikesByReviewID(anyLong(), anyLong())).thenReturn(null);
+
+        ReviewInfo reviewInfo = reviewService.updateReview(updateReviewRequest);
+
+        // all other fields tested in above tests so no need to assert them again
+        // check for like statistics
+        assertEquals(0, reviewInfo.getLikes());
+        assertEquals(0, reviewInfo.getDislikes());
+        assertNull(reviewInfo.getLikeType());
+
     }
 
     @Test
@@ -238,6 +263,17 @@ public class ReviewServiceTest {
         assertEquals(review2.getUpdatedAt(), result2.getUpdatedAt());
         assertEquals(review2.getRating(), result2.getRating());
         assertEquals(review2.getContent(), result2.getContent());
+    }
+
+    @Test
+    public void getAllReviewsByMovieId_shouldAllowUserNotLogIn(){
+        when(sessionManager.getCurrentAccount()).thenReturn(null);
+
+        reviewService.getAllReviewsByMovieId(1L);
+
+        ArgumentCaptor<Long> accountIdCaptor = ArgumentCaptor.forClass(Long.class);
+        verify(reviewPersistence).getReviewsByMovieID(anyLong(), accountIdCaptor.capture());
+        assertNull(accountIdCaptor.getValue());
     }
 
     @Test
@@ -365,6 +401,19 @@ public class ReviewServiceTest {
 
         assertTrue(result.isEmpty());
     }
+
+    @Test
+    public void getAllCommentsUnderReviewById_shouldAllowUserNotLoggedIn(){
+        when(sessionManager.getCurrentAccount()).thenReturn(null);
+        when(reviewPersistence.getCommentsByReviewID(anyLong(), anyLong())).thenReturn(List.of());
+
+        List<ReviewInfo> result = reviewService.getAllCommentsUnderReviewById(1L);
+
+        ArgumentCaptor<Long> accountIdCaptor = ArgumentCaptor.forClass(Long.class);
+        verify(reviewPersistence).getCommentsByReviewID(anyLong(), accountIdCaptor.capture());
+        assertNull(accountIdCaptor.getValue());
+    }
+
     @Test
     public void getAllReviewsByAccountId_shouldRetrieveCorrectData(){
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
