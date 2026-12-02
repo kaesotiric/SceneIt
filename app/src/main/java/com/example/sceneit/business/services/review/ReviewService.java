@@ -163,7 +163,7 @@ public class ReviewService {
     /**
      * Allows user to interact with a review by like/dislike the review (including comments).<br/>
      * @param reviewId the review's id
-     * @param likeType the type of the like (like/dislike), null if cancel like/dislike
+     * @param likeType the type of the like (like/dislike), must not be null; if meant to delete interaction, call ReviewService::deleteLikeOrDislike()
      */
     public void likeOrDislikeReview(long reviewId, LikeType likeType){
 
@@ -174,6 +174,17 @@ public class ReviewService {
         }
 
         likePersistence.addUpdateLike(new Like(reviewId, accountInfo.getId(), likeType));
+    }
+
+    /**
+     * Deletes a like/dsilike interaction.
+     * @param reviewId the id of the target review that we want to delete like/dislike interaction
+     */
+    public void deleteLikeOrDislike(long reviewId){
+
+        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
+
+        likePersistence.deleteLike(accountInfo.getId(), reviewId);
     }
 
     public ReviewPersistence getReviewPersistence() {
