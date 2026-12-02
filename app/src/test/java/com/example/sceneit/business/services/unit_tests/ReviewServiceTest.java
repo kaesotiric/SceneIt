@@ -1,11 +1,14 @@
 package com.example.sceneit.business.services.unit_tests;
 
 import com.example.sceneit.business.domain.ReviewValidationException;
+import com.example.sceneit.business.domain.entities.Like;
+import com.example.sceneit.business.domain.entities.LikeType;
 import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.business.domain.validators.ReviewValidators;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.exceptions.AuthorizationException;
+import com.example.sceneit.business.services.review.InvalidReviewInteractionException;
 import com.example.sceneit.business.services.review.InvalidReviewTimestampException;
 import com.example.sceneit.business.services.review.ReviewNotFoundException;
 import com.example.sceneit.business.services.review.ReviewService;
@@ -272,6 +275,34 @@ public class ReviewServiceTest {
         when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId() + 1);
 
         assertThrows(AuthorizationException.class, () -> reviewService.deleteReview(1L));
+    }
+
+    @Test
+    public void likeOrDislikeReview_shouldSuccess(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        long reviewId = 1L;
+        LikeType likeType = LikeType.LIKE;
+
+        reviewService.likeOrDislikeReview(reviewId, likeType);
+
+        ArgumentCaptor<Like> captor = ArgumentCaptor.forClass(Like.class);
+        verify(likePersistence).addUpdateLike(captor.capture());
+        assertEquals(reviewId, captor.getValue().getReviewId());
+        assertEquals(accountInfo.getId(), captor.getValue().getAccountId());
+        assertEquals(likeType, captor.getValue().getLikeType());
+    }
+
+    @Test
+    public void likeOrDislikeReview_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+
+        assertThrows(AuthenticationException.class, () -> reviewService.likeOrDislikeReview(1L, LikeType.LIKE));
+    }
+
+    @Test
+    public void likeOrDislikeReview_shouldThrowInvalidReviewInteractionException_whenLikeTypeIsNull() {
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        assertThrows(InvalidReviewInteractionException.class, () -> reviewService.likeOrDislikeReview(1L, null));
     }
 
 }
