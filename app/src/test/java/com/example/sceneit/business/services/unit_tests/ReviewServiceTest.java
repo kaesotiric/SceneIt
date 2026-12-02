@@ -365,5 +365,50 @@ public class ReviewServiceTest {
 
         assertTrue(result.isEmpty());
     }
+    @Test
+    public void getAllReviewsByAccountId_shouldRetrieveCorrectData(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        ReviewDetails review1 = new ReviewDetails(1L, 1L, "author", 1L, null,
+                fixedClock.instant(), fixedClock.instant(), ReviewValidators.RATING_MAX, "good movie", 10, 0, LikeType.LIKE);
+        ReviewDetails review2 = new ReviewDetails(2L, 1L, "author", 2L, null,
+                fixedClock.instant(), null, ReviewValidators.RATING_MIN, "bad movie", 0, 10, LikeType.DISLIKE);
+        ReviewDetails review3 = new ReviewDetails(3L, 1L, "author", 3L, null,
+                fixedClock.instant(), null, (ReviewValidators.RATING_MIN + ReviewValidators.RATING_MAX) / 2, "not bad at least", 0, 0, null);
+        List<ReviewDetails> reviewDetails = List.of(review1, review2, review3);
+        when(reviewPersistence.getReviewsByAccountID(anyLong())).thenReturn(reviewDetails);
+
+        List<ReviewInfo> result = reviewService.getAllReviewsByAccountId();
+
+        assertEquals(reviewDetails.size(), result.size());
+        for (int i = 0; i < reviewDetails.size(); i++) {
+            assertEquals(reviewDetails.get(i).getId(), result.get(i).getId());
+            assertEquals(reviewDetails.get(i).getAccountId(), result.get(i).getAccountId());
+            assertEquals(reviewDetails.get(i).getMovieId(), result.get(i).getMovieId());
+            assertEquals(reviewDetails.get(i).getCreatedAt(), result.get(i).getCreatedAt());
+            assertEquals(reviewDetails.get(i).getUpdatedAt(), result.get(i).getUpdatedAt());
+            assertEquals(reviewDetails.get(i).getRating(), result.get(i).getRating());
+            assertEquals(reviewDetails.get(i).getContent(), result.get(i).getContent());
+            assertEquals(reviewDetails.get(i).getLikes(), result.get(i).getLikes());
+            assertEquals(reviewDetails.get(i).getDislikes(), result.get(i).getDislikes());
+            assertEquals(reviewDetails.get(i).getLikeType(), result.get(i).getLikeType());
+        }
+    }
+
+    @Test
+    public void getAllReviewsByAccountId_shouldRetrieveEmptyList_whenNoDataFound(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getReviewsByAccountID(anyLong())).thenReturn(List.of());
+
+        List<ReviewInfo> result = reviewService.getAllReviewsByAccountId();
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void getAllReviewsByAccountId_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+
+        assertThrows(AuthenticationException.class, () -> reviewService.getAllReviewsByAccountId());
+    }
 
 }
