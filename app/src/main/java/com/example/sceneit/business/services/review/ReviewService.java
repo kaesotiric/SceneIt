@@ -187,6 +187,29 @@ public class ReviewService {
         likePersistence.deleteLike(accountInfo.getId(), reviewId);
     }
 
+    /**
+     * Retrieves all the comments under a specified review by review id
+     * @param reviewId the id of the review which the user wants to check the comments
+     */
+    public List<ReviewInfo> getAllCommentsUnderReviewById(long reviewId){
+
+        // allow user to check the comments under a review even if the user not logged in
+        // if the user didn't log in, then expected no review interactions (likes/dislikes status)
+        AccountInfo accountInfo = sessionManager.getCurrentAccount();
+        Long accountId = accountInfo == null ? null : accountInfo.getId();
+
+        // get all details of comments under a review
+        List<ReviewDetails> reviewDetails = reviewPersistence.getCommentsByReviewID(reviewId, accountId);
+
+        List<ReviewInfo> result = new ArrayList<>();
+        reviewDetails.forEach((review) -> result.add(new ReviewInfo(review.getId(),
+                review.getAccountId(), review.getAuthorNickname(), review.getMovieId(),
+                review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
+                review.getLikes(), review.getDislikes(), review.getLikeType())));
+
+        return result;
+    }
+
     public ReviewPersistence getReviewPersistence() {
         return reviewPersistence;
     }
