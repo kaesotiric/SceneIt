@@ -158,30 +158,6 @@ public class ReviewServiceTest {
         assertEquals(updated.hasComments(), reviewInfo.hasComments());
     }
 
-    // TODO: we are not calling the get likes method to get data and construct the return value in updateReview()
-    //  so now should change to the case where the updated review isn't found
-    @Test
-    public void updateReview_shouldSuccessAndReturnCorrectValues_whenNoLikeDataFound(){
-        Instant createdAt = clock.instant().minusSeconds(1);
-        UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
-        ReviewDetails result = new ReviewDetails(updateReviewRequest.getReviewId(),
-                accountInfo.getId(), accountInfo.getNickname(), 1L,
-                createdAt, clock.instant(), updateReviewRequest.getRating(), updateReviewRequest.getContent(),
-                10, 5, null, true);
-        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
-        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
-        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result);
-
-        ReviewInfo reviewInfo = reviewService.updateReview(updateReviewRequest);
-
-        // all other fields tested in above tests so no need to assert them again
-        // check for like statistics
-        assertEquals(result.getLikes(), reviewInfo.getLikes());
-        assertEquals(result.getDislikes(), reviewInfo.getDislikes());
-        assertEquals(result.getLikeType(), reviewInfo.getLikeType());
-    }
-
     @Test
     public void updateReview_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
         UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
