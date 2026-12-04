@@ -7,11 +7,14 @@ import com.example.sceneit.business.domain.validators.ReviewValidators;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.exceptions.AuthorizationException;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
+import com.example.sceneit.business.services.review.dto.ParentReviewInfo;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
+import com.example.sceneit.business.services.review.dto.ReviewInfoWithParent;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.dto.ParentReviewSummary;
 import com.example.sceneit.persistence.dto.ReviewDetails;
-import com.example.sceneit.persistence.dto.ReviewLike;
+import com.example.sceneit.persistence.dto.ReviewWithParent;
 import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
@@ -19,6 +22,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Service class that provides review-related operations, including review creation, modification, etc.
@@ -68,9 +72,11 @@ public class ReviewService {
                 createReviewRequest.getContent());
         long reviewId = reviewPersistence.addReview(review);
 
+        // likes/dislikes 0 as review was just created
+        // also, there shouldn't be any comments when review was just created
         return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), 0, 0, null);
-        //likes/dislikes 0 as review was just created
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(),
+                review.getRating(), review.getContent(), 0, 0, null, false);
     }
 
     /**
@@ -98,6 +104,9 @@ public class ReviewService {
         ReviewValidators.validateRating(updateReviewRequest.getRating());
         ReviewValidators.validateContent(updateReviewRequest.getContent());
 
+        //  TODO: for better architecture consideration
+        //   maybe I should have updateReview read the createdAt from database instead of having ui pass it,
+        //   but that breaks two things, ui calls and testing methods. maybe I'll change it later
         Instant updatedAt = clock.instant(); // get current instant
         if(updatedAt.isBefore(updateReviewRequest.getCreatedAt())){
             throw new InvalidReviewTimestampException("Review update time cannot be before its creation time");
@@ -106,13 +115,15 @@ public class ReviewService {
         Review review = new Review(updateReviewRequest.getReviewId(), currentAccount.getId(), null, updateReviewRequest.getMovieId(),
                 updateReviewRequest.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
         reviewPersistence.updateReview(review);
-        ReviewLike reviewLike = reviewPersistence.getLikesByReviewID(review.getId(), review.getAccountId());
 
-        return new ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
-                (reviewLike == null ? 0 : reviewLike.getLikes()), (reviewLike == null ? 0 : reviewLike.getDislikes()),
-                (reviewLike == null ? null : reviewLike.getLikeType()));
+        // during development, now we need more information to construct ReviewInfo
+        // so now we couldn't just use the original immutable fields + updated data to construct ReviewInfo
+        // therefore, we need an extra query to get all queries
+        ReviewDetails result = reviewPersistence.getReviewByID(updateReviewRequest.getReviewId(), currentAccount.getId());
 
+        // TODO: add null check
+
+        return convertReviewDetailsToReviewInfo(result);
     }
 
     /**
@@ -129,7 +140,7 @@ public class ReviewService {
 
         List<ReviewDetails> reviewsDetails = reviewPersistence.getReviewsByMovieID(movieId, accountId);
 
-        return convertReviewDetailsToReviewInfo(reviewsDetails);
+        return convertList(reviewsDetails, this::convertReviewDetailsToReviewInfo);
     }
 
     /**
@@ -197,21 +208,21 @@ public class ReviewService {
         // get all details of comments under a review
         List<ReviewDetails> reviewDetails = reviewPersistence.getCommentsByReviewID(reviewId, accountId);
 
-        return convertReviewDetailsToReviewInfo(reviewDetails);
+        return convertList(reviewDetails, this::convertReviewDetailsToReviewInfo);
     }
 
     /**
      * Retrieves all reviews made by the current logged in user.
      * @return a list of reviews' information made by the current logged in user
      */
-    public List<ReviewInfo> getAllReviewsByAccountId(){
+    public List<ReviewInfoWithParent> getAllReviewsByAccountId(){
 
         // require current user to log in
         AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
 
-        List<ReviewDetails> reviewDetails = reviewPersistence.getReviewsByAccountID(accountInfo.getId());
+        List<ReviewWithParent> allReviews = reviewPersistence.getReviewsByAccountID(accountInfo.getId());
 
-        return convertReviewDetailsToReviewInfo(reviewDetails);
+        return convertList(allReviews, this::convertReviewWithParentTpReviewInfoWithParent);
     }
 
     public ReviewPersistence getReviewPersistence() {
@@ -221,17 +232,40 @@ public class ReviewService {
     // =================================== Private Helper Methods ===================================
 
     /**
-     * Converts the ReviewDetails class to ReviewInfo class
-     * @param reviews the list of ReviewDetails
-     * @return the list of ReviewInfo
+     * Converts a certain type of list to another type of list.<br/>
+     * This looks like a common util method for converting, but I don't think anywhere other than here needs this logic.<br/>
+     * So I'm putting this here for now, if later other parts of code needs this logic then extract it into utils/<br/>
+     * @param parm the target list to be converted
+     * @param mapper the mapping function
+     * @return The converted list
+     * @param <T> the generics the target list should have
+     * @param <R> the generics the returned list should have
      */
-    private List<ReviewInfo> convertReviewDetailsToReviewInfo(List<ReviewDetails> reviews){
-        List<ReviewInfo> result = new ArrayList<>();
-        reviews.forEach((review) -> result.add(new ReviewInfo(review.getId(),
-                review.getAccountId(), review.getAuthorNickname(), review.getMovieId(),
-                review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
-                review.getLikes(), review.getDislikes(), review.getLikeType())));
+    private <T, R> List<R> convertList(List<T> parm, Function<T, R> mapper){
+        // could use parm.stream().map(mapper).toList(), but it gives me an error saying that it requires API 34
+        // so to be on the safe side, I'm converting the data manually in a loop
+        List<R> result = new ArrayList<>();
+        for (T p : parm){
+            result.add(mapper.apply(p));
+        }
         return result;
+    }
+
+    private ReviewInfo convertReviewDetailsToReviewInfo(ReviewDetails review){
+        return new ReviewInfo(review.getId(), review.getAccountId(), review.getAuthorNickname(), review.getMovieId(),
+                review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
+                review.getLikes(), review.getDislikes(), review.getLikeType(), review.hasComments());
+    }
+
+    private ParentReviewInfo convertParentReviewSummaryToParentReviewInfo(ParentReviewSummary review){
+        return new ParentReviewInfo(review.getReviewId(), review.getAuthorId(), review.getAuthorNickname(), review.getContent());
+    }
+
+    private ReviewInfoWithParent convertReviewWithParentTpReviewInfoWithParent(ReviewWithParent review){
+        return new ReviewInfoWithParent(
+                convertReviewDetailsToReviewInfo(review.getReviewDetails()),
+                convertParentReviewSummaryToParentReviewInfo(review.getParentReviewSummary())
+        );
     }
 
 }

@@ -71,10 +71,10 @@ public class ReviewServiceTest
         assertTrue(reviewInfo.getId() > 0);
         assertEquals(accountInfo.getId(), reviewInfo.getAccountId());
         assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
-        assertEquals(createReviewRequest.getMovieId(), reviewInfo.getMovieId());
+        assertEquals(Long.valueOf(createReviewRequest.getMovieId()), reviewInfo.getMovieId());
         assertEquals(fixedClock.instant(), reviewInfo.getCreatedAt());
         assertNull(reviewInfo.getUpdatedAt());
-        assertEquals(createReviewRequest.getRating(), reviewInfo.getRating());
+        assertEquals(Integer.valueOf(createReviewRequest.getRating()), reviewInfo.getRating());
         assertEquals(createReviewRequest.getContent(), reviewInfo.getContent());
     }
 
@@ -110,6 +110,7 @@ public class ReviewServiceTest
     @Test
     public void updateReview_shouldSuccessAndPassCorrectValues_whenInputValid(){
         //Make a review with user 1
+        accountPersistence.insert(new Account(null, accountInfo.getUsername(), accountInfo.getNickname(), "password"));
         reviewService.createReview(new CreateReviewRequest(1L, ReviewValidators.RATING_MAX-1, "content"));
         Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
@@ -120,10 +121,14 @@ public class ReviewServiceTest
         // check for values returned
         assertEquals(updateReviewRequest.getReviewId(), reviewInfo.getId());
         assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
-        assertEquals(updateReviewRequest.getMovieId(), reviewInfo.getMovieId());
-        assertEquals(updateReviewRequest.getCreatedAt(), reviewInfo.getCreatedAt());
+        assertEquals(Long.valueOf(updateReviewRequest.getMovieId()), reviewInfo.getMovieId());
+        // TODO: maybe try to think of a better way to do this
+        //  now updateReview() reads the whole review from database after updating,
+        //  which the createdAt field read would be the same as the one when creating the review (fixedClock.instant())
+        //  if we use the original method, which is to compare it with the createdAt in this test method, it reports an error
+        assertEquals(fixedClock.instant(), reviewInfo.getCreatedAt());
         assertEquals(fixedClock.instant(), reviewInfo.getUpdatedAt());
-        assertEquals(updateReviewRequest.getRating(), reviewInfo.getRating());
+        assertEquals(Integer.valueOf(updateReviewRequest.getRating()), reviewInfo.getRating());
         assertEquals(updateReviewRequest.getContent(), reviewInfo.getContent());
     }
 
@@ -219,19 +224,19 @@ public class ReviewServiceTest
         assertEquals(reviewID1, result1.getId());
         assertEquals(review1.getAccountId(), result1.getAccountId());
         assertEquals(account1.getNickname(), result1.getAuthorNickname());
-        assertEquals(review1.getMovieId().longValue(), result1.getMovieId());
+        assertEquals(review1.getMovieId(), result1.getMovieId());
         assertEquals(review1.getCreatedAt(), result1.getCreatedAt());
         assertEquals(review1.getUpdatedAt(), result1.getUpdatedAt());
-        assertEquals(review1.getRating().intValue(), result1.getRating());
+        assertEquals(review1.getRating(), result1.getRating());
         assertEquals(review1.getContent(), result1.getContent());
         // review 2
         assertEquals(reviewID2, result2.getId());
         assertEquals(review2.getAccountId(), result2.getAccountId());
         assertEquals(account2.getNickname(), result2.getAuthorNickname());
-        assertEquals(review2.getMovieId().longValue(), result2.getMovieId());
+        assertEquals(review2.getMovieId(), result2.getMovieId());
         assertEquals(review2.getCreatedAt(), result2.getCreatedAt());
         assertEquals(review2.getUpdatedAt(), result2.getUpdatedAt());
-        assertEquals(review2.getRating().intValue(), result2.getRating());
+        assertEquals(review2.getRating(), result2.getRating());
         assertEquals(review2.getContent(), result2.getContent());
     }
 

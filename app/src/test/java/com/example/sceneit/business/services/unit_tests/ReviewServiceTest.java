@@ -13,11 +13,15 @@ import com.example.sceneit.business.services.review.InvalidReviewTimestampExcept
 import com.example.sceneit.business.services.review.ReviewNotFoundException;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
+import com.example.sceneit.business.services.review.dto.ParentReviewInfo;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
+import com.example.sceneit.business.services.review.dto.ReviewInfoWithParent;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.dto.ParentReviewSummary;
 import com.example.sceneit.persistence.dto.ReviewDetails;
 import com.example.sceneit.persistence.dto.ReviewLike;
+import com.example.sceneit.persistence.dto.ReviewWithParent;
 import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
@@ -73,11 +77,15 @@ public class ReviewServiceTest {
         assertTrue(reviewInfo.getId() > 0);
         assertEquals(accountInfo.getId(), reviewInfo.getAccountId());
         assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
-        assertEquals(createReviewRequest.getMovieId(), reviewInfo.getMovieId());
+        assertEquals(Long.valueOf(createReviewRequest.getMovieId()), reviewInfo.getMovieId());
         assertEquals(fixedClock.instant(), reviewInfo.getCreatedAt());
         assertNull(reviewInfo.getUpdatedAt());
-        assertEquals(createReviewRequest.getRating(), reviewInfo.getRating());
+        assertEquals(Integer.valueOf(createReviewRequest.getRating()), reviewInfo.getRating());
         assertEquals(createReviewRequest.getContent(), reviewInfo.getContent());
+        assertEquals(0, reviewInfo.getLikes());
+        assertEquals(0, reviewInfo.getDislikes());
+        assertNull(reviewInfo.getLikeType());
+        assertFalse(reviewInfo.hasComments());
     }
 
     @Test
@@ -116,10 +124,14 @@ public class ReviewServiceTest {
         Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
                 new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
-        ReviewLike likes = new ReviewLike(10, 10, LikeType.LIKE);
+        ReviewDetails updated = new ReviewDetails(updateReviewRequest.getReviewId(),
+                accountInfo.getId(), accountInfo.getNickname(),
+                updateReviewRequest.getMovieId(), updateReviewRequest.getCreatedAt(), fixedClock.instant(),
+                updateReviewRequest.getRating(), updateReviewRequest.getContent(),
+                10, 5, null, true);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
-        when(reviewPersistence.getLikesByReviewID(anyLong(), anyLong())).thenReturn(likes);
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(updated);
 
         ReviewInfo reviewInfo = reviewService.updateReview(updateReviewRequest);
 
@@ -136,33 +148,39 @@ public class ReviewServiceTest {
         // check for values returned
         assertEquals(updateReviewRequest.getReviewId(), reviewInfo.getId());
         assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
-        assertEquals(updateReviewRequest.getMovieId(), reviewInfo.getMovieId());
+        assertEquals(Long.valueOf(updateReviewRequest.getMovieId()), reviewInfo.getMovieId());
         assertEquals(updateReviewRequest.getCreatedAt(), reviewInfo.getCreatedAt());
         assertEquals(fixedClock.instant(), reviewInfo.getUpdatedAt());
-        assertEquals(updateReviewRequest.getRating(), reviewInfo.getRating());
+        assertEquals(Integer.valueOf(updateReviewRequest.getRating()), reviewInfo.getRating());
         assertEquals(updateReviewRequest.getContent(), reviewInfo.getContent());
-        assertEquals(likes.getLikes(), reviewInfo.getLikes());
-        assertEquals(likes.getDislikes(), reviewInfo.getDislikes());
-        assertEquals(likes.getLikeType(), reviewInfo.getLikeType());
+        assertEquals(updated.getLikes(), reviewInfo.getLikes());
+        assertEquals(updated.getDislikes(), reviewInfo.getDislikes());
+        assertEquals(updated.getLikeType(), reviewInfo.getLikeType());
+        assertEquals(updated.hasComments(), reviewInfo.hasComments());
     }
 
+    // TODO: we are not calling the get likes method to get data and construct the return value in updateReview()
+    //  so now should change to the case where the updated review isn't found
     @Test
     public void updateReview_shouldSuccessAndReturnCorrectValues_whenNoLikeDataFound(){
         Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
                 new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+        ReviewDetails result = new ReviewDetails(updateReviewRequest.getReviewId(),
+                accountInfo.getId(), accountInfo.getNickname(), updateReviewRequest.getMovieId(),
+                createdAt, fixedClock.instant(), updateReviewRequest.getRating(), updateReviewRequest.getContent(),
+                10, 5, null, true);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
-        when(reviewPersistence.getLikesByReviewID(anyLong(), anyLong())).thenReturn(null);
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result);
 
         ReviewInfo reviewInfo = reviewService.updateReview(updateReviewRequest);
 
         // all other fields tested in above tests so no need to assert them again
         // check for like statistics
-        assertEquals(0, reviewInfo.getLikes());
-        assertEquals(0, reviewInfo.getDislikes());
-        assertNull(reviewInfo.getLikeType());
-
+        assertEquals(result.getLikes(), reviewInfo.getLikes());
+        assertEquals(result.getDislikes(), reviewInfo.getDislikes());
+        assertEquals(result.getLikeType(), reviewInfo.getLikeType());
     }
 
     @Test
@@ -236,33 +254,37 @@ public class ReviewServiceTest {
 
     @Test
     public void getAllReviewsByMovieId_shouldReturnCorrectValues(){
-        ReviewDetails review1 = new ReviewDetails(1L, 2L, "nickname1", 3L, null, fixedClock.instant().minusSeconds(1), null, ReviewValidators.RATING_MIN + 1, "bad bad movie!", 0, 0, null);
-        ReviewDetails review2 = new ReviewDetails(4L, 5L, "nickname2", 6L, null, fixedClock.instant(), fixedClock.instant().plusSeconds(100), ReviewValidators.RATING_MAX, "a really good movie!", 0, 0, null);
+        ReviewDetails review1 = new ReviewDetails(1L, 2L, "nickname1",
+                3L, fixedClock.instant().minusSeconds(1), null,
+                ReviewValidators.RATING_MIN + 1, "bad bad movie!",
+                0, 0, null, false);
+        ReviewDetails review2 = new ReviewDetails(4L, 5L, "nickname2",
+                6L,  fixedClock.instant(), fixedClock.instant().plusSeconds(100),
+                ReviewValidators.RATING_MAX, "a really good movie!",
+                0, 0, null, true);
+        List<ReviewDetails> reviews = List.of(review1, review2);
         when(sessionManager.getCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getReviewsByMovieID(anyLong(), anyLong())).thenReturn(List.of(review1, review2));
 
         List<ReviewInfo> result = reviewService.getAllReviewsByMovieId(1L); // any movie id would work
 
-        ReviewInfo result1 = result.get(0);
-        ReviewInfo result2 = result.get(1);
-        // review 1
-        assertEquals(review1.getId(), result1.getId());
-        assertEquals(review1.getAccountId(), result1.getAccountId());
-        assertEquals(review1.getAuthorNickname(), result1.getAuthorNickname());
-        assertEquals(review1.getMovieId(), result1.getMovieId());
-        assertEquals(review1.getCreatedAt(), result1.getCreatedAt());
-        assertEquals(review1.getUpdatedAt(), result1.getUpdatedAt());
-        assertEquals(review1.getRating(), result1.getRating());
-        assertEquals(review1.getContent(), result1.getContent());
-        // review 2
-        assertEquals(review2.getId(), result2.getId());
-        assertEquals(review2.getAccountId(), result2.getAccountId());
-        assertEquals(review2.getAuthorNickname(), result2.getAuthorNickname());
-        assertEquals(review2.getMovieId(), result2.getMovieId());
-        assertEquals(review2.getCreatedAt(), result2.getCreatedAt());
-        assertEquals(review2.getUpdatedAt(), result2.getUpdatedAt());
-        assertEquals(review2.getRating(), result2.getRating());
-        assertEquals(review2.getContent(), result2.getContent());
+        assertEquals(reviews.size(), result.size());
+        for (int i = 0; i < result.size(); i++) {
+            ReviewDetails orig = reviews.get(i);
+            ReviewInfo res = result.get(i);
+            assertEquals(orig.getId(), res.getId());
+            assertEquals(orig.getAccountId(), res.getAccountId());
+            assertEquals(orig.getAuthorNickname(), res.getAuthorNickname());
+            assertEquals(Long.valueOf(orig.getMovieId()), res.getMovieId());
+            assertEquals(orig.getCreatedAt(), res.getCreatedAt());
+            assertEquals(orig.getUpdatedAt(), res.getUpdatedAt());
+            assertEquals(Integer.valueOf(orig.getRating()), res.getRating());
+            assertEquals(orig.getContent(), res.getContent());
+            assertEquals(orig.getLikes(), res.getLikes());
+            assertEquals(orig.getDislikes(), res.getDislikes());
+            assertEquals(orig.getLikeType(), res.getLikeType());
+            assertEquals(orig.hasComments(), res.hasComments());
+        }
     }
 
     @Test
@@ -366,12 +388,16 @@ public class ReviewServiceTest {
     @Test
     public void getAllCommentsUnderReviewById_shouldRetrieveCorrectData(){
         when(sessionManager.getCurrentAccount()).thenReturn(accountInfo);
-        ReviewDetails review1 = new ReviewDetails(13L, 1L, "author", 1L, 1L,
-                fixedClock.instant(), fixedClock.instant(), ReviewValidators.RATING_MAX, "good movie", 10, 0, LikeType.LIKE);
-        ReviewDetails review2 = new ReviewDetails(14L, 2L, "author123", 1L, 1L,
-                fixedClock.instant(), null, ReviewValidators.RATING_MIN, "bad movie", 0, 10, LikeType.DISLIKE);
-        ReviewDetails review3 = new ReviewDetails(15L, 3L, "author456", 1L, 1L,
-                fixedClock.instant(), null, (ReviewValidators.RATING_MIN + ReviewValidators.RATING_MAX) / 2, "not bad at least", 0, 0, null);
+        ReviewDetails review1 = new ReviewDetails(13L, 1L, "author", 1L,
+                fixedClock.instant(), fixedClock.instant(), ReviewValidators.RATING_MAX, "good movie",
+                10, 0, LikeType.LIKE, false);
+        ReviewDetails review2 = new ReviewDetails(14L, 2L, "author123", 1L,
+                fixedClock.instant(), null, ReviewValidators.RATING_MIN, "bad movie",
+                0, 10, LikeType.DISLIKE, true);
+        ReviewDetails review3 = new ReviewDetails(15L, 3L, "author456", 1L,
+                fixedClock.instant(), null,
+                (ReviewValidators.RATING_MIN + ReviewValidators.RATING_MAX) / 2, "not bad at least",
+                0, 0, null, false);
         List<ReviewDetails> reviewDetails = List.of(review1, review2, review3);
         when(reviewPersistence.getCommentsByReviewID(anyLong(), anyLong())).thenReturn(reviewDetails);
 
@@ -379,16 +405,19 @@ public class ReviewServiceTest {
 
         assertEquals(reviewDetails.size(), result.size());
         for (int i = 0; i < reviewDetails.size(); i++) {
-            assertEquals(reviewDetails.get(i).getId(), result.get(i).getId());
-            assertEquals(reviewDetails.get(i).getAccountId(), result.get(i).getAccountId());
-            assertEquals(reviewDetails.get(i).getMovieId(), result.get(i).getMovieId());
-            assertEquals(reviewDetails.get(i).getCreatedAt(), result.get(i).getCreatedAt());
-            assertEquals(reviewDetails.get(i).getUpdatedAt(), result.get(i).getUpdatedAt());
-            assertEquals(reviewDetails.get(i).getRating(), result.get(i).getRating());
-            assertEquals(reviewDetails.get(i).getContent(), result.get(i).getContent());
-            assertEquals(reviewDetails.get(i).getLikes(), result.get(i).getLikes());
-            assertEquals(reviewDetails.get(i).getDislikes(), result.get(i).getDislikes());
-            assertEquals(reviewDetails.get(i).getLikeType(), result.get(i).getLikeType());
+            ReviewDetails orig = reviewDetails.get(i);
+            ReviewInfo res = result.get(i);
+            assertEquals(orig.getId(), res.getId());
+            assertEquals(orig.getAccountId(), res.getAccountId());
+            assertEquals(Long.valueOf(orig.getMovieId()), res.getMovieId());
+            assertEquals(orig.getCreatedAt(), res.getCreatedAt());
+            assertEquals(orig.getUpdatedAt(), res.getUpdatedAt());
+            assertEquals(Integer.valueOf(orig.getRating()), res.getRating());
+            assertEquals(orig.getContent(), res.getContent());
+            assertEquals(orig.getLikes(), res.getLikes());
+            assertEquals(orig.getDislikes(), res.getDislikes());
+            assertEquals(orig.getLikeType(), res.getLikeType());
+            assertEquals(orig.hasComments(), res.hasComments());
         }
     }
 
@@ -407,7 +436,7 @@ public class ReviewServiceTest {
         when(sessionManager.getCurrentAccount()).thenReturn(null);
         when(reviewPersistence.getCommentsByReviewID(anyLong(), anyLong())).thenReturn(List.of());
 
-        List<ReviewInfo> result = reviewService.getAllCommentsUnderReviewById(1L);
+        reviewService.getAllCommentsUnderReviewById(1L);
 
         ArgumentCaptor<Long> accountIdCaptor = ArgumentCaptor.forClass(Long.class);
         verify(reviewPersistence).getCommentsByReviewID(anyLong(), accountIdCaptor.capture());
@@ -417,29 +446,50 @@ public class ReviewServiceTest {
     @Test
     public void getAllReviewsByAccountId_shouldRetrieveCorrectData(){
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
-        ReviewDetails review1 = new ReviewDetails(1L, 1L, "author", 1L, null,
-                fixedClock.instant(), fixedClock.instant(), ReviewValidators.RATING_MAX, "good movie", 10, 0, LikeType.LIKE);
-        ReviewDetails review2 = new ReviewDetails(2L, 1L, "author", 2L, null,
-                fixedClock.instant(), null, ReviewValidators.RATING_MIN, "bad movie", 0, 10, LikeType.DISLIKE);
-        ReviewDetails review3 = new ReviewDetails(3L, 1L, "author", 3L, null,
-                fixedClock.instant(), null, (ReviewValidators.RATING_MIN + ReviewValidators.RATING_MAX) / 2, "not bad at least", 0, 0, null);
-        List<ReviewDetails> reviewDetails = List.of(review1, review2, review3);
-        when(reviewPersistence.getReviewsByAccountID(anyLong())).thenReturn(reviewDetails);
+        ReviewDetails review1 = new ReviewDetails(4L, 1L, "author", 1L,
+                fixedClock.instant(), fixedClock.instant(), ReviewValidators.RATING_MAX, "good movie",
+                10, 0, LikeType.LIKE, false);
+        ReviewDetails review2 = new ReviewDetails(5L, 1L, "author", 2L,
+                fixedClock.instant(), null, ReviewValidators.RATING_MIN, "bad movie",
+                0, 10, LikeType.DISLIKE, true);
+        ReviewDetails review3 = new ReviewDetails(6L, 1L, "author", 3L,
+                fixedClock.instant(), null, (ReviewValidators.RATING_MIN + ReviewValidators.RATING_MAX) / 2, "not bad at least",
+                0, 0, null, false);
+        ParentReviewSummary parentReview1 = new ParentReviewSummary(1L, 67L, "parent", "good movie");
+        ParentReviewSummary parentReview2 = new ParentReviewSummary(2L, 67L, "parent", "medium movie");
+        ParentReviewSummary parentReview3 = new ParentReviewSummary(3L, 67L, "parent", "bad movie");
+        ReviewWithParent reviewWithParent1 = new ReviewWithParent(review1, parentReview1);
+        ReviewWithParent reviewWithParent2 = new ReviewWithParent(review2, parentReview2);
+        ReviewWithParent reviewWithParent3 = new ReviewWithParent(review3, parentReview3);
+        List<ReviewWithParent> reviewWithParents = List.of(reviewWithParent1, reviewWithParent2, reviewWithParent3);
+        when(reviewPersistence.getReviewsByAccountID(anyLong())).thenReturn(reviewWithParents);
 
-        List<ReviewInfo> result = reviewService.getAllReviewsByAccountId();
+        List<ReviewInfoWithParent> result = reviewService.getAllReviewsByAccountId();
 
-        assertEquals(reviewDetails.size(), result.size());
-        for (int i = 0; i < reviewDetails.size(); i++) {
-            assertEquals(reviewDetails.get(i).getId(), result.get(i).getId());
-            assertEquals(reviewDetails.get(i).getAccountId(), result.get(i).getAccountId());
-            assertEquals(reviewDetails.get(i).getMovieId(), result.get(i).getMovieId());
-            assertEquals(reviewDetails.get(i).getCreatedAt(), result.get(i).getCreatedAt());
-            assertEquals(reviewDetails.get(i).getUpdatedAt(), result.get(i).getUpdatedAt());
-            assertEquals(reviewDetails.get(i).getRating(), result.get(i).getRating());
-            assertEquals(reviewDetails.get(i).getContent(), result.get(i).getContent());
-            assertEquals(reviewDetails.get(i).getLikes(), result.get(i).getLikes());
-            assertEquals(reviewDetails.get(i).getDislikes(), result.get(i).getDislikes());
-            assertEquals(reviewDetails.get(i).getLikeType(), result.get(i).getLikeType());
+        assertEquals(reviewWithParents.size(), result.size());
+        for (int i = 0; i < reviewWithParents.size(); i++) {
+            ReviewWithParent reviewWithParent = reviewWithParents.get(i);
+            ReviewInfoWithParent reviewInfoWithParent = result.get(i);
+            ReviewDetails origReview = reviewWithParent.getReviewDetails();
+            ReviewInfo resReview = reviewInfoWithParent.getReviewInfo();
+            ParentReviewSummary origParent = reviewWithParent.getParentReviewSummary();
+            ParentReviewInfo resParent = reviewInfoWithParent.getParentReviewInfo();
+            assertEquals(origReview.getId(), resReview.getId());
+            assertEquals(origReview.getAccountId(), resReview.getAccountId());
+            assertEquals(origReview.getAuthorNickname(), resReview.getAuthorNickname());
+            assertEquals(Long.valueOf(origReview.getMovieId()), resReview.getMovieId());
+            assertEquals(origReview.getCreatedAt(), resReview.getCreatedAt());
+            assertEquals(origReview.getUpdatedAt(), resReview.getUpdatedAt());
+            assertEquals(Integer.valueOf(origReview.getRating()), resReview.getRating());
+            assertEquals(origReview.getCreatedAt(), resReview.getCreatedAt());
+            assertEquals(origReview.getLikes(), resReview.getLikes());
+            assertEquals(origReview.getDislikes(), resReview.getDislikes());
+            assertEquals(origReview.getLikeType(), resReview.getLikeType());
+            assertEquals(origReview.hasComments(), resReview.hasComments());
+            assertEquals(origParent.getReviewId(), resParent.getReviewId());
+            assertEquals(origParent.getAuthorId(), resParent.getAuthorId());
+            assertEquals(origParent.getAuthorNickname(), resParent.getAuthorName());
+            assertEquals(origParent.getContent(), resParent.getContent());
         }
     }
 
@@ -448,7 +498,7 @@ public class ReviewServiceTest {
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getReviewsByAccountID(anyLong())).thenReturn(List.of());
 
-        List<ReviewInfo> result = reviewService.getAllReviewsByAccountId();
+        List<ReviewInfoWithParent> result = reviewService.getAllReviewsByAccountId();
 
         assertTrue(result.isEmpty());
     }
