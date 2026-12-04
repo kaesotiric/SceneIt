@@ -20,10 +20,10 @@ import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.dto.ParentReviewSummary;
 import com.example.sceneit.persistence.dto.ReviewDetails;
-import com.example.sceneit.persistence.dto.ReviewLike;
 import com.example.sceneit.persistence.dto.ReviewWithParent;
 import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
+import com.example.sceneit.testUtils.MutableClock;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -43,7 +43,7 @@ public class ReviewServiceTest {
     private ReviewPersistence reviewPersistence;
     private LikePersistence likePersistence;
     private SessionManager sessionManager;
-    private final Clock fixedClock = Clock.fixed(Instant.parse("2007-12-03T10:15:30.00Z"), ZoneOffset.UTC);
+    private MutableClock clock;
     private final AccountInfo accountInfo = new AccountInfo(1L, "username", "nickname");
 
     @Before
@@ -52,7 +52,8 @@ public class ReviewServiceTest {
         this.reviewPersistence = mock(ReviewPersistence.class);
         this.likePersistence = mock(LikePersistence.class);
         this.sessionManager = mock(SessionManager.class);
-        this.reviewService = new ReviewService(reviewPersistence, likePersistence, fixedClock, sessionManager);
+        this.clock = new MutableClock(Instant.parse("2007-12-03T10:15:30.00Z"), ZoneOffset.UTC);
+        this.reviewService = new ReviewService(reviewPersistence, likePersistence, clock, sessionManager);
     }
 
     @Test
@@ -69,7 +70,7 @@ public class ReviewServiceTest {
         Review passed = captor.getValue();
         assertEquals(accountInfo.getId(), passed.getAccountId());
         assertEquals(Long.valueOf(createReviewRequest.getMovieId()), passed.getMovieId());
-        assertEquals(fixedClock.instant(), passed.getCreatedAt());
+        assertEquals(clock.instant(), passed.getCreatedAt());
         assertNull(passed.getUpdatedAt());
         assertEquals(Integer.valueOf(createReviewRequest.getRating()), passed.getRating());
         assertEquals(createReviewRequest.getContent(), passed.getContent());
@@ -78,7 +79,7 @@ public class ReviewServiceTest {
         assertEquals(accountInfo.getId(), reviewInfo.getAccountId());
         assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
         assertEquals(Long.valueOf(createReviewRequest.getMovieId()), reviewInfo.getMovieId());
-        assertEquals(fixedClock.instant(), reviewInfo.getCreatedAt());
+        assertEquals(clock.instant(), reviewInfo.getCreatedAt());
         assertNull(reviewInfo.getUpdatedAt());
         assertEquals(Integer.valueOf(createReviewRequest.getRating()), reviewInfo.getRating());
         assertEquals(createReviewRequest.getContent(), reviewInfo.getContent());
@@ -121,12 +122,12 @@ public class ReviewServiceTest {
 
     @Test
     public void updateReview_shouldSuccessAndPassCorrectValues_whenInputValid(){
-        Instant createdAt = fixedClock.instant().minusSeconds(1);
+        Instant createdAt = clock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+                new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
         ReviewDetails updated = new ReviewDetails(updateReviewRequest.getReviewId(),
-                accountInfo.getId(), accountInfo.getNickname(),
-                updateReviewRequest.getMovieId(), updateReviewRequest.getCreatedAt(), fixedClock.instant(),
+                accountInfo.getId(), accountInfo.getNickname(), 1L,
+                createdAt, clock.instant(),
                 updateReviewRequest.getRating(), updateReviewRequest.getContent(),
                 10, 5, null, true);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
@@ -140,17 +141,15 @@ public class ReviewServiceTest {
         verify(reviewPersistence).updateReview(captor.capture());
         Review passed = captor.getValue();
         assertEquals(updateReviewRequest.getReviewId(), passed.getId());
-        assertEquals(Long.valueOf(updateReviewRequest.getMovieId()), passed.getMovieId());
-        assertEquals(updateReviewRequest.getCreatedAt(), passed.getCreatedAt());
-        assertEquals(fixedClock.instant(), passed.getUpdatedAt());
+        assertEquals(clock.instant(), passed.getUpdatedAt());
         assertEquals(Integer.valueOf(updateReviewRequest.getRating()), passed.getRating());
         assertEquals(updateReviewRequest.getContent(), passed.getContent());
         // check for values returned
         assertEquals(updateReviewRequest.getReviewId(), reviewInfo.getId());
         assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
-        assertEquals(Long.valueOf(updateReviewRequest.getMovieId()), reviewInfo.getMovieId());
-        assertEquals(updateReviewRequest.getCreatedAt(), reviewInfo.getCreatedAt());
-        assertEquals(fixedClock.instant(), reviewInfo.getUpdatedAt());
+        assertEquals(Long.valueOf(updated.getMovieId()), reviewInfo.getMovieId());
+        assertEquals(createdAt, reviewInfo.getCreatedAt());
+        assertEquals(clock.instant(), reviewInfo.getUpdatedAt());
         assertEquals(Integer.valueOf(updateReviewRequest.getRating()), reviewInfo.getRating());
         assertEquals(updateReviewRequest.getContent(), reviewInfo.getContent());
         assertEquals(updated.getLikes(), reviewInfo.getLikes());
@@ -163,12 +162,12 @@ public class ReviewServiceTest {
     //  so now should change to the case where the updated review isn't found
     @Test
     public void updateReview_shouldSuccessAndReturnCorrectValues_whenNoLikeDataFound(){
-        Instant createdAt = fixedClock.instant().minusSeconds(1);
+        Instant createdAt = clock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+                new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
         ReviewDetails result = new ReviewDetails(updateReviewRequest.getReviewId(),
-                accountInfo.getId(), accountInfo.getNickname(), updateReviewRequest.getMovieId(),
-                createdAt, fixedClock.instant(), updateReviewRequest.getRating(), updateReviewRequest.getContent(),
+                accountInfo.getId(), accountInfo.getNickname(), 1L,
+                createdAt, clock.instant(), updateReviewRequest.getRating(), updateReviewRequest.getContent(),
                 10, 5, null, true);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
@@ -185,8 +184,7 @@ public class ReviewServiceTest {
 
     @Test
     public void updateReview_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
-        Instant createdAt = fixedClock.instant().minusSeconds(1);
-        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
         when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
 
         assertThrows(AuthenticationException.class, () -> reviewService.updateReview(updateReviewRequest));
@@ -194,9 +192,8 @@ public class ReviewServiceTest {
 
     @Test
     public void updateReview_shouldThrowReviewNotFoundException_whenReviewNotFound_beforeUpdate(){
-        Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+                new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(null);
 
@@ -205,23 +202,29 @@ public class ReviewServiceTest {
 
     @Test
     public void updateReview_shouldThrowReviewNotFoundException_whenReviewNotFound_afterUpdate(){
-        Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MIN, "bad movie");
+                new UpdateReviewRequest(1L, ReviewValidators.RATING_MIN, "bad movie");
+        ReviewDetails result = new ReviewDetails(updateReviewRequest.getReviewId(),
+                accountInfo.getId(), accountInfo.getNickname(), 1L,
+                clock.instant().minusSeconds(1), clock.instant(), updateReviewRequest.getRating(), updateReviewRequest.getContent(),
+                10, 5, null, true);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(1L);
-        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(null);
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result).thenReturn(null);
 
         assertThrows(ReviewNotFoundException.class, () -> reviewService.updateReview(updateReviewRequest));
     }
 
     @Test
     public void updateReview_shouldThrowAuthorizationException_whenCurrentUserIsNotTheAuthor(){
-        Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, 1L,  createdAt, ReviewValidators.RATING_MIN + 1, "content");
+                new UpdateReviewRequest(1L, ReviewValidators.RATING_MIN + 1, "content");
+        ReviewDetails result = new ReviewDetails(updateReviewRequest.getReviewId(),
+                accountInfo.getId() + 1, accountInfo.getNickname(), 1L,
+                clock.instant(), clock.instant(), updateReviewRequest.getRating(), updateReviewRequest.getContent(),
+                10, 5, null, true);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
-        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId() + 1);
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result);
 
         assertThrows(AuthorizationException.class,
                 () -> reviewService.updateReview(updateReviewRequest));
@@ -229,11 +232,14 @@ public class ReviewServiceTest {
 
     @Test
     public void updateReview_shouldThrowReviewValidationException_whenRatingInvalid(){
-        Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX + 1, "content");
+                new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX + 1, "content");
+        ReviewDetails result = new ReviewDetails(updateReviewRequest.getReviewId(),
+                accountInfo.getId(), accountInfo.getNickname(), 1L,
+                clock.instant(), clock.instant(), updateReviewRequest.getRating(), updateReviewRequest.getContent(),
+                10, 5, null, true);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
-        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result);
 
         ReviewValidationException reviewValidationException = assertThrows(ReviewValidationException.class,
                 () -> reviewService.updateReview(updateReviewRequest));
@@ -243,10 +249,13 @@ public class ReviewServiceTest {
 
     @Test
     public void updateReview_shouldThrowReviewValidationException_whenContentInvalid(){
-        Instant createdAt = fixedClock.instant().minusSeconds(1);
-        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MIN + 1, "");
+        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, ReviewValidators.RATING_MIN + 1, "");
+        ReviewDetails result = new ReviewDetails(updateReviewRequest.getReviewId(),
+                accountInfo.getId(), accountInfo.getNickname(), 1L,
+                clock.instant(), clock.instant(), updateReviewRequest.getRating(), updateReviewRequest.getContent(),
+                10, 5, null, true);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
-        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result);
 
         ReviewValidationException reviewValidationException = assertThrows(ReviewValidationException.class,
                 () -> reviewService.updateReview(updateReviewRequest));
@@ -256,10 +265,13 @@ public class ReviewServiceTest {
 
     @Test
     public void updateReview_shouldThrowInvalidReviewTimestampException_whenCreationTimeIsLaterThanNow(){
-        Instant createdAt = fixedClock.instant().plusSeconds(1);
-        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
+        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
+        ReviewDetails result = new ReviewDetails(updateReviewRequest.getReviewId(),
+                accountInfo.getId(), accountInfo.getNickname(), 1L,
+                clock.instant().plusSeconds(1), clock.instant(), updateReviewRequest.getRating(), updateReviewRequest.getContent(),
+                10, 5, null, true);
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
-        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result);
 
         assertThrows(InvalidReviewTimestampException.class, () -> reviewService.updateReview(updateReviewRequest));
     }
@@ -267,11 +279,11 @@ public class ReviewServiceTest {
     @Test
     public void getAllReviewsByMovieId_shouldReturnCorrectValues(){
         ReviewDetails review1 = new ReviewDetails(1L, 2L, "nickname1",
-                3L, fixedClock.instant().minusSeconds(1), null,
+                3L, clock.instant().minusSeconds(1), null,
                 ReviewValidators.RATING_MIN + 1, "bad bad movie!",
                 0, 0, null, false);
         ReviewDetails review2 = new ReviewDetails(4L, 5L, "nickname2",
-                6L,  fixedClock.instant(), fixedClock.instant().plusSeconds(100),
+                6L,  clock.instant(), clock.instant().plusSeconds(100),
                 ReviewValidators.RATING_MAX, "a really good movie!",
                 0, 0, null, true);
         List<ReviewDetails> reviews = List.of(review1, review2);
@@ -401,13 +413,13 @@ public class ReviewServiceTest {
     public void getAllCommentsUnderReviewById_shouldRetrieveCorrectData(){
         when(sessionManager.getCurrentAccount()).thenReturn(accountInfo);
         ReviewDetails review1 = new ReviewDetails(13L, 1L, "author", 1L,
-                fixedClock.instant(), fixedClock.instant(), ReviewValidators.RATING_MAX, "good movie",
+                clock.instant(), clock.instant(), ReviewValidators.RATING_MAX, "good movie",
                 10, 0, LikeType.LIKE, false);
         ReviewDetails review2 = new ReviewDetails(14L, 2L, "author123", 1L,
-                fixedClock.instant(), null, ReviewValidators.RATING_MIN, "bad movie",
+                clock.instant(), null, ReviewValidators.RATING_MIN, "bad movie",
                 0, 10, LikeType.DISLIKE, true);
         ReviewDetails review3 = new ReviewDetails(15L, 3L, "author456", 1L,
-                fixedClock.instant(), null,
+                clock.instant(), null,
                 (ReviewValidators.RATING_MIN + ReviewValidators.RATING_MAX) / 2, "not bad at least",
                 0, 0, null, false);
         List<ReviewDetails> reviewDetails = List.of(review1, review2, review3);
@@ -459,13 +471,13 @@ public class ReviewServiceTest {
     public void getAllReviewsByAccountId_shouldRetrieveCorrectData(){
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         ReviewDetails review1 = new ReviewDetails(4L, 1L, "author", 1L,
-                fixedClock.instant(), fixedClock.instant(), ReviewValidators.RATING_MAX, "good movie",
+                clock.instant(), clock.instant(), ReviewValidators.RATING_MAX, "good movie",
                 10, 0, LikeType.LIKE, false);
         ReviewDetails review2 = new ReviewDetails(5L, 1L, "author", 2L,
-                fixedClock.instant(), null, ReviewValidators.RATING_MIN, "bad movie",
+                clock.instant(), null, ReviewValidators.RATING_MIN, "bad movie",
                 0, 10, LikeType.DISLIKE, true);
         ReviewDetails review3 = new ReviewDetails(6L, 1L, "author", 3L,
-                fixedClock.instant(), null, (ReviewValidators.RATING_MIN + ReviewValidators.RATING_MAX) / 2, "not bad at least",
+                clock.instant(), null, (ReviewValidators.RATING_MIN + ReviewValidators.RATING_MAX) / 2, "not bad at least",
                 0, 0, null, false);
         ParentReviewSummary parentReview1 = new ParentReviewSummary(1L, 67L, "parent", "good movie");
         ParentReviewSummary parentReview2 = new ParentReviewSummary(2L, 67L, "parent", "medium movie");

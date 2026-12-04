@@ -399,6 +399,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 if(rs.next()){
+                    long authorId = rs.getLong("accountID");
                     long movieID = rs.getLong("movieID");
                     Instant createdAt = LocalDateTime.parse(rs.getString("createdAt"), SQLITE_FORMATTER).toInstant(ZoneOffset.UTC);
                     String updatedStr = rs.getString("updatedAt");
@@ -412,7 +413,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     int dislikes = rs.getInt("dislikeCount");
                     LikeType likeType = LikeType.fromString(rs.getString("accountLike"));
                     boolean hasComments = rs.getBoolean("hasComments");
-                    reviewDetails = new ReviewDetails(reviewID, accountID, nickname, movieID,
+                    reviewDetails = new ReviewDetails(reviewID, authorId, nickname, movieID,
                             createdAt, updatedAt, rating, content, likes, dislikes, likeType, hasComments);
                 }
             }

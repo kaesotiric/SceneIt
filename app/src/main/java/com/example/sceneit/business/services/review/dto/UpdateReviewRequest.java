@@ -8,30 +8,17 @@ import java.time.Instant;
 public class UpdateReviewRequest {
 
     private final long reviewId;
-    private final long movieId;
-    private final Instant createdAt;
     private final int rating;
     private final String content;
 
-    public UpdateReviewRequest(long reviewId, long movieId,
-                               Instant createdAt, int rating, String content) {
+    public UpdateReviewRequest(long reviewId, int rating, String content) {
         this.reviewId = reviewId;
-        this.movieId = movieId;
-        this.createdAt = createdAt;
         this.rating = rating;
         this.content = content;
     }
 
     public long getReviewId() {
         return reviewId;
-    }
-
-    public long getMovieId() {
-        return movieId;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
     }
 
     public int getRating() {

@@ -91,30 +91,27 @@ public class ReviewService {
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
 
-        Long authorId = reviewPersistence.getAuthorIdByReviewId(updateReviewRequest.getReviewId());
+        ReviewDetails review = reviewPersistence.getReviewByID(updateReviewRequest.getReviewId(), currentAccount.getId());
 
-        if(authorId == null){
+        if(review == null){
             throw new ReviewNotFoundException("The specified review could not be found");
         }
 
-        if(currentAccount.getId() != authorId){
+        if(currentAccount.getId() != review.getAccountId()){
             throw new AuthorizationException("Current user does not have permission to modify this review");
         }
 
         ReviewValidators.validateRating(updateReviewRequest.getRating());
         ReviewValidators.validateContent(updateReviewRequest.getContent());
 
-        //  TODO: for better architecture consideration
-        //   maybe I should have updateReview read the createdAt from database instead of having ui pass it,
-        //   but that breaks two things, ui calls and testing methods. maybe I'll change it later
         Instant updatedAt = clock.instant(); // get current instant
-        if(updatedAt.isBefore(updateReviewRequest.getCreatedAt())){
+        if(updatedAt.isBefore(review.getCreatedAt())){
             throw new InvalidReviewTimestampException("Review update time cannot be before its creation time");
         }
 
-        Review review = new Review(updateReviewRequest.getReviewId(), currentAccount.getId(), null, updateReviewRequest.getMovieId(),
-                updateReviewRequest.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
-        reviewPersistence.updateReview(review);
+        Review updated = new Review(updateReviewRequest.getReviewId(), currentAccount.getId(), null, review.getMovieId(),
+                review.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
+        reviewPersistence.updateReview(updated);
 
         // during development, now we need more information to construct ReviewInfo
         // so now we couldn't just use the original immutable fields + updated data to construct ReviewInfo

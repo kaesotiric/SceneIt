@@ -71,8 +71,6 @@ public class CreateReviewActivity extends AppCompatActivity {
                 if (isEditMode) {
                     UpdateReviewRequest updateRequest = new UpdateReviewRequest(
                             reviewId,
-                            movieId,
-                            originalCreatedAt,
                             rating,
                             content
                     );
