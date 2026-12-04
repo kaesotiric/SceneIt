@@ -71,8 +71,6 @@ public class CreateReviewActivity extends AppCompatActivity {
                 if (isEditMode) {
                     UpdateReviewRequest updateRequest = new UpdateReviewRequest(
                             reviewId,
-                            movieId,
-                            originalCreatedAt,
                             rating,
                             content
                     );
@@ -106,7 +104,7 @@ public class CreateReviewActivity extends AppCompatActivity {
     }
 
     private void loadExistingReview(RatingBar ratingBar, EditText etReviewContent) {
-        List<ReviewInfo> reviews = reviewService.getAllReviewsByMovieId(movieId, accountId);
+        List<ReviewInfo> reviews = reviewService.getAllReviewsByMovieId(movieId);
         for (ReviewInfo review : reviews) {
             if (review.getId() == reviewId) {
                 ratingBar.setRating(review.getRating());

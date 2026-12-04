@@ -4,27 +4,31 @@ import com.example.sceneit.business.domain.entities.LikeType;
 
 import java.time.Instant;
 
+/**
+ * The details of a review, contains all the review itself's information but not others.
+ */
 public class ReviewDetails {
     private final long id;
     private final long accountId;
     private final String authorNickname;
     private final Long movieId;
-    private final Long parentReviewId;
     private final Instant createdAt;
     private final Instant updatedAt;
     private final int rating;
     private final String content;
     private final int likes;
     private final int dislikes;
-    private final LikeType likeType;
+    private final LikeType likeType; // whether the current logged in user liked/disliked this review, null if the user never liked/disliked.
+    private final boolean hasComments;
 
     public ReviewDetails(long id, long accountId, String authorNickname,
-                         Long movieId, Long parentReviewId, Instant createdAt, Instant updatedAt, int rating, String content, int likes, int dislikes, LikeType likeType) {
+                         Long movieId, Instant createdAt, Instant updatedAt, int rating, String content,
+                         int likes, int dislikes, LikeType likeType,
+                         boolean hasComments) {
         this.id = id;
         this.accountId = accountId;
         this.authorNickname = authorNickname;
         this.movieId = movieId;
-        this.parentReviewId = parentReviewId;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.rating = rating;
@@ -32,6 +36,7 @@ public class ReviewDetails {
         this.likes = likes;
         this.dislikes = dislikes;
         this.likeType = likeType;
+        this.hasComments = hasComments;
     }
 
     public long getId() {
@@ -48,10 +53,6 @@ public class ReviewDetails {
 
     public long getMovieId() {
         return movieId;
-    }
-
-    public long getParentReviewId() {
-        return parentReviewId;
     }
 
     public Instant getCreatedAt() {
@@ -81,4 +82,9 @@ public class ReviewDetails {
     public LikeType getLikeType() {
         return likeType;
     }
+
+    public boolean hasComments() {
+        return hasComments;
+    }
+
 }

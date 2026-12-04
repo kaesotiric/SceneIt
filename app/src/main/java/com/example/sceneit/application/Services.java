@@ -11,8 +11,10 @@ import com.example.sceneit.business.services.movie.MovieService;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.search.MovieSearchService;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
 import com.example.sceneit.persistence.reals.AccountPersistenceReal;
+import com.example.sceneit.persistence.reals.LikePersistenceReal;
 import com.example.sceneit.persistence.reals.MovieListPersistenceReal;
 import com.example.sceneit.persistence.reals.ReviewPersistenceReal;
 import com.example.sceneit.persistence.tmdbAPI.TmdbAndroidHttpClient;
@@ -35,6 +37,7 @@ public class Services {
     private static MovieDiscoveryPersistence discoveryPersistence = null;
     private static MovieSearchService movieSearchService = null;
     private static ListService listService = null;
+    private static LikePersistence likePersistence = null;
 
     // Creates the service the first time, then hands it to every screen the same one
     public static synchronized MovieService getMovieService() {
@@ -87,7 +90,9 @@ public class Services {
     public static synchronized ReviewService getReviewService(Context context) {
         if (reviewService == null) {
             getAccountService(context);
-            reviewService = new ReviewService(new ReviewPersistenceReal(context.getApplicationContext()), Clock.systemDefaultZone(), getSessionManager());
+            reviewService = new ReviewService(new ReviewPersistenceReal(context.getApplicationContext()),
+                    new LikePersistenceReal(context.getApplicationContext()),
+                    Clock.systemDefaultZone(), getSessionManager());
         }
         return reviewService;
     }

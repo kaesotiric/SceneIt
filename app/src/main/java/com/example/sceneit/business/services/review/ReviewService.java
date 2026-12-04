@@ -1,21 +1,28 @@
 package com.example.sceneit.business.services.review;
 
+import com.example.sceneit.business.domain.entities.Like;
+import com.example.sceneit.business.domain.entities.LikeType;
 import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.business.domain.validators.ReviewValidators;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.exceptions.AuthorizationException;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
+import com.example.sceneit.business.services.review.dto.ParentReviewInfo;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
+import com.example.sceneit.business.services.review.dto.ReviewInfoWithParent;
 import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.dto.ParentReviewSummary;
 import com.example.sceneit.persistence.dto.ReviewDetails;
-import com.example.sceneit.persistence.dto.ReviewLike;
+import com.example.sceneit.persistence.dto.ReviewWithParent;
+import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Service class that provides review-related operations, including review creation, modification, etc.
@@ -23,6 +30,7 @@ import java.util.List;
 public class ReviewService {
 
     private final ReviewPersistence reviewPersistence;
+    private final LikePersistence likePersistence;
     private final Clock clock; // recommended way to construct: Clock.systemUTC();
     private final SessionManager sessionManager;
 
@@ -30,14 +38,16 @@ public class ReviewService {
      * Constructs an ReviewService instance
      *
      * @param reviewPersistence ReviewPersistence interface dependency, must not be null.
+     * @param likePersistence LikePersistence interface dependency, must not be null.
      * @param clock A clock providing access to the current instant, date and time using a time-zone, must not be null.
      * @param sessionManager the session manager to provide info for current user, must not be null.
-     *
      * @see Clock
      */
-    public ReviewService(ReviewPersistence reviewPersistence, Clock clock, SessionManager sessionManager) {
+    public ReviewService(ReviewPersistence reviewPersistence, LikePersistence likePersistence,
+                         Clock clock, SessionManager sessionManager) {
         //need to add like persistence
         this.reviewPersistence = reviewPersistence;
+        this.likePersistence = likePersistence;
         this.clock = clock;
         this.sessionManager = sessionManager;
     }
@@ -62,9 +72,11 @@ public class ReviewService {
                 createReviewRequest.getContent());
         long reviewId = reviewPersistence.addReview(review);
 
+        // likes/dislikes 0 as review was just created
+        // also, there shouldn't be any comments when review was just created
         return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), 0, 0, null);
-        //likes/dislikes 0 as review was just created
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(),
+                review.getRating(), review.getContent(), 0, 0, null, false);
     }
 
     /**
@@ -79,13 +91,13 @@ public class ReviewService {
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
 
-        Long authorId = reviewPersistence.getAuthorIdByReviewId(updateReviewRequest.getReviewId());
+        ReviewDetails review = reviewPersistence.getReviewByID(updateReviewRequest.getReviewId(), currentAccount.getId());
 
-        if(authorId == null){
+        if(review == null){
             throw new ReviewNotFoundException("The specified review could not be found");
         }
 
-        if(currentAccount.getId() != authorId){
+        if(currentAccount.getId() != review.getAccountId()){
             throw new AuthorizationException("Current user does not have permission to modify this review");
         }
 
@@ -93,19 +105,24 @@ public class ReviewService {
         ReviewValidators.validateContent(updateReviewRequest.getContent());
 
         Instant updatedAt = clock.instant(); // get current instant
-        if(updatedAt.isBefore(updateReviewRequest.getCreatedAt())){
+        if(updatedAt.isBefore(review.getCreatedAt())){
             throw new InvalidReviewTimestampException("Review update time cannot be before its creation time");
         }
 
-        Review review = new Review(updateReviewRequest.getReviewId(), currentAccount.getId(), null, updateReviewRequest.getMovieId(),
-                updateReviewRequest.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
-        reviewPersistence.updateReview(review);
-        ReviewLike reviewLike = reviewPersistence.getLikesByReviewID(review.getId(), review.getAccountId());
+        Review updated = new Review(updateReviewRequest.getReviewId(), currentAccount.getId(), null, review.getMovieId(),
+                review.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
+        reviewPersistence.updateReview(updated);
 
-        return new ReviewInfo(review.getId(), currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
-                reviewLike.getLikes(), reviewLike.getDislikes(), reviewLike.getLikeType());
+        // during development, now we need more information to construct ReviewInfo
+        // so now we couldn't just use the original immutable fields + updated data to construct ReviewInfo
+        // therefore, we need an extra query to get all queries
+        ReviewDetails result = reviewPersistence.getReviewByID(updateReviewRequest.getReviewId(), currentAccount.getId());
 
+        if(result == null){
+            throw new ReviewNotFoundException("The updated review cannot be found");
+        }
+
+        return convertReviewDetailsToReviewInfo(result);
     }
 
     /**
@@ -113,13 +130,16 @@ public class ReviewService {
      * @param movieId the unique movie id representing what movie's reviews to retrieve
      * @return a list of reviews of a movie
      */
-    public List<ReviewInfo> getAllReviewsByMovieId(long movieId, long accountId){
-        List<ReviewDetails> reviewsWithAuthor = reviewPersistence.getReviewsByMovieID(movieId, accountId);
-        List<ReviewInfo> result = new ArrayList<>();
-        reviewsWithAuthor.forEach((review) -> result.add(new ReviewInfo(
-                review.getId(), review.getAccountId(), review.getAuthorNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(), review.getLikes(), review.getDislikes(), review.getLikeType())));
-        return result;
+    public List<ReviewInfo> getAllReviewsByMovieId(long movieId){
+
+        // get the current user's id
+        // not using the required one since unlogged in user should also be able to view the reviews under a movie
+        AccountInfo accountInfo = sessionManager.getCurrentAccount();
+        Long accountId = accountInfo == null ? null : accountInfo.getId();
+
+        List<ReviewDetails> reviewsDetails = reviewPersistence.getReviewsByMovieID(movieId, accountId);
+
+        return convertList(reviewsDetails, this::convertReviewDetailsToReviewInfo);
     }
 
     /**
@@ -146,8 +166,105 @@ public class ReviewService {
         reviewPersistence.deleteReview(reviewId);
     }
 
+    /**
+     * Allows user to interact with a review by like/dislike the review (including comments).<br/>
+     * @param reviewId the review's id
+     * @param likeType the type of the like (like/dislike), must not be null; if meant to delete interaction, call ReviewService::deleteLikeOrDislike()
+     */
+    public void likeOrDislikeReview(long reviewId, LikeType likeType){
+
+        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
+
+        if(likeType == null){
+            throw new InvalidReviewInteractionException("Unexpected review interaction type, must be either like or dislike, but is null");
+        }
+
+        likePersistence.addUpdateLike(new Like(reviewId, accountInfo.getId(), likeType));
+    }
+
+    /**
+     * Deletes a like/dsilike interaction.
+     * @param reviewId the id of the target review that we want to delete like/dislike interaction
+     */
+    public void deleteLikeOrDislike(long reviewId){
+
+        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
+
+        likePersistence.deleteLike(accountInfo.getId(), reviewId);
+    }
+
+    /**
+     * Retrieves all the comments under a specified review by review id
+     * @param reviewId the id of the review which the user wants to check the comments
+     */
+    public List<ReviewInfo> getAllCommentsUnderReviewById(long reviewId){
+
+        // allow user to check the comments under a review even if the user not logged in
+        // if the user didn't log in, then expected no review interactions (likes/dislikes status)
+        AccountInfo accountInfo = sessionManager.getCurrentAccount();
+        Long accountId = accountInfo == null ? null : accountInfo.getId();
+
+        // get all details of comments under a review
+        List<ReviewDetails> reviewDetails = reviewPersistence.getCommentsByReviewID(reviewId, accountId);
+
+        return convertList(reviewDetails, this::convertReviewDetailsToReviewInfo);
+    }
+
+    /**
+     * Retrieves all reviews made by the current logged in user.
+     * @return a list of reviews' information made by the current logged in user
+     */
+    public List<ReviewInfoWithParent> getAllReviewsByAccountId(){
+
+        // require current user to log in
+        AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
+
+        List<ReviewWithParent> allReviews = reviewPersistence.getReviewsByAccountID(accountInfo.getId());
+
+        return convertList(allReviews, this::convertReviewWithParentTpReviewInfoWithParent);
+    }
+
     public ReviewPersistence getReviewPersistence() {
         return reviewPersistence;
+    }
+
+    // =================================== Private Helper Methods ===================================
+
+    /**
+     * Converts a certain type of list to another type of list.<br/>
+     * This looks like a common util method for converting, but I don't think anywhere other than here needs this logic.<br/>
+     * So I'm putting this here for now, if later other parts of code needs this logic then extract it into utils/<br/>
+     * @param parm the target list to be converted
+     * @param mapper the mapping function
+     * @return The converted list
+     * @param <T> the generics the target list should have
+     * @param <R> the generics the returned list should have
+     */
+    private <T, R> List<R> convertList(List<T> parm, Function<T, R> mapper){
+        // could use parm.stream().map(mapper).toList(), but it gives me an error saying that it requires API 34
+        // so to be on the safe side, I'm converting the data manually in a loop
+        List<R> result = new ArrayList<>();
+        for (T p : parm){
+            result.add(mapper.apply(p));
+        }
+        return result;
+    }
+
+    private ReviewInfo convertReviewDetailsToReviewInfo(ReviewDetails review){
+        return new ReviewInfo(review.getId(), review.getAccountId(), review.getAuthorNickname(), review.getMovieId(),
+                review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
+                review.getLikes(), review.getDislikes(), review.getLikeType(), review.hasComments());
+    }
+
+    private ParentReviewInfo convertParentReviewSummaryToParentReviewInfo(ParentReviewSummary review){
+        return new ParentReviewInfo(review.getReviewId(), review.getAuthorId(), review.getAuthorNickname(), review.getContent());
+    }
+
+    private ReviewInfoWithParent convertReviewWithParentTpReviewInfoWithParent(ReviewWithParent review){
+        return new ReviewInfoWithParent(
+                convertReviewDetailsToReviewInfo(review.getReviewDetails()),
+                convertParentReviewSummaryToParentReviewInfo(review.getParentReviewSummary())
+        );
     }
 
 }
