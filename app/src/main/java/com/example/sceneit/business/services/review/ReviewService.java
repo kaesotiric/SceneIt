@@ -121,7 +121,9 @@ public class ReviewService {
         // therefore, we need an extra query to get all queries
         ReviewDetails result = reviewPersistence.getReviewByID(updateReviewRequest.getReviewId(), currentAccount.getId());
 
-        // TODO: add null check
+        if(result == null){
+            throw new ReviewNotFoundException("The updated review cannot be found");
+        }
 
         return convertReviewDetailsToReviewInfo(result);
     }

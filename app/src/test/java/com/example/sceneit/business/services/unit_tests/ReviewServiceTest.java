@@ -193,12 +193,24 @@ public class ReviewServiceTest {
     }
 
     @Test
-    public void updateReview_shouldThrowReviewNotFoundException_whenReviewNotFound(){
+    public void updateReview_shouldThrowReviewNotFoundException_whenReviewNotFound_beforeUpdate(){
         Instant createdAt = fixedClock.instant().minusSeconds(1);
         UpdateReviewRequest updateReviewRequest =
                 new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MAX - 1, "content");
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(null);
+
+        assertThrows(ReviewNotFoundException.class, () -> reviewService.updateReview(updateReviewRequest));
+    }
+
+    @Test
+    public void updateReview_shouldThrowReviewNotFoundException_whenReviewNotFound_afterUpdate(){
+        Instant createdAt = fixedClock.instant().minusSeconds(1);
+        UpdateReviewRequest updateReviewRequest =
+                new UpdateReviewRequest(1L, 1L, createdAt, ReviewValidators.RATING_MIN, "bad movie");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(1L);
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(null);
 
         assertThrows(ReviewNotFoundException.class, () -> reviewService.updateReview(updateReviewRequest));
     }
