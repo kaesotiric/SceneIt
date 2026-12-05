@@ -96,7 +96,6 @@ public class AccountService {
 
         Account account = accountPersistence.findByUsername(loginRequest.getUsername());
 
-        // password hashing is not implemented for now, therefore using direct comparison here
         if(account == null ||
                 !passwordEncoder.matches(loginRequest.getPasswordRaw(), account.getPasswordHash())){
             throw new AuthenticationException("Incorrect username or password");
