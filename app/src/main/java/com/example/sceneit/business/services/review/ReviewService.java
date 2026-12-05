@@ -171,7 +171,7 @@ public class ReviewService {
      * @param reviewId the review's id
      * @param likeType the type of the like (like/dislike), must not be null; if meant to delete interaction, call ReviewService::deleteLikeOrDislike()
      */
-    public void likeOrDislikeReview(long reviewId, LikeType likeType){
+    public ReviewInfo likeOrDislikeReview(long reviewId, LikeType likeType){
 
         AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
 
@@ -180,6 +180,14 @@ public class ReviewService {
         }
 
         likePersistence.addUpdateLike(new Like(reviewId, accountInfo.getId(), likeType));
+
+        ReviewDetails updated = reviewPersistence.getReviewByID(reviewId, accountInfo.getId());
+
+        if(updated == null){
+            throw new ReviewNotFoundException("The updated review could not be found");
+        }
+
+        return convertReviewDetailsToReviewInfo(updated);
     }
 
     /**

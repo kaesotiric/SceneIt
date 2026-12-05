@@ -336,18 +336,37 @@ public class ReviewServiceTest {
     }
 
     @Test
-    public void likeOrDislikeReview_shouldSuccess(){
+    public void likeOrDislikeReview_shouldSuccessAndReturnCorrectData(){
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        ReviewDetails updated = new ReviewDetails(1L, 2L, "nickname",
+                3L, clock.instant().minusSeconds(1), null,
+                ReviewValidators.RATING_MIN + 1, "6767676767",
+                67, 76, null, false);
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(updated);
         long reviewId = 1L;
         LikeType likeType = LikeType.LIKE;
 
-        reviewService.likeOrDislikeReview(reviewId, likeType);
+        ReviewInfo result = reviewService.likeOrDislikeReview(reviewId, likeType);
 
+        // verify if the arguments it passed to persistence layer is correct
         ArgumentCaptor<Like> captor = ArgumentCaptor.forClass(Like.class);
         verify(likePersistence).addUpdateLike(captor.capture());
         assertEquals(reviewId, captor.getValue().getReviewId());
         assertEquals(accountInfo.getId(), captor.getValue().getAccountId());
         assertEquals(likeType, captor.getValue().getLikeType());
+        // verify returned data
+        assertEquals(updated.getId(), result.getId());
+        assertEquals(updated.getAccountId(), result.getAccountId());
+        assertEquals(updated.getAuthorNickname(), result.getAuthorNickname());
+        assertEquals(Long.valueOf(updated.getMovieId()), result.getMovieId());
+        assertEquals(updated.getCreatedAt(), result.getCreatedAt());
+        assertEquals(updated.getUpdatedAt(), result.getUpdatedAt());
+        assertEquals(Integer.valueOf(updated.getRating()), result.getRating());
+        assertEquals(updated.getContent(), result.getContent());
+        assertEquals(updated.getLikes(), result.getLikes());
+        assertEquals(updated.getDislikes(), result.getDislikes());
+        assertEquals(updated.getLikeType(), result.getLikeType());
+        assertEquals(updated.hasComments(), result.hasComments());
     }
 
     @Test
@@ -361,6 +380,13 @@ public class ReviewServiceTest {
     public void likeOrDislikeReview_shouldThrowInvalidReviewInteractionException_whenLikeTypeIsNull() {
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         assertThrows(InvalidReviewInteractionException.class, () -> reviewService.likeOrDislikeReview(1L, null));
+    }
+
+    @Test public void likeOrDislikeReview_shouldThrowReviewNotFoundException_whenReviewNotFoundAfterUpdate(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(null);
+
+        assertThrows(ReviewNotFoundException.class, () -> reviewService.likeOrDislikeReview(1L, LikeType.LIKE));
     }
 
     @Test
