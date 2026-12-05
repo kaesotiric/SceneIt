@@ -170,8 +170,9 @@ public class ReviewService {
      * Allows user to interact with a review by like/dislike the review (including comments).<br/>
      * @param reviewId the review's id
      * @param likeType the type of the like (like/dislike), must not be null; if meant to delete interaction, call ReviewService::deleteLikeOrDislike()
+     * @return a {@link ReviewInfo} instance that contains the updated version of the review
      */
-    public void likeOrDislikeReview(long reviewId, LikeType likeType){
+    public ReviewInfo likeOrDislikeReview(long reviewId, LikeType likeType){
 
         AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
 
@@ -180,17 +181,34 @@ public class ReviewService {
         }
 
         likePersistence.addUpdateLike(new Like(reviewId, accountInfo.getId(), likeType));
+
+        ReviewDetails updated = reviewPersistence.getReviewByID(reviewId, accountInfo.getId());
+
+        if(updated == null){
+            throw new ReviewNotFoundException("The updated review could not be found");
+        }
+
+        return convertReviewDetailsToReviewInfo(updated);
     }
 
     /**
      * Deletes a like/dsilike interaction.
      * @param reviewId the id of the target review that we want to delete like/dislike interaction
+     * @return a {@link ReviewInfo} instance that contains the updated version of the review
      */
-    public void deleteLikeOrDislike(long reviewId){
+    public ReviewInfo deleteLikeOrDislike(long reviewId){
 
         AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
 
         likePersistence.deleteLike(accountInfo.getId(), reviewId);
+
+        ReviewDetails updated = reviewPersistence.getReviewByID(reviewId, accountInfo.getId());
+
+        if(updated == null){
+            throw new ReviewNotFoundException("The updated review could not be found");
+        }
+
+        return convertReviewDetailsToReviewInfo(updated);
     }
 
     /**
