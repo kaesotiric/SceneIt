@@ -10,6 +10,8 @@ import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.ReviewInfoWithParent;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.interfaces.MovieRecommendationPersistence;
+import com.example.sceneit.business.services.questionnaire.QuestionnaireNotFoundException;
+import com.example.sceneit.persistence.tmdbAPI.MovieRetrievalException;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -55,7 +57,7 @@ public class DiscoveryQueueService {
         UserQuestionnaire questionnaire = questionnaireService.getQuestionnaire(accountId);
 
         if (questionnaire == null) {
-            throw new IllegalStateException("Questionnaire has not been completed");
+            throw new QuestionnaireNotFoundException("Questionnaire has not been completed");
         }
 
         List<ReviewInfo> reviews = getMovieReviews(accountId);
@@ -64,30 +66,34 @@ public class DiscoveryQueueService {
 
         // Stores related movies to avoid repeated tmdb requests
         Map<Long, List<RecommendationCandidate>> relatedMoviesCache = new HashMap<>();
-        addQuestionnaireCandidates(questionnaire, candidates, relatedMoviesCache);
-        addReviewCandidates(reviews, candidates, relatedMoviesCache);
+        try {
+            addQuestionnaireCandidates(questionnaire, candidates, relatedMoviesCache);
+            addReviewCandidates(reviews, candidates, relatedMoviesCache);
 
-        List<RecommendationCandidate> popularMovies = new ArrayList<>();
-        List<MoviePreview> recommendations = strategy.rankMovies(
-                candidates,
-                popularMovies,
-                excludedMovieIds,
-                questionnaire.getDislikedGenreIds(),
-                limit
-        );
-
-        // Retrieves popular movies if queue is not full
-        for (int page = 1; page <= MAX_FALLBACK_PAGES && recommendations.size() < limit; page++) {
-            popularMovies.addAll(recommendationPersistence.getPopularMovies(page));
-            recommendations = strategy.rankMovies(
+            List<RecommendationCandidate> popularMovies = new ArrayList<>();
+            List<MoviePreview> recommendations = strategy.rankMovies(
                     candidates,
                     popularMovies,
                     excludedMovieIds,
                     questionnaire.getDislikedGenreIds(),
                     limit
             );
+
+            // Retrieves popular movies if queue is not full
+            for (int page = 1; page <= MAX_FALLBACK_PAGES && recommendations.size() < limit; page++) {
+                popularMovies.addAll(recommendationPersistence.getPopularMovies(page));
+                recommendations = strategy.rankMovies(
+                        candidates,
+                        popularMovies,
+                        excludedMovieIds,
+                        questionnaire.getDislikedGenreIds(),
+                        limit
+                );
+            }
+            return recommendations;
+        } catch (MovieRetrievalException  e){
+            throw new DiscoveryQueueRetrievalException("Unable to generate personalized recommendations");
         }
-        return recommendations;
     }
 
     // Retrieves candidates based on questionnaire responses
