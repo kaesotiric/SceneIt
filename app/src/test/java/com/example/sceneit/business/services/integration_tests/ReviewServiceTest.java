@@ -49,7 +49,6 @@ public class ReviewServiceTest
     private final AccountInfo accountInfo = new AccountInfo(1L, "username", "nickname");
     private AccountPersistence accountPersistence;
     private ReviewPersistence reviewPersistence;
-    private LikePersistence likePersistence;
 
     @Before
     public void setUp()
@@ -57,7 +56,7 @@ public class ReviewServiceTest
         Context context = getApplicationContext();
         reviewPersistence = new ReviewPersistenceReal(context);
         accountPersistence = new AccountPersistenceReal(context);
-        likePersistence = new LikePersistenceReal(context);
+        LikePersistence likePersistence = new LikePersistenceReal(context);
         this.sessionManager = new SessionManager();
         this.clock = new MutableClock(Instant.parse("2007-12-03T10:15:30.00Z"), ZoneOffset.UTC);
         this.reviewService = new ReviewService(reviewPersistence, likePersistence, clock, sessionManager);

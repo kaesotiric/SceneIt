@@ -22,7 +22,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
     // the keys that grid will use to pass in which movie was tapped
     public static final String EXTRA_MOVIE_ID = "movieId";
-    public static final String EXTRA_ACCOUNT_ID = "accountId";
     public static final String EXTRA_POSTER_URL = "posterUrl";
 
     MovieDetailsReviews movieDetailsReviews;

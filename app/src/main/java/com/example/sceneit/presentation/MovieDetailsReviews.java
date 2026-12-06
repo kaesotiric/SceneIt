@@ -19,14 +19,12 @@ public class MovieDetailsReviews {
     private final MovieDetailsActivity activity;
     private final long movieId;
     private final ReviewService reviewService;
-    private final LinearLayout reviewsContainer;
     private final Button reviewButton;
 
     public MovieDetailsReviews(MovieDetailsActivity activity, long movieId) {
         this.activity = activity;
         this.movieId = movieId;
         this.reviewService = Services.getReviewService(activity);
-        this.reviewsContainer = activity.findViewById(R.id.reviewsContainer);
         this.reviewButton = activity.findViewById(R.id.createReview);
     }
 
