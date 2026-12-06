@@ -107,7 +107,6 @@ public class MovieGridActivity extends AppCompatActivity {
     private void openDetails(MoviePreview movie){
         Intent intent = new Intent(this, MovieDetailsActivity.class);
         intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, movie.getMovieId());
-        intent.putExtra(MovieDetailsActivity.EXTRA_ACCOUNT_ID, Services.getSessionManager().getCurrentAccount().getId());
         intent.putExtra(MovieDetailsActivity.EXTRA_POSTER_URL, movie.getPosterUrl());
         startActivity(intent);
     }

@@ -40,15 +40,29 @@
     <string name="review_delete_error">Something went wrong deleting the review.</string>
     <string name="review_sign_in">Sign in to make a review!</string>
     <string name="review_load_error">Couldn\'t load reviews. Check your connection.</string>
+    <string name="like">Like</string>
+    <string name="dislike">Dislike</string>
+    <string name="like_text">Sign in to like or dislike!</string>
+    <string name="comment_button">Add a comment!</string>
+    <string name="comment_sign_in">Sign in to make a comment!</string>
+    <string name="show_comment_button">Show comments</string>
+    <string name="hide_comment_button">Hide comments</string>
+    <string name="comment_deleted">Comment deleted!</string>
+    <string name="comment_delete_error">Something went wrong deleting the comment.</string>
+
 
     <!-- sceneItMovie create review -->
     <string name="write_review_title">Write a Review</string>
+    <string name="write_comment">Write a comment</string>>
     <string name="rating_label">Your Rating</string>
     <string name="review_content_hint">Share your thoughts about the movie…</string>
+    <string name="comment_content_hint">Share a comment…</string>
     <string name="submit_review">Post Review</string>
     <string name="save_changes_button">save changes</string>
     <string name="review_error">Something went wrong with the review.</string>
     <string name="review_submit_error">Couldn\'t save your review. Check your connection.</string>
+    <string name="comment_submit_error">Couldn\'t save your comment. Check your connection.</string>
+    <string name="submit_comment">Post Comment</string>
 
     <!-- Movie search -->
     <string name="search_results_title">Results for: %1$s</string>

@@ -72,13 +72,13 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
             pstmt.setLong(1, review.getAccountId());
             // review under a movie
-            if(review.getParentReviewId() == null && review.getMovieId() != null && review.getRating() != null){
+            if(review.getParentReviewId() == null && review.getMovieId() != null && review.getRating() != 0){
                 pstmt.setNull(2, Types.INTEGER);
                 pstmt.setLong(3, review.getMovieId());
                 pstmt.setInt(5, review.getRating());
             }
             // review under other reviews (comments)
-            else if(review.getParentReviewId() != null && review.getMovieId() == null && review.getRating() == null){
+            else if(review.getParentReviewId() != null && review.getMovieId() == null && review.getRating() == 0){
                 pstmt.setLong(2, review.getParentReviewId());
                 pstmt.setNull(3, Types.INTEGER);
                 pstmt.setNull(5, Types.INTEGER);
@@ -98,6 +98,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     }
                 }
             }
+
 
         } catch (SQLException e) {
             throw new PersistenceException("Failed to insert review: " + e.getMessage());
@@ -122,7 +123,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountId);
+            pstmt.setLong(1, accountId != null ? accountId : -1L);
             pstmt.setLong(2, movieId);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -172,7 +173,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountId);
+            pstmt.setLong(1, accountId != null ? accountId : -1L);
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -194,6 +195,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     ReviewDetails reviewDetails = new ReviewDetails(id, accountID, nickname, null,
                             createdAt, updatedAt, rating, content, likes, dislikes, likeType, hasComments);
                     reviews.add(reviewDetails);
+
                 }
             }
 
@@ -261,7 +263,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     }
 
     @Override
-    public ReviewLike getLikesByReviewID(Long reviewID, Long accountID) {
+    public ReviewLike getLikesByReviewID(Long reviewID, Long accountId) {
         ReviewLike reviewLike = null;
 
         String selectSQL =
@@ -275,7 +277,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountID);
+            pstmt.setLong(1, accountId != null ? accountId : -1L);
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -394,7 +396,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountID);
+            pstmt.setLong(1, accountID != null ? accountID : -1L);
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {

@@ -50,6 +50,9 @@
         <activity android:name=".presentation.ListMoviesActivity"
             android:exported="false"/>
 
+        <activity android:name=".presentation.CreateCommentActivity"
+            android:exported="false"/>
+
     </application>
 
 </manifest>

@@ -35,8 +35,7 @@ public class MovieDetailsActivity extends AppCompatActivity {
 
         // read the movie id the grid sent, -1 if it is missing
         long movieId = getIntent().getLongExtra(EXTRA_MOVIE_ID, -1);
-        long accountId = getIntent().getLongExtra(EXTRA_ACCOUNT_ID, -1);
-        movieDetailsReviews = new MovieDetailsReviews(this, movieId, accountId);
+        movieDetailsReviews = new MovieDetailsReviews(this, movieId);
         movieDetailsLists = new MovieDetailsLists(this, movieId);
 
         // the poster url came with the tapped card, so glide can start loading it right away
