@@ -123,12 +123,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            if(accountId == null) {
-                pstmt.setNull(1, Types.INTEGER);
-            }
-            else {
-                pstmt.setLong(1, accountId);
-            }
+            pstmt.setLong(1, (accountId != null) ? accountId : -1L);
             pstmt.setLong(2, movieId);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -178,12 +173,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            if(accountId == null) {
-                pstmt.setNull(1, Types.INTEGER);
-            }
-            else {
-                pstmt.setLong(1, accountId);
-            }
+            pstmt.setLong(1, (accountId != null) ? accountId : -1L);
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -287,12 +277,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            if(accountId == null) {
-                pstmt.setNull(1, Types.INTEGER);
-            }
-            else {
-                pstmt.setLong(1, accountId);
-            }
+            pstmt.setLong(1, (accountId != null) ? accountId : -1L);
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -411,12 +396,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            if(accountID == null) {
-                pstmt.setNull(1, Types.INTEGER);
-            }
-            else {
-                pstmt.setLong(1, accountID);
-            }
+            pstmt.setLong(1, (accountID != null) ? accountID : -1L);
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
