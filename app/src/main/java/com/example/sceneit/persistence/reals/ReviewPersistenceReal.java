@@ -72,13 +72,13 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
             pstmt.setLong(1, review.getAccountId());
             // review under a movie
-            if(review.getParentReviewId() == null && review.getMovieId() != null && review.getRating() != 0){
+            if(review.getParentReviewId() == null && review.getMovieId() != null && review.getRating() != null){
                 pstmt.setNull(2, Types.INTEGER);
                 pstmt.setLong(3, review.getMovieId());
                 pstmt.setInt(5, review.getRating());
             }
             // review under other reviews (comments)
-            else if(review.getParentReviewId() != null && review.getMovieId() == null && review.getRating() == 0){
+            else if(review.getParentReviewId() != null && review.getMovieId() == null && review.getRating() == null){
                 pstmt.setLong(2, review.getParentReviewId());
                 pstmt.setNull(3, Types.INTEGER);
                 pstmt.setNull(5, Types.INTEGER);
@@ -123,7 +123,12 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountId != null ? accountId : -1L);
+            if(accountId == null) {
+                pstmt.setNull(1, Types.INTEGER);
+            }
+            else {
+                pstmt.setLong(1, accountId);
+            }
             pstmt.setLong(2, movieId);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -173,7 +178,12 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountId != null ? accountId : -1L);
+            if(accountId == null) {
+                pstmt.setNull(1, Types.INTEGER);
+            }
+            else {
+                pstmt.setLong(1, accountId);
+            }
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -277,7 +287,12 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountId != null ? accountId : -1L);
+            if(accountId == null) {
+                pstmt.setNull(1, Types.INTEGER);
+            }
+            else {
+                pstmt.setLong(1, accountId);
+            }
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -396,7 +411,12 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountID != null ? accountID : -1L);
+            if(accountID == null) {
+                pstmt.setNull(1, Types.INTEGER);
+            }
+            else {
+                pstmt.setLong(1, accountID);
+            }
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
