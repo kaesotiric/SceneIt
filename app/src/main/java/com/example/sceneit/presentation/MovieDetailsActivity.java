@@ -1,7 +1,6 @@
 package com.example.sceneit.presentation;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -106,7 +105,6 @@ public class MovieDetailsActivity extends AppCompatActivity {
         try {
             movieDetailsReviews.loadReviews();
         } catch (RuntimeException e) {
-            Log.e("MyActivityTag", "Error message describing what failed", e);
             runOnUiThread(() -> {
                 Toast.makeText(this, R.string.review_load_error, Toast.LENGTH_LONG).show();
                 finish();
