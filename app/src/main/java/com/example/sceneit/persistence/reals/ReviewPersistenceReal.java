@@ -72,13 +72,13 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
             pstmt.setLong(1, review.getAccountId());
             // review under a movie
-            if(review.getParentReviewId() == null && review.getMovieId() != null && review.getRating() != 0){
+            if(review.getParentReviewId() == null && review.getMovieId() != null && review.getRating() != null){
                 pstmt.setNull(2, Types.INTEGER);
                 pstmt.setLong(3, review.getMovieId());
                 pstmt.setInt(5, review.getRating());
             }
             // review under other reviews (comments)
-            else if(review.getParentReviewId() != null && review.getMovieId() == null && review.getRating() == 0){
+            else if(review.getParentReviewId() != null && review.getMovieId() == null && review.getRating() == null){
                 pstmt.setLong(2, review.getParentReviewId());
                 pstmt.setNull(3, Types.INTEGER);
                 pstmt.setNull(5, Types.INTEGER);

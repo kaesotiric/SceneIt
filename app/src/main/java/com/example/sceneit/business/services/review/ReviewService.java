@@ -95,7 +95,7 @@ public class ReviewService {
 
         Instant createdAt = clock.instant(); // get current instant
         Review review = new Review(null, currentAccount.getId(), createCommentRequest.getReviewId(),
-                null, createdAt, null, 0,
+                null, createdAt, null, null,
                 createCommentRequest.getContent());
         reviewPersistence.addReview(review);
 
