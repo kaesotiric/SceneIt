@@ -21,6 +21,8 @@ import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
 
+import org.jetbrains.annotations.TestOnly;
+
 import java.time.Clock;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
@@ -108,4 +110,11 @@ public class Services {
         return movieSearchService;
     }
 
+    //A special method for testing (AND ONLY TESTING)
+    //Needed to inject a session manager for UI tests
+    //To ensure a user can be logged in
+    @TestOnly
+    public static void setSessionManager(SessionManager newManager){
+        sessionManager = newManager;
+    }
 }
