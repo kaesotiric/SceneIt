@@ -97,7 +97,7 @@ public class ReviewService {
         Review review = new Review(null, currentAccount.getId(), createCommentRequest.getReviewId(),
                 null, createdAt, null, 0,
                 createCommentRequest.getContent());
-        long reviewId = reviewPersistence.addReview(review);
+        reviewPersistence.addReview(review);
 
         // likes/dislikes 0 as comment was just created
         // also, there shouldn't be any comments when comment was just created
