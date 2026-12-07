@@ -1,7 +1,9 @@
 package com.example.sceneit.business.services.questionnaire;
+import com.example.sceneit.business.domain.entities.MovieGenre;
 import com.example.sceneit.business.domain.entities.UserQuestionnaire;
 import com.example.sceneit.persistence.interfaces.UserQuestionnairePersistence;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -100,5 +102,9 @@ public class UserQuestionnaireService {
                 throw new InvalidQuestionnaireException("Duplicate preference IDs");
             }
         }
+    }
+    // Gets all available movie genres
+    public List<MovieGenre> getAvailableGenres() {
+        return Arrays.asList(MovieGenre.values());
     }
 }

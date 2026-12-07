@@ -1,7 +1,7 @@
 package com.example.sceneit.business.domain.entities;
 
 
-public enum Genre {
+public enum MovieGenre {
     ACTION(28, "Action"),
     ADVENTURE(12, "Adventure"),
     ANIMATION(16, "Animation"),
@@ -25,7 +25,7 @@ public enum Genre {
     private final long id;
     private final String name;
 
-    Genre(long id, String name) {
+    MovieGenre(long id, String name) {
         this.id = id;
         this.name = name;
     }
