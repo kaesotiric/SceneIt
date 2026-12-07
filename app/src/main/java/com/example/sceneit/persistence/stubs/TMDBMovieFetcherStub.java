@@ -1,6 +1,4 @@
 package com.example.sceneit.persistence.stubs;
-
-import com.example.sceneit.BuildConfig;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 
 import java.util.ArrayList;
