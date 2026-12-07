@@ -3,7 +3,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- lets the app reach tmdb over the internet-->
-    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
@@ -26,14 +26,15 @@
 
         <activity
             android:name=".presentation.SignInActivity"
-            android:exported="false"/>
+            android:exported="false" />
 
         <activity
             android:name=".presentation.CreateAccountActivity"
-            android:exported="false"/>
+            android:exported="false" />
 
-        <activity android:name=".presentation.MovieDetailsActivity"
-            android:exported="false"/>
+        <activity
+            android:name=".presentation.MovieDetailsActivity"
+            android:exported="false" />
 
         <activity
             android:name=".presentation.CreateReviewActivity"
@@ -45,10 +46,15 @@
 
         <activity
             android:name=".presentation.AccountActivity"
-            android:exported="false"/>
+            android:exported="false" />
 
-        <activity android:name=".presentation.ListMoviesActivity"
-            android:exported="false"/>
+        <activity
+            android:name=".presentation.ListMoviesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".presentation.MyPostsActivity"
+            android:exported="false" />
 
     </application>
 

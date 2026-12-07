@@ -56,6 +56,10 @@ public class AccountActivity extends AppCompatActivity {
 
         Button createListButton = findViewById(R.id.createListButton);
         createListButton.setOnClickListener(v -> createList());
+
+        // opens the list of every review and reply this user wrote\
+        Button myPostsButton = findViewById(R.id.myPostsButton);
+        myPostsButton.setOnClickListener(v->startActivity(new Intent(this, MyPostsActivity.class)));
     }
 
     // reloads every time the screen comes back to the front

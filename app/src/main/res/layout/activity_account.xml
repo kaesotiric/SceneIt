@@ -32,6 +32,13 @@
         android:layout_marginTop="16dp"
         android:text="@string/log_out" />
 
+    <!-- opens every review and reply this user wrote-->
+    <Button
+        android:id="@+id/myPostsButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/my_posts"/>
+
     <TextView
         style="@style/RowTitle"
         android:text="@string/your_lists" />
