@@ -82,12 +82,11 @@ public class ReviewService {
 
     /**
      * Allows a user to create a comment for a review.
-     *
      * @param createCommentRequest dto that carries required information from ui layer, or frontend.
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
-     * @throws com.example.sceneit.business.domain.ReviewValidationException   if input invalid
+     * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
-    public void createComment(CreateCommentRequest createCommentRequest){
+    public ReviewInfo createComment(CreateCommentRequest createCommentRequest){
 
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
@@ -96,11 +95,15 @@ public class ReviewService {
 
         Instant createdAt = clock.instant(); // get current instant
         Review review = new Review(null, currentAccount.getId(), createCommentRequest.getReviewId(),
-                null, createdAt, null, null,
+                null, createdAt, null, 0,
                 createCommentRequest.getContent());
+        long reviewId = reviewPersistence.addReview(review);
 
         // likes/dislikes 0 as comment was just created
         // also, there shouldn't be any comments when comment was just created
+        return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(),
+                review.getRating(), review.getContent(), 0, 0, null, false);
     }
 
     /**
