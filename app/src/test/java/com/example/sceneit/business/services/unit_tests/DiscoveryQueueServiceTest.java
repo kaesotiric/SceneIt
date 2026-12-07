@@ -6,6 +6,7 @@ import com.example.sceneit.business.dto.RecommendationCandidate;
 import com.example.sceneit.business.exceptions.AuthenticationException;
 import com.example.sceneit.business.services.discovery.DiscoveryQueueService;
 import com.example.sceneit.business.services.discovery.WeightedRecommendationStrategy;
+import com.example.sceneit.business.services.questionnaire.QuestionnaireNotFoundException;
 import com.example.sceneit.business.services.questionnaire.UserQuestionnaireService;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.ParentReviewInfo;
@@ -294,7 +295,7 @@ public class DiscoveryQueueServiceTest {
     @Test
     public void generateQueue_shouldThrowExceptionWhenQuestionnaireIsMissing(){
         when(questionnaireService.getQuestionnaire(ACCOUNT_ID)).thenReturn(null);
-        assertThrows(IllegalStateException.class, () -> discoveryQueueService.generateQueue(10));
+        assertThrows(QuestionnaireNotFoundException.class, () -> discoveryQueueService.generateQueue(10));
         verifyNoInteractions(persistence);
     }
 
