@@ -86,7 +86,7 @@ public class ReviewService {
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
      * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
-    public ReviewInfo createComment(CreateCommentRequest createCommentRequest){
+    public void createComment(CreateCommentRequest createCommentRequest){
 
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
@@ -101,9 +101,6 @@ public class ReviewService {
 
         // likes/dislikes 0 as comment was just created
         // also, there shouldn't be any comments when comment was just created
-        return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
-                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(),
-                review.getRating(), review.getContent(), 0, 0, null, false);
     }
 
     /**
