@@ -32,7 +32,7 @@
         android:layout_marginTop="16dp"
         android:text="@string/log_out" />
 
-    <!-- "your posts title" -->
+    <!-- "your posts" title -->
     <TextView
         style="@style/RowTitle"
         android:text="@string/your_posts" />

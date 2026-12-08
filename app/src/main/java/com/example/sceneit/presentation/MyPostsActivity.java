@@ -1,10 +1,8 @@
 package com.example.sceneit.presentation;
 
-import android.app.AlertDialog;
-import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -13,7 +11,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
-import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.business.services.movie.MovieService;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.ParentReviewInfo;
@@ -26,7 +23,9 @@ import java.util.List;
 // lists every review and reply of the sign-in user
 public class MyPostsActivity extends AppCompatActivity {
 
-    private final List<ReviewInfoWithParent> posts = new ArrayList<>();
+    // false shows newest first, true shows most liked first
+    private boolean mostLiked = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -37,6 +36,13 @@ public class MyPostsActivity extends AppCompatActivity {
             finish();
             return;
         }
+
+        // switching the order reloads the posts in the new order.
+        RadioGroup sortGroup = findViewById(R.id.sortGroup);
+        sortGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            mostLiked = checkedId == R.id.sortMostLiked;
+            loadPosts();
+        });
     }
 
     @Override
@@ -50,9 +56,15 @@ public class MyPostsActivity extends AppCompatActivity {
         ReviewService reviewService = Services.getReviewService(this);
         MovieService movieService = Services.getMovieService();
 
+        //copy the choice, so the background thread uses the order that was picked when it started
+        boolean sortByLikes = mostLiked;
+
         new Thread(()->{
             try{
-                List<ReviewInfoWithParent> loaded = reviewService.getAllReviewsByAccountId();
+                List<ReviewInfoWithParent> loaded = sortByLikes
+                        ? reviewService.getAllReviewsByAccountIdMostLiked()
+                        : reviewService.getAllReviewsByAccountId();
+
                 List<String> labels = new ArrayList<>();
                 List<String> details = new ArrayList<>();
 
@@ -61,10 +73,9 @@ public class MyPostsActivity extends AppCompatActivity {
                     details.add(getString(R.string.like_count, post.getReviewInfo().getLikes()));
                 }
                 // views can only be changed on the main thread, so hop back on to show the rows.
-                runOnUiThread(()-> showPosts(loaded, labels, details));
+                runOnUiThread(()-> showPosts(labels, details));
 
             } catch (RuntimeException e) {
-                Log.e("MyPosts", "load failed", e);
                 runOnUiThread(()-> Toast.makeText(this, R.string.my_posts_load_error, Toast.LENGTH_LONG).show());
             }
         }).start();
@@ -94,12 +105,10 @@ public class MyPostsActivity extends AppCompatActivity {
 
 
     // fills the screen with the rows of info, or shows the empty message if there are none.
-    private void showPosts(List<ReviewInfoWithParent> loaded, List<String> labels, List<String> details){
-        posts.clear();
-        posts.addAll(loaded);
+    private void showPosts( List<String> labels, List<String> details){
 
         TextView noPostsText = findViewById(R.id.noPostsText);
-        noPostsText.setVisibility(loaded.isEmpty() ? View.VISIBLE : View.GONE);
+        noPostsText.setVisibility(labels.isEmpty() ? View.VISIBLE : View.GONE);
 
         // rows are read only, the movie page is where reviews get edited or deleted
         RecyclerView myPostsView = findViewById(R.id.myPostsView);

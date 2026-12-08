@@ -242,6 +242,20 @@ public class ReviewService {
         return convertList(allReviews, this::convertReviewWithParentTpReviewInfoWithParent);
     }
 
+    /**
+     * Retrieves all reviews made by the current logged in user, most liked first.
+     * Posts with the same number of likes keep their newest first order.
+     * @return the user's reviews and replies sorted by likes
+     */
+    public List<ReviewInfoWithParent>getAllReviewsByAccountIdMostLiked(){
+        List<ReviewInfoWithParent> posts = new ArrayList<>(getAllReviewsByAccountId());
+
+        // b before a puts the bigger like count first
+        posts.sort((a,b) -> Integer.compare(b.getReviewInfo().getLikes(), a.getReviewInfo().getLikes()));
+        return posts;
+
+    }
+
     public ReviewPersistence getReviewPersistence() {
         return reviewPersistence;
     }
