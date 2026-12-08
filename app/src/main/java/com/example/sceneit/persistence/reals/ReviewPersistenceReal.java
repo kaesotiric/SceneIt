@@ -294,6 +294,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
         return reviewLike;
     }
 
+
     @Override
     public List<ReviewWithParent> getReviewsByAccountID(Long accountID) {
         List<ReviewWithParent> reviews = new ArrayList<>();
@@ -302,6 +303,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                 SELECT
                     r.id AS reviewId,
                     r.accountID AS authorId,
+                    r.movieID,
                     a.nickname AS authorNickname,
                     r.createdAt, r.updatedAt,
                     r.rating, r.content AS reviewContent,
@@ -320,22 +322,25 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                 FROM reviews r
                 JOIN accounts a
                     ON r.accountID = a.id
-                LEFT JOIN likes
+                LEFT JOIN likes l
                     ON r.id = l.reviewID
                 LEFT JOIN reviews p
-                    ON r.reviewParentID = p.id
+                    ON r.parentReviewID = p.id
                 LEFT JOIN accounts pa
                     ON p.accountID = pa.id
-                WHERE r.account ID = ?
+                WHERE r.accountID = ?
                 GROUP BY
-                    r.id, r.accountID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content,
-                    p.idm p.accountID, pa.nickname, p.content
+                    r.id, r.accountID, r.movieID, a.nickname, r.createdAt, r.updatedAt, r.rating, r.content,
+                    p.id, p.accountID, pa.nickname, p.content
+                ORDER BY r.createdAt DESC
                 ;
                 """;
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
+            // first ? is for the user's own like, second ? is for posts the user wrote
             pstmt.setLong(1, accountID);
+            pstmt.setLong(2, accountID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
@@ -354,17 +359,21 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     int dislikes = rs.getInt("dislikeCount");
                     LikeType likeType = LikeType.fromString(rs.getString("accountLike"));
                     boolean hasComments = rs.getBoolean("hasComments");
-                    long parentReviewId = rs.getLong("parentReviewId");
-                    long parentAuthorId = rs.getLong("parentAuthorId");
-                    String parentAuthorName = rs.getString("parentAuthorName");
-                    String parentContent = rs.getString("parentContent");
 
-                    ReviewDetails reviewDetails = new ReviewDetails(reviewId, authorId, authorNickname, null,
+                    // replies have no movie, so movieID is null for them
+                    Long movieId = rs.getObject("movieID") == null ? null : rs.getLong("movieID");
+
+                    ReviewDetails reviewDetails = new ReviewDetails(reviewId, authorId, authorNickname, movieId,
                             createdAt, updatedAt, rating, reviewContent, likes, dislikes, likeType, hasComments);
-                    ParentReviewSummary parentReviewSummary = new ParentReviewSummary(
-                            parentReviewId, parentAuthorId, parentAuthorName, parentContent);
-                    ReviewWithParent result = new ReviewWithParent(reviewDetails, parentReviewSummary);
-                    reviews.add(result);
+
+                    // only replies have a parent, a review keeps this null
+                    ParentReviewSummary parentReviewSummary = null;
+                    if (rs.getObject("parentReviewId") != null) {
+                        parentReviewSummary = new ParentReviewSummary(rs.getLong("parentReviewId"),
+                                rs.getLong("parentAuthorId"), rs.getString("parentAuthorName"),
+                                rs.getString("parentContent"));
+                    }
+                    reviews.add(new ReviewWithParent(reviewDetails, parentReviewSummary));
                 }
             }
 
