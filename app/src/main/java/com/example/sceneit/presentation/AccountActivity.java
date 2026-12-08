@@ -60,7 +60,7 @@ public class AccountActivity extends AppCompatActivity {
 
         // opens the list of every review and reply this user wrote\
         View myPostsRow = findViewById(R.id.myPostsRow);
-        myPostsRow.setOnClickListener(v->startActivity(new Intent(this, MyPostsActivity.class)));
+        myPostsRow.setOnClickListener(v -> startActivity(new Intent(this, MyPostsActivity.class)));
     }
 
     // reloads every time the screen comes back to the front

@@ -38,9 +38,9 @@ public class ReviewService {
      * Constructs an ReviewService instance
      *
      * @param reviewPersistence ReviewPersistence interface dependency, must not be null.
-     * @param likePersistence LikePersistence interface dependency, must not be null.
-     * @param clock A clock providing access to the current instant, date and time using a time-zone, must not be null.
-     * @param sessionManager the session manager to provide info for current user, must not be null.
+     * @param likePersistence   LikePersistence interface dependency, must not be null.
+     * @param clock             A clock providing access to the current instant, date and time using a time-zone, must not be null.
+     * @param sessionManager    the session manager to provide info for current user, must not be null.
      * @see Clock
      */
     public ReviewService(ReviewPersistence reviewPersistence, LikePersistence likePersistence,
@@ -54,11 +54,12 @@ public class ReviewService {
 
     /**
      * Allows a user to create a review for a movie.
+     *
      * @param createReviewRequest dto that carries required information from ui layer, or frontend.
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
-     * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
+     * @throws com.example.sceneit.business.domain.ReviewValidationException   if input invalid
      */
-    public ReviewInfo createReview(CreateReviewRequest createReviewRequest){
+    public ReviewInfo createReview(CreateReviewRequest createReviewRequest) {
 
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
@@ -81,23 +82,24 @@ public class ReviewService {
 
     /**
      * Allows a user to modify one of their reviews.
+     *
      * @param updateReviewRequest dto that carries required information from ui layer, or frontend.
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
-     * @throws AuthorizationException if current user is not the author to the review
-     * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
+     * @throws AuthorizationException                                          if current user is not the author to the review
+     * @throws com.example.sceneit.business.domain.ReviewValidationException   if input invalid
      */
-    public ReviewInfo updateReview(UpdateReviewRequest updateReviewRequest){
+    public ReviewInfo updateReview(UpdateReviewRequest updateReviewRequest) {
 
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
 
         ReviewDetails review = reviewPersistence.getReviewByID(updateReviewRequest.getReviewId(), currentAccount.getId());
 
-        if(review == null){
+        if (review == null) {
             throw new ReviewNotFoundException("The specified review could not be found");
         }
 
-        if(currentAccount.getId() != review.getAccountId()){
+        if (currentAccount.getId() != review.getAccountId()) {
             throw new AuthorizationException("Current user does not have permission to modify this review");
         }
 
@@ -105,7 +107,7 @@ public class ReviewService {
         ReviewValidators.validateContent(updateReviewRequest.getContent());
 
         Instant updatedAt = clock.instant(); // get current instant
-        if(updatedAt.isBefore(review.getCreatedAt())){
+        if (updatedAt.isBefore(review.getCreatedAt())) {
             throw new InvalidReviewTimestampException("Review update time cannot be before its creation time");
         }
 
@@ -118,7 +120,7 @@ public class ReviewService {
         // therefore, we need an extra query to get all queries
         ReviewDetails result = reviewPersistence.getReviewByID(updateReviewRequest.getReviewId(), currentAccount.getId());
 
-        if(result == null){
+        if (result == null) {
             throw new ReviewNotFoundException("The updated review cannot be found");
         }
 
@@ -127,10 +129,11 @@ public class ReviewService {
 
     /**
      * Retrieves a list of reviews that belong to a single movie.
+     *
      * @param movieId the unique movie id representing what movie's reviews to retrieve
      * @return a list of reviews of a movie
      */
-    public List<ReviewInfo> getAllReviewsByMovieId(long movieId){
+    public List<ReviewInfo> getAllReviewsByMovieId(long movieId) {
 
         // get the current user's id
         // not using the required one since unlogged in user should also be able to view the reviews under a movie
@@ -144,22 +147,23 @@ public class ReviewService {
 
     /**
      * Deletes a specific review when the current logged in user is the author to the review.
-     * @throws ReviewNotFoundException when the specified review could not be found
-     * @throws com.example.sceneit.business.exceptions.AuthenticationException when not user is logged in
-     * @throws AuthorizationException when the current user is not the author
+     *
      * @param reviewId the id of the review to be deleted.
+     * @throws ReviewNotFoundException                                         when the specified review could not be found
+     * @throws com.example.sceneit.business.exceptions.AuthenticationException when not user is logged in
+     * @throws AuthorizationException                                          when the current user is not the author
      */
-    public void deleteReview(long reviewId){
+    public void deleteReview(long reviewId) {
 
         AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
 
         Long authorId = reviewPersistence.getAuthorIdByReviewId(reviewId);
 
-        if(authorId == null){
+        if (authorId == null) {
             throw new ReviewNotFoundException("The specified review could not be found");
         }
 
-        if(accountInfo.getId() != authorId){
+        if (accountInfo.getId() != authorId) {
             throw new AuthorizationException("Current user does not have permission to delete the review");
         }
 
@@ -168,15 +172,16 @@ public class ReviewService {
 
     /**
      * Allows user to interact with a review by like/dislike the review (including comments).<br/>
+     *
      * @param reviewId the review's id
      * @param likeType the type of the like (like/dislike), must not be null; if meant to delete interaction, call ReviewService::deleteLikeOrDislike()
      * @return a {@link ReviewInfo} instance that contains the updated version of the review
      */
-    public ReviewInfo likeOrDislikeReview(long reviewId, LikeType likeType){
+    public ReviewInfo likeOrDislikeReview(long reviewId, LikeType likeType) {
 
         AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
 
-        if(likeType == null){
+        if (likeType == null) {
             throw new InvalidReviewInteractionException("Unexpected review interaction type, must be either like or dislike, but is null");
         }
 
@@ -184,7 +189,7 @@ public class ReviewService {
 
         ReviewDetails updated = reviewPersistence.getReviewByID(reviewId, accountInfo.getId());
 
-        if(updated == null){
+        if (updated == null) {
             throw new ReviewNotFoundException("The updated review could not be found");
         }
 
@@ -193,10 +198,11 @@ public class ReviewService {
 
     /**
      * Deletes a like/dsilike interaction.
+     *
      * @param reviewId the id of the target review that we want to delete like/dislike interaction
      * @return a {@link ReviewInfo} instance that contains the updated version of the review
      */
-    public ReviewInfo deleteLikeOrDislike(long reviewId){
+    public ReviewInfo deleteLikeOrDislike(long reviewId) {
 
         AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
 
@@ -204,7 +210,7 @@ public class ReviewService {
 
         ReviewDetails updated = reviewPersistence.getReviewByID(reviewId, accountInfo.getId());
 
-        if(updated == null){
+        if (updated == null) {
             throw new ReviewNotFoundException("The updated review could not be found");
         }
 
@@ -213,9 +219,10 @@ public class ReviewService {
 
     /**
      * Retrieves all the comments under a specified review by review id
+     *
      * @param reviewId the id of the review which the user wants to check the comments
      */
-    public List<ReviewInfo> getAllCommentsUnderReviewById(long reviewId){
+    public List<ReviewInfo> getAllCommentsUnderReviewById(long reviewId) {
 
         // allow user to check the comments under a review even if the user not logged in
         // if the user didn't log in, then expected no review interactions (likes/dislikes status)
@@ -230,9 +237,10 @@ public class ReviewService {
 
     /**
      * Retrieves all reviews made by the current logged in user.
+     *
      * @return a list of reviews' information made by the current logged in user
      */
-    public List<ReviewInfoWithParent> getAllReviewsByAccountId(){
+    public List<ReviewInfoWithParent> getAllReviewsByAccountId() {
 
         // require current user to log in
         AccountInfo accountInfo = sessionManager.getRequiredCurrentAccount();
@@ -245,13 +253,14 @@ public class ReviewService {
     /**
      * Retrieves all reviews made by the current logged in user, most liked first.
      * Posts with the same number of likes keep their newest first order.
+     *
      * @return the user's reviews and replies sorted by likes
      */
-    public List<ReviewInfoWithParent>getAllReviewsByAccountIdMostLiked(){
+    public List<ReviewInfoWithParent> getAllReviewsByAccountIdMostLiked() {
         List<ReviewInfoWithParent> posts = new ArrayList<>(getAllReviewsByAccountId());
 
         // b before a puts the bigger like count first
-        posts.sort((a,b) -> Integer.compare(b.getReviewInfo().getLikes(), a.getReviewInfo().getLikes()));
+        posts.sort((a, b) -> Integer.compare(b.getReviewInfo().getLikes(), a.getReviewInfo().getLikes()));
         return posts;
 
     }
@@ -266,37 +275,38 @@ public class ReviewService {
      * Converts a certain type of list to another type of list.<br/>
      * This looks like a common util method for converting, but I don't think anywhere other than here needs this logic.<br/>
      * So I'm putting this here for now, if later other parts of code needs this logic then extract it into utils/<br/>
-     * @param parm the target list to be converted
+     *
+     * @param parm   the target list to be converted
      * @param mapper the mapping function
+     * @param <T>    the generics the target list should have
+     * @param <R>    the generics the returned list should have
      * @return The converted list
-     * @param <T> the generics the target list should have
-     * @param <R> the generics the returned list should have
      */
-    private <T, R> List<R> convertList(List<T> parm, Function<T, R> mapper){
+    private <T, R> List<R> convertList(List<T> parm, Function<T, R> mapper) {
         // could use parm.stream().map(mapper).toList(), but it gives me an error saying that it requires API 34
         // so to be on the safe side, I'm converting the data manually in a loop
         List<R> result = new ArrayList<>();
-        for (T p : parm){
+        for (T p : parm) {
             result.add(mapper.apply(p));
         }
         return result;
     }
 
-    private ReviewInfo convertReviewDetailsToReviewInfo(ReviewDetails review){
+    private ReviewInfo convertReviewDetailsToReviewInfo(ReviewDetails review) {
         return new ReviewInfo(review.getId(), review.getAccountId(), review.getAuthorNickname(), review.getMovieId(),
                 review.getCreatedAt(), review.getUpdatedAt(), review.getRating(), review.getContent(),
                 review.getLikes(), review.getDislikes(), review.getLikeType(), review.hasComments());
     }
 
-    private ParentReviewInfo convertParentReviewSummaryToParentReviewInfo(ParentReviewSummary review){
+    private ParentReviewInfo convertParentReviewSummaryToParentReviewInfo(ParentReviewSummary review) {
         // a review has no parent, and only a reply does.
-        if(review == null){
+        if (review == null) {
             return null;
         }
         return new ParentReviewInfo(review.getReviewId(), review.getAuthorId(), review.getAuthorNickname(), review.getContent());
     }
 
-    private ReviewInfoWithParent convertReviewWithParentTpReviewInfoWithParent(ReviewWithParent review){
+    private ReviewInfoWithParent convertReviewWithParentTpReviewInfoWithParent(ReviewWithParent review) {
         return new ReviewInfoWithParent(
                 convertReviewDetailsToReviewInfo(review.getReviewDetails()),
                 convertParentReviewSummaryToParentReviewInfo(review.getParentReviewSummary())
