@@ -32,12 +32,44 @@
         android:layout_marginTop="16dp"
         android:text="@string/log_out" />
 
-    <!-- opens every review and reply this user wrote-->
-    <Button
-        android:id="@+id/myPostsButton"
-        android:layout_width="wrap_content"
+    <!-- "your posts title" -->
+    <TextView
+        style="@style/RowTitle"
+        android:text="@string/your_posts" />
+
+    <!-- looks like a list row, tapping it opens every review and reply the user wrote -->
+    <LinearLayout
+        android:id="@+id/myPostsRow"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/my_posts"/>
+        android:layout_marginTop="8dp"
+        android:background="?android:attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/my_posts_row"
+            android:textSize="18sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:alpha="0.6"
+            android:text="›"
+            android:textSize="14sp" />
+
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:alpha="0.3"
+        android:background="@color/scene_blue" />
 
     <TextView
         style="@style/RowTitle"

@@ -2,6 +2,7 @@ package com.example.sceneit.presentation;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -21,7 +22,7 @@ import com.example.sceneit.business.services.lists.ListService;
 import java.util.ArrayList;
 import java.util.List;
 
-// Shows who is logged in and their lists, and lets them log out
+// Shows who is logged in , their posts, their lists, and lets them log out
 public class AccountActivity extends AppCompatActivity {
 
     private ListService listService;
@@ -33,7 +34,7 @@ public class AccountActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_account);
 
-        // account details are only for signed in users, so close the screen if nobody is logged in
+        // account details are only for signed-in users, so close the screen if nobody is logged in
         account = Services.getSessionManager().getCurrentAccount();
         if (account == null) {
             finish();
@@ -58,8 +59,8 @@ public class AccountActivity extends AppCompatActivity {
         createListButton.setOnClickListener(v -> createList());
 
         // opens the list of every review and reply this user wrote\
-        Button myPostsButton = findViewById(R.id.myPostsButton);
-        myPostsButton.setOnClickListener(v->startActivity(new Intent(this, MyPostsActivity.class)));
+        View myPostsRow = findViewById(R.id.myPostsRow);
+        myPostsRow.setOnClickListener(v->startActivity(new Intent(this, MyPostsActivity.class)));
     }
 
     // reloads every time the screen comes back to the front
