@@ -44,8 +44,8 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                 "createdAt TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW'))," +
                 "updatedAt TEXT, " +
                 "rating INTEGER, content TEXT, " +
-                "CHECK((parentReviewID IS NULL AND movieID IS NOT NULL AND rating IS NOT NULL), " +
-                "OR (parentReviewID IS NOT NULL AND movieID IS NULL AND rating IS NULL))" +
+                "CHECK((parentReviewID IS NULL AND movieID IS NOT NULL AND rating IS NOT NULL)" +
+                "OR (parentReviewID IS NOT NULL AND movieID IS NULL AND rating IS NULL)), " +
                 "FOREIGN KEY (accountID) REFERENCES accounts(id) ON DELETE CASCADE, " +
                 "FOREIGN KEY (parentReviewID) REFERENCES review(id) ON DELETE CASCADE);";
         // rating is set to 0 for a comment
@@ -216,7 +216,12 @@ public class ReviewPersistenceReal implements ReviewPersistence {
              PreparedStatement stmt = conn.prepareStatement(updateSQL)) {
 
             stmt.setObject(1, SQLITE_FORMATTER.format(review.getUpdatedAt()));
-            stmt.setInt(2, review.getRating());
+            if(review.getRating() != null) {
+                stmt.setInt(2, review.getRating());
+            }
+            else {
+                stmt.setNull(1, Types.INTEGER);
+            }
             stmt.setString(3, review.getContent());
             stmt.setLong(4, review.getId());
 

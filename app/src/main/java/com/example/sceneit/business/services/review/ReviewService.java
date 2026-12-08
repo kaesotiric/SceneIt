@@ -172,10 +172,7 @@ public class ReviewService {
             throw new AuthorizationException("Current user does not have permission to modify this comment");
         }
 
-        if(comment.getRating() != 0) {
-            throw new ReviewValidationException(ReviewValidationException.Field.RATING,
-                    "Comment's rating must be 0, but is " + comment.getRating());
-        }
+        // no need to check rating as it isn't used
         ReviewValidators.validateContent(updateRequest.getContent());
 
         Instant updatedAt = clock.instant(); // get current instant
@@ -184,7 +181,7 @@ public class ReviewService {
         }
 
         Review updated = new Review(updateRequest.getReviewId(), currentAccount.getId(), null, comment.getMovieId(),
-                comment.getCreatedAt(), updatedAt, 0, updateRequest.getContent());
+                comment.getCreatedAt(), updatedAt, null, updateRequest.getContent());
         reviewPersistence.updateReview(updated);
 
         // during development, now we need more information to construct ReviewInfo
