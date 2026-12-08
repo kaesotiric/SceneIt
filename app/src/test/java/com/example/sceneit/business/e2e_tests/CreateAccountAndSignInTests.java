@@ -17,7 +17,6 @@ import static org.junit.Assert.fail;
 import android.content.Context;
 
 import androidx.test.core.app.ActivityScenario;
-import androidx.test.espresso.NoMatchingViewException;
 import androidx.test.espresso.intent.Intents;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 

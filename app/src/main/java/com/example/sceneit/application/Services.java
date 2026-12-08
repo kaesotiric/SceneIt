@@ -12,6 +12,7 @@ import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.search.MovieSearchService;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
+import com.example.sceneit.persistence.interfaces.MoviePersistence;
 import com.example.sceneit.persistence.reals.AccountPersistenceReal;
 import com.example.sceneit.persistence.reals.MovieListPersistenceReal;
 import com.example.sceneit.persistence.reals.ReviewPersistenceReal;
@@ -110,11 +111,23 @@ public class Services {
         return movieSearchService;
     }
 
-    //A special method for testing (AND ONLY TESTING)
-    //Needed to inject a session manager for UI tests
-    //To ensure a user can be logged in
+    //Special method(s) for testing (AND ONLY TESTING)
+    //Needed to inject objects for UI tests
     @TestOnly
     public static void setSessionManager(SessionManager newManager){
         sessionManager = newManager;
+    }
+
+    @TestOnly
+    public static void setListService(ListService service){
+        listService = service;
+    }
+    @TestOnly
+    public static void setReviewService(ReviewService service){reviewService = service;}
+    @TestOnly
+    public static void setHomeDiscoveryService(HomeDiscoveryService discoveryService){homeDiscoveryService = discoveryService;}
+    @TestOnly
+    public static void setMovieService(MovieService service){
+        movieService = service;
     }
 }

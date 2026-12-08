@@ -1,5 +1,6 @@
 package com.example.sceneit.presentation;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.view.View;
@@ -19,7 +20,8 @@ import java.util.List;
 
 //runs the save buttons on the movie details screen for favourites, whishlist, watched, and add to a
 // custom list. Seperated this into its own class os MovieDetailsActivity doesn't grow too big.
-public class MovieDetailsLists {
+//Note: Needed to make this extend activity for testing. Hope this is okay
+public class MovieDetailsLists extends Activity {
     private final MovieDetailsActivity activity;
     private final long movieId;
     private final ListService listService;
