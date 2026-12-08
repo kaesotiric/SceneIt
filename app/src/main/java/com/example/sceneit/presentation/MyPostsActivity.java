@@ -1,5 +1,7 @@
 package com.example.sceneit.presentation;
 
+import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -11,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
+import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.business.services.movie.MovieService;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.ParentReviewInfo;
@@ -32,7 +35,7 @@ public class MyPostsActivity extends AppCompatActivity {
         // since posts belongs to an account, close the screen if the user is not logged in.
         if (Services.getSessionManager().getCurrentAccount() == null) {
             finish();
-
+            return;
         }
     }
 
@@ -98,9 +101,10 @@ public class MyPostsActivity extends AppCompatActivity {
         TextView noPostsText = findViewById(R.id.noPostsText);
         noPostsText.setVisibility(loaded.isEmpty() ? View.VISIBLE : View.GONE);
 
-        // taps getting wire up later
+        // rows are read only, the movie page is where reviews get edited or deleted
         RecyclerView myPostsView = findViewById(R.id.myPostsView);
         myPostsView.setAdapter(new TextRowAdapter(labels, details, null, null));
 
     }
+
 }

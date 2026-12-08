@@ -106,4 +106,10 @@
     <string name="review_heading">%1$s · %2$d★</string>
     <string name="reply_heading">Reply to %1$s</string>
     <string name="like_count">👍 %1$d</string>
+    <string name="row_arrow">›</string>
+    <string name="open_movie">Open movie</string>
+    <string name="edit_post">Edit</string>
+    <string name="delete_post">Delete</string>
+    <string name="delete_post_confirm">Delete this post? This can\'t be undone.</string>
+    <string name="post_action_error">Couldn\'t update your post.</string>
 </resources>
