@@ -51,7 +51,7 @@ public class ReviewDetails {
         return authorNickname;
     }
 
-    public long getMovieId() {
+    public Long getMovieId() {
         return movieId;
     }
 

@@ -6,11 +6,12 @@ import com.example.sceneit.business.domain.entities.Review;
 import com.example.sceneit.business.domain.validators.ReviewValidators;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.exceptions.AuthorizationException;
+import com.example.sceneit.business.services.review.dto.CreateCommentRequest;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.ParentReviewInfo;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
 import com.example.sceneit.business.services.review.dto.ReviewInfoWithParent;
-import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
+import com.example.sceneit.business.services.review.dto.UpdateRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.dto.ParentReviewSummary;
 import com.example.sceneit.persistence.dto.ReviewDetails;
@@ -80,18 +81,41 @@ public class ReviewService {
     }
 
     /**
-     * Allows a user to modify one of their reviews.
-     * @param updateReviewRequest dto that carries required information from ui layer, or frontend.
+     * Allows a user to create a comment for a review.
+     * @param createCommentRequest dto that carries required information from ui layer, or frontend.
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
-     * @throws AuthorizationException if current user is not the author to the review
      * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
-    public ReviewInfo updateReview(UpdateReviewRequest updateReviewRequest){
+    public void createComment(CreateCommentRequest createCommentRequest){
 
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
 
-        ReviewDetails review = reviewPersistence.getReviewByID(updateReviewRequest.getReviewId(), currentAccount.getId());
+        ReviewValidators.validateContent(createCommentRequest.getContent());
+
+        Instant createdAt = clock.instant(); // get current instant
+        Review review = new Review(null, currentAccount.getId(), createCommentRequest.getReviewId(),
+                null, createdAt, null, null,
+                createCommentRequest.getContent());
+        reviewPersistence.addReview(review);
+
+        // likes/dislikes 0 as comment was just created
+        // also, there shouldn't be any comments when comment was just created
+    }
+
+    /**
+     * Allows a user to modify one of their reviews.
+     * @param updateRequest dto that carries required information from ui layer, or frontend.
+     * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
+     * @throws AuthorizationException if current user is not the author to the review
+     * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
+     */
+    public ReviewInfo updateReview(UpdateRequest updateRequest){
+
+        // get current user logged in, require that there must be a user logged in
+        AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
+
+        ReviewDetails review = reviewPersistence.getReviewByID(updateRequest.getReviewId(), currentAccount.getId());
 
         if(review == null){
             throw new ReviewNotFoundException("The specified review could not be found");
@@ -101,28 +125,72 @@ public class ReviewService {
             throw new AuthorizationException("Current user does not have permission to modify this review");
         }
 
-        ReviewValidators.validateRating(updateReviewRequest.getRating());
-        ReviewValidators.validateContent(updateReviewRequest.getContent());
+        ReviewValidators.validateRating(updateRequest.getRating());
+        ReviewValidators.validateContent(updateRequest.getContent());
 
         Instant updatedAt = clock.instant(); // get current instant
         if(updatedAt.isBefore(review.getCreatedAt())){
             throw new InvalidReviewTimestampException("Review update time cannot be before its creation time");
         }
 
-        Review updated = new Review(updateReviewRequest.getReviewId(), currentAccount.getId(), null, review.getMovieId(),
-                review.getCreatedAt(), updatedAt, updateReviewRequest.getRating(), updateReviewRequest.getContent());
+        Review updated = new Review(updateRequest.getReviewId(), currentAccount.getId(), null, review.getMovieId(),
+                review.getCreatedAt(), updatedAt, updateRequest.getRating(), updateRequest.getContent());
         reviewPersistence.updateReview(updated);
 
         // during development, now we need more information to construct ReviewInfo
         // so now we couldn't just use the original immutable fields + updated data to construct ReviewInfo
         // therefore, we need an extra query to get all queries
-        ReviewDetails result = reviewPersistence.getReviewByID(updateReviewRequest.getReviewId(), currentAccount.getId());
+        ReviewDetails result = reviewPersistence.getReviewByID(updateRequest.getReviewId(), currentAccount.getId());
 
         if(result == null){
             throw new ReviewNotFoundException("The updated review cannot be found");
         }
 
         return convertReviewDetailsToReviewInfo(result);
+    }
+
+    /**
+     * Allows a user to modify one of their comments.
+     * @param updateRequest dto that carries required information from ui layer, or frontend.
+     * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
+     * @throws AuthorizationException if current user is not the author to the comment
+     * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
+     */
+    public void updateComment(UpdateRequest updateRequest){
+
+        // get current user logged in, require that there must be a user logged in
+        AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
+
+        ReviewDetails comment = reviewPersistence.getReviewByID(updateRequest.getReviewId(), currentAccount.getId());
+
+        if(comment == null){
+            throw new ReviewNotFoundException("The specified comment could not be found");
+        }
+
+        if(currentAccount.getId() != comment.getAccountId()){
+            throw new AuthorizationException("Current user does not have permission to modify this comment");
+        }
+
+        // no need to check rating as it isn't used
+        ReviewValidators.validateContent(updateRequest.getContent());
+
+        Instant updatedAt = clock.instant(); // get current instant
+        if(updatedAt.isBefore(comment.getCreatedAt())){
+            throw new InvalidReviewTimestampException("Review update time cannot be before its creation time");
+        }
+
+        Review updated = new Review(updateRequest.getReviewId(), currentAccount.getId(), null, comment.getMovieId(),
+                comment.getCreatedAt(), updatedAt, null, updateRequest.getContent());
+        reviewPersistence.updateReview(updated);
+
+        // during development, now we need more information to construct ReviewInfo
+        // so now we couldn't just use the original immutable fields + updated data to construct ReviewInfo
+        // therefore, we need an extra query to get all queries
+        ReviewDetails result = reviewPersistence.getReviewByID(updateRequest.getReviewId(), currentAccount.getId());
+
+        if(result == null){
+            throw new ReviewNotFoundException("The updated review cannot be found");
+        }
     }
 
     /**

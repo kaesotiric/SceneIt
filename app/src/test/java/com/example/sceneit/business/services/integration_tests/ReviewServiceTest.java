@@ -22,7 +22,7 @@ import com.example.sceneit.business.services.review.ReviewNotFoundException;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
-import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
+import com.example.sceneit.business.services.review.dto.UpdateRequest;
 import com.example.sceneit.business.session.SessionManager;
 import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.reals.AccountPersistenceReal;
@@ -49,7 +49,6 @@ public class ReviewServiceTest
     private final AccountInfo accountInfo = new AccountInfo(1L, "username", "nickname");
     private AccountPersistence accountPersistence;
     private ReviewPersistence reviewPersistence;
-    private LikePersistence likePersistence;
 
     @Before
     public void setUp()
@@ -57,7 +56,7 @@ public class ReviewServiceTest
         Context context = getApplicationContext();
         reviewPersistence = new ReviewPersistenceReal(context);
         accountPersistence = new AccountPersistenceReal(context);
-        likePersistence = new LikePersistenceReal(context);
+        LikePersistence likePersistence = new LikePersistenceReal(context);
         this.sessionManager = new SessionManager();
         this.clock = new MutableClock(Instant.parse("2007-12-03T10:15:30.00Z"), ZoneOffset.UTC);
         this.reviewService = new ReviewService(reviewPersistence, likePersistence, clock, sessionManager);
@@ -115,34 +114,34 @@ public class ReviewServiceTest
         reviewService.createReview(new CreateReviewRequest(1L, ReviewValidators.RATING_MAX-1, "content"));
         Instant createdAt = clock.instant();
         clock.setInstant(clock.instant().plusSeconds(1)); // change the clock to a later time
-        UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
+        UpdateRequest updateRequest =
+                new UpdateRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
 
-        ReviewInfo reviewInfo = reviewService.updateReview(updateReviewRequest);
+        ReviewInfo reviewInfo = reviewService.updateReview(updateRequest);
 
         // check for values returned
-        assertEquals(updateReviewRequest.getReviewId(), reviewInfo.getId());
+        assertEquals(updateRequest.getReviewId(), reviewInfo.getId());
         assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
         assertEquals(createdAt, reviewInfo.getCreatedAt());
         assertEquals(clock.instant(), reviewInfo.getUpdatedAt());
-        assertEquals(Integer.valueOf(updateReviewRequest.getRating()), reviewInfo.getRating());
-        assertEquals(updateReviewRequest.getContent(), reviewInfo.getContent());
+        assertEquals(Integer.valueOf(updateRequest.getRating()), reviewInfo.getRating());
+        assertEquals(updateRequest.getContent(), reviewInfo.getContent());
     }
 
     @Test
     public void updateReview_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
         sessionManager.endSession(); //Simulate the user logging out
-        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
+        UpdateRequest updateRequest = new UpdateRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
 
-        assertThrows(AuthenticationException.class, () -> reviewService.updateReview(updateReviewRequest));
+        assertThrows(AuthenticationException.class, () -> reviewService.updateReview(updateRequest));
     }
 
     @Test
     public void updateReview_shouldThrowReviewNotFoundException_whenReviewNotFound(){
-        UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
+        UpdateRequest updateRequest =
+                new UpdateRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
 
-        assertThrows(ReviewNotFoundException.class, () -> reviewService.updateReview(updateReviewRequest));
+        assertThrows(ReviewNotFoundException.class, () -> reviewService.updateReview(updateRequest));
     }
 
     @Test
@@ -156,12 +155,12 @@ public class ReviewServiceTest
         sessionManager.endSession();
         sessionManager.startSession(newAccount); //Start a new user, user 2
 
-        UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, ReviewValidators.RATING_MIN + 1, "content");
+        UpdateRequest updateRequest =
+                new UpdateRequest(1L, ReviewValidators.RATING_MIN + 1, "content");
 
         //User 2 should not be able to change user 1's review!
         assertThrows(AuthorizationException.class,
-                () -> reviewService.updateReview(updateReviewRequest));
+                () -> reviewService.updateReview(updateRequest));
     }
 
     @Test
@@ -170,11 +169,11 @@ public class ReviewServiceTest
         accountPersistence.insert(new Account(accountInfo.getId(), accountInfo.getUsername(), accountInfo.getNickname(), "password"));
         reviewService.createReview(new CreateReviewRequest(1L, ReviewValidators.RATING_MIN+1, "content"));
         clock.setInstant(clock.instant().plusSeconds(1));
-        UpdateReviewRequest updateReviewRequest =
-                new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX + 1, "content");
+        UpdateRequest updateRequest =
+                new UpdateRequest(1L, ReviewValidators.RATING_MAX + 1, "content");
 
         ReviewValidationException reviewValidationException = assertThrows(ReviewValidationException.class,
-                () -> reviewService.updateReview(updateReviewRequest));
+                () -> reviewService.updateReview(updateRequest));
 
         assertEquals(ReviewValidationException.Field.RATING, reviewValidationException.getField());
     }
@@ -185,10 +184,10 @@ public class ReviewServiceTest
         accountPersistence.insert(new Account(accountInfo.getId(), accountInfo.getUsername(), accountInfo.getNickname(), "password"));
         reviewService.createReview(new CreateReviewRequest(1L, ReviewValidators.RATING_MIN+1, "content"));
         clock.setInstant(clock.instant().plusSeconds(1));
-        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, ReviewValidators.RATING_MIN + 1, "");
+        UpdateRequest updateRequest = new UpdateRequest(1L, ReviewValidators.RATING_MIN + 1, "");
 
         ReviewValidationException reviewValidationException = assertThrows(ReviewValidationException.class,
-                () -> reviewService.updateReview(updateReviewRequest));
+                () -> reviewService.updateReview(updateRequest));
 
         assertEquals(ReviewValidationException.Field.CONTENT, reviewValidationException.getField());
     }
@@ -199,9 +198,9 @@ public class ReviewServiceTest
         accountPersistence.insert(new Account(accountInfo.getId(), accountInfo.getUsername(), accountInfo.getNickname(), "password"));
         reviewService.createReview(new CreateReviewRequest(1L, ReviewValidators.RATING_MAX-1, "content"));
         clock.setInstant(clock.instant().minusSeconds(1));
-        UpdateReviewRequest updateReviewRequest = new UpdateReviewRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
+        UpdateRequest updateRequest = new UpdateRequest(1L, ReviewValidators.RATING_MAX - 1, "content");
 
-        assertThrows(InvalidReviewTimestampException.class, () -> reviewService.updateReview(updateReviewRequest));
+        assertThrows(InvalidReviewTimestampException.class, () -> reviewService.updateReview(updateRequest));
     }
 
     @Test

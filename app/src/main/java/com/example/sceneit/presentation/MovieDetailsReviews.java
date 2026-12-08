@@ -3,6 +3,7 @@ package com.example.sceneit.presentation;
 import android.content.Intent;
 import android.view.View;
 import android.widget.Button;
+import android.widget.LinearLayout;
 
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
@@ -17,17 +18,13 @@ import java.util.Objects;
 public class MovieDetailsReviews {
     private final MovieDetailsActivity activity;
     private final long movieId;
-    private final long accountId;
     private final ReviewService reviewService;
-    private final ExpandableGridView reviewGrid;
     private final Button reviewButton;
 
-    public MovieDetailsReviews(MovieDetailsActivity activity, long movieId, long accountId) {
+    public MovieDetailsReviews(MovieDetailsActivity activity, long movieId) {
         this.activity = activity;
         this.movieId = movieId;
-        this.accountId = accountId;
         this.reviewService = Services.getReviewService(activity);
-        this.reviewGrid = activity.findViewById(R.id.reviewGrid);
         this.reviewButton = activity.findViewById(R.id.createReview);
     }
 
@@ -70,10 +67,16 @@ public class MovieDetailsReviews {
         }
 
         ReviewAdapter.OnReviewActionListener listener = new ReviewActionHandler(
-                activity, movieId, reviewService, this::loadReviews, activity
+                activity, movieId, reviewService, this::loadReviews
         );
-        ReviewAdapter adapter = new ReviewAdapter(activity, reviews, currentAccount, listener);
+        ReviewAdapter reviewAdapter = new ReviewAdapter(activity, reviews, currentAccount, listener, reviewService);
 
-        reviewGrid.setAdapter(adapter);
+        LinearLayout reviewsContainer = activity.findViewById(R.id.reviewsContainer);
+        reviewsContainer.removeAllViews();
+
+        for (int i = 0; i < reviewAdapter.getCount(); i++) {
+            View reviewView = reviewAdapter.getView(i, null, reviewsContainer);
+            reviewsContainer.addView(reviewView);
+        }
     }
 }
