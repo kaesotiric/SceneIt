@@ -1,6 +1,7 @@
 package com.example.sceneit.business.services.discovery;
 
 import com.example.sceneit.business.domain.entities.MoviePreview;
+import com.example.sceneit.business.domain.validators.ReviewValidators;
 import com.example.sceneit.business.dto.RecommendationCandidate;
 
 import java.util.ArrayList;
@@ -22,9 +23,9 @@ public class WeightedRecommendationStrategy implements RecommendationStrategy {
     private static final int FAV_MOVIE_WEIGHT = 4;
 
     // To calc review weights
-    private static final int MIN_RATING = 1;
-    private static final int MAX_RATING = 5;
-    private static final int NEUTRAL_RATING = 3;
+    private static final int MIN_RATING = ReviewValidators.RATING_MIN;
+    private static final int MAX_RATING = ReviewValidators.RATING_MAX;;
+    private static final int NEUTRAL_RATING = (MIN_RATING+MAX_RATING)/2;
     private static final int REVIEW_MULTIPLIER = 2;
 
     // Gets weight associated w/ questionnaire pref
