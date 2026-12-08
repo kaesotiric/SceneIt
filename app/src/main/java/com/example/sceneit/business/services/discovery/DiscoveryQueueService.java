@@ -92,7 +92,7 @@ public class DiscoveryQueueService {
             }
             return recommendations;
         } catch (MovieRetrievalException  e){
-            throw new DiscoveryQueueRetrievalException("Unable to generate personalized recommendations");
+            throw new DiscoveryQueueRetrievalException("Unable to generate personalized recommendations", e);
         }
     }
 

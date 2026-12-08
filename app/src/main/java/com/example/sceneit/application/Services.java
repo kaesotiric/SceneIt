@@ -119,7 +119,7 @@ public class Services {
         return movieSearchService;
     }
     // Questionnaire service
-    public static UserQuestionnaireService getQuestionnaireService(Context context) {
+    public static synchronized UserQuestionnaireService getQuestionnaireService(Context context) {
         if (questionnaireService == null) {
             questionnaireService = new UserQuestionnaireService(
                     new UserQuestionnairePersistenceReal(context.getApplicationContext())
@@ -129,7 +129,7 @@ public class Services {
     }
 
     // Discovery queue service
-    public static DiscoveryQueueService getDiscoveryQueueService(Context context) {
+    public static synchronized DiscoveryQueueService getDiscoveryQueueService(Context context) {
         if (discoveryQueueService == null) {
             discoveryQueueService = new DiscoveryQueueService(
                     getQuestionnaireService(context),
