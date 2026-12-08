@@ -22,7 +22,11 @@ import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
-
+import com.example.sceneit.business.services.questionnaire.UserQuestionnaireService;
+import com.example.sceneit.business.services.discovery.DiscoveryQueueService;
+import com.example.sceneit.business.services.discovery.WeightedRecommendationStrategy;
+import com.example.sceneit.persistence.reals.UserQuestionnairePersistenceReal;
+import com.example.sceneit.persistence.tmdbAPI.TmdbMovieRecommendationPersistence;
 import java.time.Clock;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
@@ -38,6 +42,8 @@ public class Services {
     private static MovieSearchService movieSearchService = null;
     private static ListService listService = null;
     private static LikePersistence likePersistence = null;
+    private static UserQuestionnaireService questionnaireService;
+    private static DiscoveryQueueService discoveryQueueService;
 
     // Creates the service the first time, then hands it to every screen the same one
     public static synchronized MovieService getMovieService() {
@@ -112,5 +118,27 @@ public class Services {
         }
         return movieSearchService;
     }
+    // Questionnaire service
+    public static UserQuestionnaireService getQuestionnaireService(Context context) {
+        if (questionnaireService == null) {
+            questionnaireService = new UserQuestionnaireService(
+                    new UserQuestionnairePersistenceReal(context.getApplicationContext())
+            );
+        }
+        return questionnaireService;
+    }
 
+    // Discovery queue service
+    public static DiscoveryQueueService getDiscoveryQueueService(Context context) {
+        if (discoveryQueueService == null) {
+            discoveryQueueService = new DiscoveryQueueService(
+                    getQuestionnaireService(context),
+                    getReviewService(context),
+                    getSessionManager(),
+                    new TmdbMovieRecommendationPersistence(createTmdbFetcher(), new TmdbMovieConverter()),
+                    new WeightedRecommendationStrategy()
+            );
+        }
+        return discoveryQueueService;
+    }
 }
