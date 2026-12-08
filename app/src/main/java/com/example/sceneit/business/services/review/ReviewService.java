@@ -1,6 +1,5 @@
 package com.example.sceneit.business.services.review;
 
-import com.example.sceneit.business.domain.ReviewValidationException;
 import com.example.sceneit.business.domain.entities.Like;
 import com.example.sceneit.business.domain.entities.LikeType;
 import com.example.sceneit.business.domain.entities.Review;
