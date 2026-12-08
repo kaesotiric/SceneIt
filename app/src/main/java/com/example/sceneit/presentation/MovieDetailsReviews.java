@@ -67,7 +67,7 @@ public class MovieDetailsReviews {
         }
 
         ReviewAdapter.OnReviewActionListener listener = new ReviewActionHandler(
-                activity, movieId, reviewService, this::loadReviews, activity
+                activity, movieId, reviewService, this::loadReviews
         );
         ReviewAdapter reviewAdapter = new ReviewAdapter(activity, reviews, currentAccount, listener, reviewService);
 

@@ -49,11 +49,12 @@
     <string name="hide_comment_button">Hide comments</string>
     <string name="comment_deleted">Comment deleted!</string>
     <string name="comment_delete_error">Something went wrong deleting the comment.</string>
+    <string name="like_load_error">Couldn\'t load likes. Check your connection.</string>
 
 
     <!-- sceneItMovie create review -->
     <string name="write_review_title">Write a Review</string>
-    <string name="write_comment">Write a comment</string>>
+    <string name="write_comment">Write a comment</string>
     <string name="rating_label">Your Rating</string>
     <string name="review_content_hint">Share your thoughts about the movie…</string>
     <string name="comment_content_hint">Share a comment…</string>

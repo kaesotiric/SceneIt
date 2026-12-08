@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.example.sceneit.R;
 import com.example.sceneit.business.services.review.ReviewService;
@@ -15,14 +16,12 @@ public class CommentActionHandler implements ReviewAdapter.OnReviewActionListene
     private final long parentId;
     private final ReviewService reviewService;
     private final Runnable onCommentDeletedCallback;
-    private final MovieDetailsActivity movieDetailsActivity; //used for loading in messages in delete
 
-    public CommentActionHandler(Context context, long parentId, ReviewService reviewService, Runnable onCommentDeletedCallback, MovieDetailsActivity movieDetailsActivity) {
+    public CommentActionHandler(Context context, long parentId, ReviewService reviewService, Runnable onCommentDeletedCallback) {
         this.context = context;
         this.parentId = parentId;
         this.reviewService = reviewService;
         this.onCommentDeletedCallback = onCommentDeletedCallback;
-        this.movieDetailsActivity = movieDetailsActivity;
     }
 
     @Override
@@ -35,14 +34,12 @@ public class CommentActionHandler implements ReviewAdapter.OnReviewActionListene
 
     @Override
     public void onDeleteReview(ReviewInfo review) {
-        TextView commentDeleted = movieDetailsActivity.findViewById(R.id.commentDeleted);
-        TextView commentDeletedError = movieDetailsActivity.findViewById(R.id.commentDeleteError);
         try {
             reviewService.deleteReview(review.getId());
             onCommentDeletedCallback.run();
-            commentDeleted.setVisibility(View.VISIBLE);
+            Toast.makeText(this.context, R.string.comment_deleted, Toast.LENGTH_LONG).show();
         } catch (Exception e) {
-            commentDeletedError.setVisibility(View.VISIBLE);
+            Toast.makeText(this.context, R.string.comment_delete_error, Toast.LENGTH_LONG).show();
         }
     }
 }

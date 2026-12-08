@@ -77,7 +77,7 @@ public class CreateCommentActivity extends AppCompatActivity {
                             0,
                             content
                     );
-                    reviewService.updateReview(updateRequest);
+                    reviewService.updateComment(updateRequest);
                 } else {
                     CreateCommentRequest createRequest = new CreateCommentRequest(
                             parentId,

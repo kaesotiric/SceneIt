@@ -10,6 +10,7 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.RatingBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
@@ -18,6 +19,7 @@ import com.example.sceneit.business.domain.entities.LikeType;
 import com.example.sceneit.business.dto.AccountInfo;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
+import com.example.sceneit.persistence.PersistenceException;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -159,28 +161,32 @@ public class ReviewAdapter extends ArrayAdapter<ReviewInfo> {
     }
 
     private void showLikes(ReviewInfo review, ImageButton btnLike, TextView likeNumber, ImageButton btnDislike, TextView dislikeNumber) {
-        likeNumber.setText(String.valueOf(review.getLikes()));
-        dislikeNumber.setText(String.valueOf(review.getDislikes()));
+        try {
+            likeNumber.setText(String.valueOf(review.getLikes()));
+            dislikeNumber.setText(String.valueOf(review.getDislikes()));
 
-        LikeType currentType = review.getLikeType();
-        btnLike.setImageResource(currentType == LikeType.LIKE ? R.drawable.ic_thumb_up : R.drawable.ic_thumb_up_off);
-        btnDislike.setImageResource(currentType == LikeType.DISLIKE ? R.drawable.ic_thumb_down : R.drawable.ic_thumb_down_off);
+            LikeType currentType = review.getLikeType();
+            btnLike.setImageResource(currentType == LikeType.LIKE ? R.drawable.ic_thumb_up : R.drawable.ic_thumb_up_off);
+            btnDislike.setImageResource(currentType == LikeType.DISLIKE ? R.drawable.ic_thumb_down : R.drawable.ic_thumb_down_off);
 
-        btnLike.setOnClickListener(v -> {
-            ReviewInfo updated = (currentType == LikeType.LIKE)
-                    ? reviewService.deleteLikeOrDislike(review.getId())
-                    : reviewService.likeOrDislikeReview(review.getId(), LikeType.LIKE);
-            replaceReviewInAdapter(review, updated);
-            showLikes(updated, btnLike, likeNumber, btnDislike, dislikeNumber);
-        });
+            btnLike.setOnClickListener(v -> {
+                ReviewInfo updated = (currentType == LikeType.LIKE)
+                        ? reviewService.deleteLikeOrDislike(review.getId())
+                        : reviewService.likeOrDislikeReview(review.getId(), LikeType.LIKE);
+                replaceReviewInAdapter(review, updated);
+                showLikes(updated, btnLike, likeNumber, btnDislike, dislikeNumber);
+            });
 
-        btnDislike.setOnClickListener(v -> {
-            ReviewInfo updated = (currentType == LikeType.DISLIKE)
-                    ? reviewService.deleteLikeOrDislike(review.getId())
-                    : reviewService.likeOrDislikeReview(review.getId(), LikeType.DISLIKE);
-            replaceReviewInAdapter(review, updated);
-            showLikes(updated, btnLike, likeNumber, btnDislike, dislikeNumber);
-        });
+            btnDislike.setOnClickListener(v -> {
+                ReviewInfo updated = (currentType == LikeType.DISLIKE)
+                        ? reviewService.deleteLikeOrDislike(review.getId())
+                        : reviewService.likeOrDislikeReview(review.getId(), LikeType.DISLIKE);
+                replaceReviewInAdapter(review, updated);
+                showLikes(updated, btnLike, likeNumber, btnDislike, dislikeNumber);
+            });
+        } catch (PersistenceException e) {
+            Toast.makeText(this.getContext(), R.string.like_load_error, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void replaceReviewInAdapter(ReviewInfo oldReview, ReviewInfo updatedReview) {
@@ -204,8 +210,7 @@ public class ReviewAdapter extends ArrayAdapter<ReviewInfo> {
                 activity,
                 review.getId(),
                 reviewService,
-                () -> loadCommentsIntoContainer(review, commentContainer),
-                activity
+                () -> loadCommentsIntoContainer(review, commentContainer)
         );
 
         ReviewAdapter commentAdapter = new ReviewAdapter(

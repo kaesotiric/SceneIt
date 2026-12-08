@@ -44,9 +44,10 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                 "createdAt TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW'))," +
                 "updatedAt TEXT, " +
                 "rating INTEGER, content TEXT, " +
-                "CHECK((parentReviewID IS NULL AND movieID IS NOT NULL AND rating IS NOT NULL) " +
+                "CHECK((parentReviewID IS NULL AND movieID IS NOT NULL AND rating IS NOT NULL), " +
                 "OR (parentReviewID IS NOT NULL AND movieID IS NULL AND rating IS NULL))" +
-                "FOREIGN KEY (accountID) REFERENCES accounts(id) ON DELETE CASCADE); ";
+                "FOREIGN KEY (accountID) REFERENCES accounts(id) ON DELETE CASCADE, " +
+                "FOREIGN KEY (parentReviewID) REFERENCES review(id) ON DELETE CASCADE);";
         // rating is set to 0 for a comment
         try (Connection conn = DriverManager.getConnection(DB_URL);
              Statement stmt = conn.createStatement()) {
