@@ -343,6 +343,10 @@ public class ReviewService {
     }
 
     private ParentReviewInfo convertParentReviewSummaryToParentReviewInfo(ParentReviewSummary review){
+        // a review has no parent, and only a reply does.
+        if(review == null){
+            return null;
+        }
         return new ParentReviewInfo(review.getReviewId(), review.getAuthorId(), review.getAuthorNickname(), review.getContent());
     }
 

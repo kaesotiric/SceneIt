@@ -546,6 +546,21 @@ public class ReviewServiceTest {
     }
 
     @Test
+    public void getAllReviewsByAccountId_shouldReturnNullParent_whenPostIsAReview(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        ReviewDetails review = new ReviewDetails(4L, 1L, "author", 2L,
+                clock.instant(), null, ReviewValidators.RATING_MAX, "great movie",
+                0, 0, null, false);
+        when(reviewPersistence.getReviewsByAccountID(anyLong()))
+                .thenReturn(List.of(new ReviewWithParent(review, null)));
+
+        List<ReviewInfoWithParent> result = reviewService.getAllReviewsByAccountId();
+
+        // a normal review has no parent, so the screen can tell it apart from a reply
+        assertNull(result.get(0).getParentReviewInfo());
+    }
+
+    @Test
     public void getAllReviewsByAccountId_shouldRetrieveEmptyList_whenNoDataFound(){
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getReviewsByAccountID(anyLong())).thenReturn(List.of());
