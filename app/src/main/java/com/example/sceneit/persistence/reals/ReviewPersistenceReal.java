@@ -44,9 +44,10 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                 "createdAt TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%d %H:%M:%f', 'NOW'))," +
                 "updatedAt TEXT, " +
                 "rating INTEGER, content TEXT, " +
-                "CHECK((parentReviewID IS NULL AND movieID IS NOT NULL AND rating IS NOT NULL) " +
-                "OR (parentReviewID IS NOT NULL AND movieID IS NULL AND rating IS NULL))" +
-                "FOREIGN KEY (accountID) REFERENCES accounts(id) ON DELETE CASCADE); ";
+                "CHECK((parentReviewID IS NULL AND movieID IS NOT NULL AND rating IS NOT NULL)" +
+                "OR (parentReviewID IS NOT NULL AND movieID IS NULL AND rating IS NULL)), " +
+                "FOREIGN KEY (accountID) REFERENCES accounts(id) ON DELETE CASCADE, " +
+                "FOREIGN KEY (parentReviewID) REFERENCES review(id) ON DELETE CASCADE);";
         // rating is set to 0 for a comment
         try (Connection conn = DriverManager.getConnection(DB_URL);
              Statement stmt = conn.createStatement()) {
@@ -99,6 +100,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                 }
             }
 
+
         } catch (SQLException e) {
             throw new PersistenceException("Failed to insert review: " + e.getMessage());
         }
@@ -122,7 +124,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountId);
+            pstmt.setLong(1, accountId != null ? accountId : -1L);
             pstmt.setLong(2, movieId);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -172,7 +174,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountId);
+            pstmt.setLong(1, accountId != null ? accountId : -1L);
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -194,6 +196,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
                     ReviewDetails reviewDetails = new ReviewDetails(id, accountID, nickname, null,
                             createdAt, updatedAt, rating, content, likes, dislikes, likeType, hasComments);
                     reviews.add(reviewDetails);
+
                 }
             }
 
@@ -213,7 +216,12 @@ public class ReviewPersistenceReal implements ReviewPersistence {
              PreparedStatement stmt = conn.prepareStatement(updateSQL)) {
 
             stmt.setObject(1, SQLITE_FORMATTER.format(review.getUpdatedAt()));
-            stmt.setInt(2, review.getRating());
+            if(review.getRating() != null) {
+                stmt.setInt(2, review.getRating());
+            }
+            else {
+                stmt.setNull(1, Types.INTEGER);
+            }
             stmt.setString(3, review.getContent());
             stmt.setLong(4, review.getId());
 
@@ -261,7 +269,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
     }
 
     @Override
-    public ReviewLike getLikesByReviewID(Long reviewID, Long accountID) {
+    public ReviewLike getLikesByReviewID(Long reviewID, Long accountId) {
         ReviewLike reviewLike = null;
 
         String selectSQL =
@@ -275,7 +283,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountID);
+            pstmt.setLong(1, accountId != null ? accountId : -1L);
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -403,7 +411,7 @@ public class ReviewPersistenceReal implements ReviewPersistence {
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(selectSQL)) {
-            pstmt.setLong(1, accountID);
+            pstmt.setLong(1, accountID != null ? accountID : -1L);
             pstmt.setLong(2, reviewID);
 
             try (ResultSet rs = pstmt.executeQuery()) {

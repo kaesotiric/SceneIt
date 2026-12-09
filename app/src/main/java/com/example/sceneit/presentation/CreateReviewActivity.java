@@ -18,20 +18,16 @@ import com.example.sceneit.business.exceptions.AuthorizationException;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
-import com.example.sceneit.business.services.review.dto.UpdateReviewRequest;
+import com.example.sceneit.business.services.review.dto.UpdateRequest;
 
-import java.time.Instant;
 import java.util.List;
 
 public class CreateReviewActivity extends AppCompatActivity {
     public static final String EXTRA_MOVIE_ID = "movieId";
-    public static final String EXTRA_ACCOUNT_ID = "accountId";
     public static final String EXTRA_REVIEW_ID = "reviewId";
 
     private long movieId;
-    private long accountId;
     private long reviewId;
-    private Instant originalCreatedAt;
     private ReviewService reviewService;
 
     @Override
@@ -40,7 +36,6 @@ public class CreateReviewActivity extends AppCompatActivity {
         setContentView(R.layout.activity_create_review);
 
         movieId = getIntent().getLongExtra(EXTRA_MOVIE_ID, -1);
-        accountId = getIntent().getLongExtra(EXTRA_ACCOUNT_ID, -1);
         reviewId = getIntent().getLongExtra(EXTRA_REVIEW_ID, -1);
 
         if (movieId == -1) {
@@ -50,10 +45,15 @@ public class CreateReviewActivity extends AppCompatActivity {
 
         reviewService = Services.getReviewService(this);
 
-        // Bind views matching your XML IDs
+        TextView writeReview = findViewById(R.id.writeReview);
+        TextView ratingText = findViewById(R.id.ratingText);
         RatingBar ratingBar = findViewById(R.id.ratingBar);
         EditText etReviewContent = findViewById(R.id.etReviewContent);
         Button btnSubmitReview = findViewById(R.id.btnSubmitReview);
+        writeReview.setText(R.string.write_review_title);
+        ratingText.setVisibility(View.VISIBLE);
+        etReviewContent.setHint(R.string.review_content_hint);
+        btnSubmitReview.setText(R.string.submit_review); // Changes text to post comment
 
         // Pre-populate fields if editing an existing review
         boolean isEditMode = reviewId != -1;
@@ -69,7 +69,7 @@ public class CreateReviewActivity extends AppCompatActivity {
 
             try {
                 if (isEditMode) {
-                    UpdateReviewRequest updateRequest = new UpdateReviewRequest(
+                    UpdateRequest updateRequest = new UpdateRequest(
                             reviewId,
                             rating,
                             content
@@ -109,7 +109,6 @@ public class CreateReviewActivity extends AppCompatActivity {
             if (review.getId() == reviewId) {
                 ratingBar.setRating(review.getRating());
                 etReviewContent.setText(review.getContent());
-                originalCreatedAt = review.getCreatedAt();
                 break;
             }
         }

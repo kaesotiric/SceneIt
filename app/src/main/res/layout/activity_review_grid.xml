@@ -13,14 +13,11 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
-    <com.example.sceneit.presentation.ExpandableGridView
-        android:id="@+id/reviewGrid"
+    <LinearLayout
+        android:id="@+id/reviewsContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:focusable="false"
-        android:numColumns="1"
-        android:verticalSpacing="12dp" />
+        android:orientation="vertical" />
 
     <Button
         android:id="@+id/createReview"
@@ -28,20 +25,5 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:text="@string/review_button" />
-
-    <TextView
-        android:id="@+id/reviewDeleted"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/review_deleted"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/reviewDeleteError"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/review_delete_error"
-        android:textColor="#B80000"
-        android:visibility="gone" />
 
 </LinearLayout>

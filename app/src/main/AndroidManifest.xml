@@ -56,6 +56,9 @@
             android:name=".presentation.MyPostsActivity"
             android:exported="false" />
 
+        <activity android:name=".presentation.CreateCommentActivity"
+            android:exported="false"/>
+
     </application>
 
 </manifest>
