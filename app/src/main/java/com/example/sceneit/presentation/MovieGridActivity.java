@@ -18,12 +18,7 @@ import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.services.discovery.DiscoveryQueueService;
 import com.example.sceneit.business.services.movie.HomeDiscoveryService;
 import com.example.sceneit.business.dto.AccountInfo;
-import com.example.sceneit.business.services.questionnaire.QuestionnaireAlrdyExistException;
 import com.example.sceneit.business.services.questionnaire.QuestionnaireNotFoundException;
-import com.example.sceneit.persistence.FillDefaultContent;
-import com.example.sceneit.persistence.interfaces.AccountPersistence;
-import com.example.sceneit.persistence.interfaces.MovieListPersistence;
-import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.util.List;
 
@@ -41,10 +36,6 @@ public class MovieGridActivity extends AppCompatActivity {
         // edit preferences lets the user retake the questionnaire, based on that, for you row follows the new answers.
         Button editPreferencesButton = findViewById(R.id.changeTasteButton);
         editPreferencesButton.setOnClickListener(v-> startActivity(new Intent(this, QuestionnaireActivity.class)));
-
-        AccountPersistence accountPersistence = Services.getAccountService(this).getAccountPersistence();
-        MovieListPersistence movieListPersistence = Services.getListService(this).getMovieListPersistence();
-        ReviewPersistence reviewPersistence = Services.getReviewService(this).getReviewPersistence();
         Services.fillPersistence(this);
     }
 
