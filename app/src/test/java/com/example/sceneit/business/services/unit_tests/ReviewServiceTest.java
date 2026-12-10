@@ -12,6 +12,7 @@ import com.example.sceneit.business.services.review.InvalidReviewInteractionExce
 import com.example.sceneit.business.services.review.InvalidReviewTimestampException;
 import com.example.sceneit.business.services.review.ReviewNotFoundException;
 import com.example.sceneit.business.services.review.ReviewService;
+import com.example.sceneit.business.services.review.dto.CreateCommentRequest;
 import com.example.sceneit.business.services.review.dto.CreateReviewRequest;
 import com.example.sceneit.business.services.review.dto.ParentReviewInfo;
 import com.example.sceneit.business.services.review.dto.ReviewInfo;
@@ -115,6 +116,56 @@ public class ReviewServiceTest {
 
         ReviewValidationException reviewValidationException = assertThrows(ReviewValidationException.class,
                 () -> reviewService.createReview(createReviewRequest));
+
+        assertEquals(ReviewValidationException.Field.CONTENT, reviewValidationException.getField());
+    }
+
+    @Test
+    public void createComment_shouldSuccessAndPassCorrectValues_whenInputValid(){
+        CreateCommentRequest createCommentRequest = new CreateCommentRequest(1L, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.addReview(any(Review.class))).thenReturn(1L);
+
+        ReviewInfo reviewInfo = reviewService.createComment(createCommentRequest);
+
+        // check for values passed to persistence
+        ArgumentCaptor<Review> captor = ArgumentCaptor.forClass(Review.class);
+        verify(reviewPersistence).addReview(captor.capture());
+        Review passed = captor.getValue();
+        assertEquals(accountInfo.getId(), passed.getAccountId());
+        assertEquals(Long.valueOf(createCommentRequest.getReviewId()), passed.getParentReviewId());
+        assertEquals(clock.instant(), passed.getCreatedAt());
+        assertNull(passed.getUpdatedAt());
+        assertEquals(createCommentRequest.getContent(), passed.getContent());
+        // check for values returned
+        assertTrue(reviewInfo.getId() > 0);
+        assertEquals(accountInfo.getId(), reviewInfo.getAccountId());
+        assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
+        assertEquals(clock.instant(), reviewInfo.getCreatedAt());
+        assertNull(reviewInfo.getUpdatedAt());
+        assertEquals(createCommentRequest.getContent(), reviewInfo.getContent());
+        assertEquals(0, reviewInfo.getLikes());
+        assertEquals(0, reviewInfo.getDislikes());
+        assertNull(reviewInfo.getLikeType());
+        assertFalse(reviewInfo.hasComments());
+    }
+
+    @Test
+    public void createComment_shouldThrowAuthenticationException_whenNoUserLoggedIn(){
+        CreateCommentRequest createCommentRequest = new CreateCommentRequest(1L, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+
+        assertThrows(AuthenticationException.class,
+                () -> reviewService.createComment(createCommentRequest));
+    }
+
+    @Test
+    public void createComment_shouldThrowReviewValidationException_whenContentInvalid(){
+        CreateCommentRequest createCommentRequest = new CreateCommentRequest(1L, null);
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+
+        ReviewValidationException reviewValidationException = assertThrows(ReviewValidationException.class,
+                () -> reviewService.createComment(createCommentRequest));
 
         assertEquals(ReviewValidationException.Field.CONTENT, reviewValidationException.getField());
     }
@@ -249,6 +300,119 @@ public class ReviewServiceTest {
         when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result);
 
         assertThrows(InvalidReviewTimestampException.class, () -> reviewService.updateReview(updateRequest));
+    }
+
+    @Test
+    public void updateComment_shouldSuccessAndPassCorrectValues_whenInputValid(){
+        Instant createdAt = clock.instant().minusSeconds(1);
+        UpdateRequest updateRequest =
+                new UpdateRequest(1L, 0, "content");
+        ReviewDetails updated = new ReviewDetails(updateRequest.getReviewId(),
+                accountInfo.getId(), accountInfo.getNickname(), null,
+                createdAt, clock.instant(),
+                updateRequest.getRating(), updateRequest.getContent(),
+                10, 5, null, true);
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(accountInfo.getId());
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(updated);
+
+        ReviewInfo reviewInfo = reviewService.updateComment(updateRequest);
+
+        // check for values passed to persistence
+        ArgumentCaptor<Review> captor = ArgumentCaptor.forClass(Review.class);
+        verify(reviewPersistence).updateReview(captor.capture());
+        Review passed = captor.getValue();
+        assertEquals(updateRequest.getReviewId(), passed.getId());
+        assertEquals(clock.instant(), passed.getUpdatedAt());
+        assertEquals(updateRequest.getContent(), passed.getContent());
+        // check for values returned
+        assertEquals(updateRequest.getReviewId(), reviewInfo.getId());
+        assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
+        assertEquals(createdAt, reviewInfo.getCreatedAt());
+        assertEquals(clock.instant(), reviewInfo.getUpdatedAt());
+        assertEquals(Integer.valueOf(updateRequest.getRating()), reviewInfo.getRating());
+        assertEquals(updateRequest.getContent(), reviewInfo.getContent());
+        assertEquals(updated.getLikes(), reviewInfo.getLikes());
+        assertEquals(updated.getDislikes(), reviewInfo.getDislikes());
+        assertEquals(updated.getLikeType(), reviewInfo.getLikeType());
+        assertEquals(updated.hasComments(), reviewInfo.hasComments());
+    }
+
+    @Test
+    public void updateComment_shouldThrowAuthenticationException_whenUserNotLoggedIn(){
+        UpdateRequest updateRequest = new UpdateRequest(1L, 0, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenThrow(AuthenticationException.class);
+
+        assertThrows(AuthenticationException.class, () -> reviewService.updateComment(updateRequest));
+    }
+
+    @Test
+    public void updateComment_shouldThrowReviewNotFoundException_whenCommentNotFound_beforeUpdate(){
+        UpdateRequest updateRequest =
+                new UpdateRequest(1L, 0, "content");
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(null);
+
+        assertThrows(ReviewNotFoundException.class, () -> reviewService.updateComment(updateRequest));
+    }
+
+    @Test
+    public void updateComment_shouldThrowReviewNotFoundException_whenCommentNotFound_afterUpdate(){
+        UpdateRequest updateRequest =
+                new UpdateRequest(1L, 0, "bad movie");
+        ReviewDetails result = new ReviewDetails(updateRequest.getReviewId(),
+                accountInfo.getId(), accountInfo.getNickname(), 1L,
+                clock.instant().minusSeconds(1), clock.instant(), updateRequest.getRating(), updateRequest.getContent(),
+                10, 5, null, true);
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getAuthorIdByReviewId(anyLong())).thenReturn(1L);
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result).thenReturn(null);
+
+        assertThrows(ReviewNotFoundException.class, () -> reviewService.updateComment(updateRequest));
+    }
+
+    @Test
+    public void updateComment_shouldThrowAuthorizationException_whenCurrentUserIsNotTheAuthor(){
+        UpdateRequest updateRequest =
+                new UpdateRequest(1L, 0, "content");
+        ReviewDetails result = new ReviewDetails(updateRequest.getReviewId(),
+                accountInfo.getId() + 1, accountInfo.getNickname(), 1L,
+                clock.instant(), clock.instant(), updateRequest.getRating(), updateRequest.getContent(),
+                10, 5, null, true);
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result);
+
+        assertThrows(AuthorizationException.class,
+                () -> reviewService.updateComment(updateRequest));
+    }
+
+    @Test
+    public void updateComment_shouldThrowReviewValidationException_whenContentInvalid(){
+        UpdateRequest updateRequest = new UpdateRequest(1L, 0, "");
+        ReviewDetails result = new ReviewDetails(updateRequest.getReviewId(),
+                accountInfo.getId(), accountInfo.getNickname(), 1L,
+                clock.instant(), clock.instant(), updateRequest.getRating(), updateRequest.getContent(),
+                10, 5, null, true);
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result);
+
+        ReviewValidationException reviewValidationException = assertThrows(ReviewValidationException.class,
+                () -> reviewService.updateComment(updateRequest));
+
+        assertEquals(ReviewValidationException.Field.CONTENT, reviewValidationException.getField());
+    }
+
+    @Test
+    public void updateComment_shouldThrowInvalidReviewTimestampException_whenCreationTimeIsLaterThanNow(){
+        UpdateRequest updateRequest = new UpdateRequest(1L, 0, "content");
+        ReviewDetails result = new ReviewDetails(updateRequest.getReviewId(),
+                accountInfo.getId(), accountInfo.getNickname(), 1L,
+                clock.instant().plusSeconds(1), clock.instant(), updateRequest.getRating(), updateRequest.getContent(),
+                10, 5, null, true);
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        when(reviewPersistence.getReviewByID(anyLong(), anyLong())).thenReturn(result);
+
+        assertThrows(InvalidReviewTimestampException.class, () -> reviewService.updateComment(updateRequest));
     }
 
     @Test
