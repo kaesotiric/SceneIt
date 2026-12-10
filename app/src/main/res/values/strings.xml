@@ -125,4 +125,13 @@
     <string name="sort_newest">Newest</string>
     <string name="sort_most_liked">Most liked</string>
 
+    <!-- Movie taste questionnaire -->
+    <string name="your_taste">Your taste</string>
+    <string name="taste_hint">Pick at least 2 genres you like, and any you don\'t. We\'ll use them to recommend movies for you.</string>
+    <string name="genres_liked">Genres you like</string>
+    <string name="genres_disliked">Genres you don\'t like</string>
+    <string name="save_taste">Save</string>
+    <string name="taste_need_two">Pick at least 2 genres you like</string>
+    <string name="taste_saved">Saved your preferences</string>
+    <string name="taste_save_error">Couldn\'t save your preferences.</string>
 </resources>

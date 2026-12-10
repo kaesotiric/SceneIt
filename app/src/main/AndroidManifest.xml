@@ -56,8 +56,13 @@
             android:name=".presentation.MyPostsActivity"
             android:exported="false" />
 
-        <activity android:name=".presentation.CreateCommentActivity"
+        <activity
+            android:name=".presentation.CreateCommentActivity"
             android:exported="false"/>
+
+        <activity
+            android:name=".presentation.QuestionnaireActivity"
+            android:exported="false" />
 
     </application>
 

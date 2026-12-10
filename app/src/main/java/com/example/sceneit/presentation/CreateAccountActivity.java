@@ -1,6 +1,5 @@
 package com.example.sceneit.presentation;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -45,7 +44,8 @@ public class CreateAccountActivity extends AppCompatActivity {
                 Services.getAccountService(getApplicationContext()).createAccount(
                         new CreateAccountRequest(username, nickname, password));
 
-                //goes back to signInActivity which goes back to the screen the user was on
+                // a new account answers the questionnaire first, then lands on the screen the user was on
+                QuestionnaireActivity.openIfNotAnswered(this);
                 finish();
 
             }catch (AccountValidationException e){
