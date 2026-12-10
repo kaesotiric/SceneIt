@@ -49,8 +49,9 @@ public class QuestionnaireActivity extends AppCompatActivity {
         accountId = Services.getSessionManager().getCurrentAccount().getId();
         questionnaireService = Services.getQuestionnaireService(this);
 
-        genres.addAll(Services.getQuestionnaireService(this).getAvailableGenres());
+        genres.addAll(questionnaireService.getAvailableGenres());
         addGenreBoxes();
+        tickSavedAnswers();
 
         Button saveButton = findViewById(R.id.saveTasteButton);
         saveButton.setOnClickListener(v -> save());
@@ -125,6 +126,19 @@ public class QuestionnaireActivity extends AppCompatActivity {
             finish();
         } catch (RuntimeException e) {
             Toast.makeText(this, R.string.taste_save_error, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // when editing preferences, tick the answers saved last time so the user only changes what they want
+    private void tickSavedAnswers() {
+        UserQuestionnaire saved = questionnaireService.getQuestionnaire(accountId);
+        if (saved == null) {
+            return;
+        }
+        for (int i = 0; i < genres.size(); i++) {
+            long genreId = genres.get(i).getId();
+            likedBoxes.get(i).setChecked(saved.getFavouriteGenreIds().contains(genreId));
+            dislikedBoxes.get(i).setChecked(saved.getDislikedGenreIds().contains(genreId));
         }
     }
 
