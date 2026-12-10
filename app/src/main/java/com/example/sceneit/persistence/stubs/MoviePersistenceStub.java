@@ -40,24 +40,13 @@ public class MoviePersistenceStub implements MoviePersistence {
 
         // Hardcoded Movies!!
         sceneItMovies.add(new SceneItMovie(
-                1L, "Interstellar", 1L, Duration.ofMinutes(169), // Id, Title, Director, duration
-                "A group of astronauts travels through a wormhole to find a new home for humanity."// PlotSummary
+                1300968, "Hunger Games", 1L, Duration.ofMinutes(169), // Id, Title, Director, duration
+                "Its the hunger games."// PlotSummary
         ));
 
         sceneItMovies.add(new SceneItMovie(
-                2L, "Inception", 1L, Duration.ofMinutes(148),
-                "A thief enters people's dreams to steal secrets."
-        ));
-
-        sceneItMovies.add(new SceneItMovie(
-                3L, "Titanic", 2L,  Duration.ofMinutes(195),
-                "Two passengers from different social classes fall in love aboard the Titanic."
-
-        ));
-
-        sceneItMovies.add(new SceneItMovie(
-                4L, "Barbie", 3L, Duration.ofMinutes(114),
-                "Barbie leaves Barbieland and discovers the real world."
+                502356, "Mario Bros Movie", 1L, Duration.ofMinutes(148),
+                "Mario! wahoo!"
         ));
 
         /*
@@ -66,8 +55,8 @@ public class MoviePersistenceStub implements MoviePersistence {
          * Lets us get a movie's genres without storing genreList inside Movie
          * This is like MovieTag table in a real database
          */
-        movieTags.put(1L, new ArrayList<>(Arrays.asList(1L, 3L)));// Interstellar - Sci-Fi, Adventure
-        movieTags.put(2L, new ArrayList<>(Arrays.asList(1L, 2L)));// Inception - Sci-Fi, Action
+        movieTags.put(1L, new ArrayList<>(Arrays.asList(1L, 3L)));// Hunger games - Sci-Fi, Adventure
+        movieTags.put(2L, new ArrayList<>(Arrays.asList(1L, 2L)));// Mario Bros Movie - Sci-Fi, Action
         movieTags.put(3L, new ArrayList<>(Arrays.asList(7L, 8L)));// Titanic - Romance, Drama
         movieTags.put(4L, new ArrayList<>(Arrays.asList(4L, 5L)));// Barbie - Comedy, Fantasy
 
@@ -82,8 +71,8 @@ public class MoviePersistenceStub implements MoviePersistence {
         // Example:
         // Movie ID 1 is Interstellar and its list contains three main actors in order (1 - Matthew, 2 - Anne, 3, Jessica)
 
-        movieActors.put(1L, new ArrayList<>(Arrays.asList(1L, 2L, 3L))); // Interstellar - Matthew McConaughey, Anne Hathaway, Jessica Chastain
-        movieActors.put(2L, new ArrayList<>(Arrays.asList(4L, 5L, 6L))); // Inception - Leonardo DiCaprio, Joseph Gordon-Levitt, Tom Hardy
+        movieActors.put(1L, new ArrayList<>(Arrays.asList(1L, 2L, 3L))); // Hunger games - Matthew McConaughey, Anne Hathaway, Jessica Chastain
+        movieActors.put(2L, new ArrayList<>(Arrays.asList(4L, 5L, 6L))); // Mario Bros Movie - Leonardo DiCaprio, Joseph Gordon-Levitt, Tom Hardy
         movieActors.put(3L, new ArrayList<>(Arrays.asList(4L, 7L, 8L))); // Titanic - Leonardo DiCaprio, Kate Winslet, Billy Zane
         movieActors.put(4L, new ArrayList<>(Arrays.asList(9L, 10L, 11L))); // Barbie - Margot Robbie, Ryan Gosling, America Ferrera
     }
@@ -112,59 +101,6 @@ public class MoviePersistenceStub implements MoviePersistence {
 
         return results;
 
-    }
-//    public List<SceneItMovie> getByGenres(String genre) { // A MovieTag is passed somewhere and converted to a string
-//        List<SceneItMovie> results = new ArrayList<>();
-//        long genreId = -1;
-//        // Will separate later for better design
-//        for (MovieTag tags : tagPersistence.getAllTags()) {
-//            if (tags.getGenre().equalsIgnoreCase(genre)) { // Essentially what this does is just iterate through tags and matches the string version
-//                genreId = tags.getId(); // Then converts or finds its specified ID
-//            }
-//        }
-//        if (genreId == -1) {
-//            return results; // Will return an empty list. !!Exception will be thrown later NoMoviesFoundException in a different layer
-//        }
-//
-//        for (SceneItMovie sceneItMovie : sceneItMovies) {
-//            List<Long> genres = movieTags.get(sceneItMovie.getMovieId()); // Take each movie's ID and gets their movie tags
-//            if (genres != null && genres.contains(genreId)) { // If the list is not null and our list does contain that ID we need
-//                results.add(sceneItMovie); // Then add that movie to our search result list
-//
-//            }
-//        }
-//        return results;
-//    }
-
-    public List<SceneItMovie> getMovieByActor(String actorName) {
-        List<SceneItMovie> results = new ArrayList<>();
-        long actorId = -1;
-
-        for (Actor actor : actorPersistence.getAllActors()) { // Finds the ID of the given actor name
-            if (actor.getName().equalsIgnoreCase(actorName)) {
-                actorId = actor.getId();
-            }
-        }
-        for (SceneItMovie sceneItMovie : sceneItMovies) {
-            List<Long> actorIDs = movieActors.get(sceneItMovie.getMovieId()); // Take the actor's ID and use it to find the movies they appear in
-            if (actorIDs != null && actorIDs.contains(actorId)) { // If the list is not null and our list does contain that ID we need
-                results.add(sceneItMovie);
-            }
-        }
-        return results;
-    }
-
-    // Retrieves all movies directed by the specified director id
-    public List<SceneItMovie> getMoviesByDirectorId(long directorId) {
-        List<SceneItMovie> results = new ArrayList<>();
-
-        for (SceneItMovie sceneItMovie : sceneItMovies) {
-            if (sceneItMovie.getDirectorId() == directorId) {
-                results.add(sceneItMovie);
-            }
-        }
-
-        return results;
     }
 
     public List<Actor> getActorsByMovieId(long movieId) {

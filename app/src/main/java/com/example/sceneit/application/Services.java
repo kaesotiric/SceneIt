@@ -11,8 +11,13 @@ import com.example.sceneit.business.services.movie.MovieService;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.search.MovieSearchService;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.FillDefaultContent;
+import com.example.sceneit.persistence.interfaces.AccountPersistence;
 import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
+import com.example.sceneit.persistence.interfaces.MovieListPersistence;
+import com.example.sceneit.persistence.interfaces.ReviewPersistence;
+import com.example.sceneit.persistence.interfaces.UserQuestionnairePersistence;
 import com.example.sceneit.persistence.reals.AccountPersistenceReal;
 import com.example.sceneit.persistence.reals.LikePersistenceReal;
 import com.example.sceneit.persistence.reals.MovieListPersistenceReal;
@@ -37,7 +42,15 @@ public class Services {
     private static MovieDiscoveryPersistence discoveryPersistence = null;
     private static MovieSearchService movieSearchService = null;
     private static ListService listService = null;
-    private static LikePersistence likePersistence = null;
+
+    public static void fillPersistence(Context context) {
+        AccountPersistence accountPersistence = Services.getAccountService(context).getAccountPersistence();
+        MovieListPersistence movieListPersistence = Services.getListService(context).getMovieListPersistence();
+        ReviewPersistence reviewPersistence = Services.getReviewService(context).getReviewPersistence();
+        //TODO add this when a service is made for it UserQuestionnairePersistence userQuestionnairePersistence = Services.getReviewService(this).getReviewPersistence();
+        LikePersistence likePersistence = Services.getReviewService(context).getLikePersistence();
+        new FillDefaultContent(accountPersistence, movieListPersistence, reviewPersistence, likePersistence);
+    }
 
     // Creates the service the first time, then hands it to every screen the same one
     public static synchronized MovieService getMovieService() {
@@ -60,7 +73,7 @@ public class Services {
     public static synchronized AccountService getAccountService(Context context) {
         if (accountService == null) {
             PasswordEncoder passwordEncoder = new PasswordEncoder();
-            accountService = new AccountService(new AccountPersistenceReal(context.getApplicationContext()), passwordEncoder, getSessionManager(), getListService(context));
+            accountService = new AccountService(PersistenceFlag.getAccountPersistence(context.getApplicationContext()), passwordEncoder, getSessionManager(), getListService(context));
         }
         return accountService;
     }
@@ -68,7 +81,7 @@ public class Services {
     // 0ne shared list service, so account creation and every screen see the same list
     public static synchronized ListService getListService(Context context){
         if(listService == null){
-            listService = new ListService(new MovieListPersistenceReal(context.getApplicationContext()), getSessionManager());
+            listService = new ListService(PersistenceFlag.getMovieListPersistence(context.getApplicationContext()), getSessionManager());
         }
         return listService;
     }
@@ -90,8 +103,8 @@ public class Services {
     public static synchronized ReviewService getReviewService(Context context) {
         if (reviewService == null) {
             getAccountService(context);
-            reviewService = new ReviewService(new ReviewPersistenceReal(context.getApplicationContext()),
-                    new LikePersistenceReal(context.getApplicationContext()),
+            reviewService = new ReviewService(PersistenceFlag.getReviewPersistence(context.getApplicationContext()),
+                    PersistenceFlag.getLikePersistence(context.getApplicationContext()),
                     Clock.systemDefaultZone(), getSessionManager());
         }
         return reviewService;

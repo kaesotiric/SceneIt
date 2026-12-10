@@ -313,6 +313,7 @@ public class ReviewService {
     public ReviewPersistence getReviewPersistence() {
         return reviewPersistence;
     }
+    public LikePersistence getLikePersistence() {return likePersistence;}
 
     // =================================== Private Helper Methods ===================================
 

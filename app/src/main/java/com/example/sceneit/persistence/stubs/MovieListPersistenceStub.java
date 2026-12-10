@@ -18,26 +18,6 @@ public class MovieListPersistenceStub implements MovieListPersistence {
     public MovieListPersistenceStub() {
         lists = new ArrayList<>();
         movieList = new HashMap<>();
-
-        // Hardcoded lists belonging to different accounts
-        lists.add(new UserList(1, 100, ListType.FAVOURITES.getDefaultName(), ListType.FAVOURITES));
-        lists.add(new UserList(2, 100, ListType.WISHLIST.getDefaultName(), ListType.WISHLIST));
-        lists.add(new UserList(3, 100, ListType.WATCHED.getDefaultName(), ListType.WATCHED));
-
-        lists.add(new UserList(4, 101, ListType.FAVOURITES.getDefaultName(), ListType.FAVOURITES));
-        lists.add(new UserList(5, 101, ListType.WISHLIST.getDefaultName(), ListType.WISHLIST));
-        lists.add(new UserList(6, 101, ListType.WATCHED.getDefaultName(), ListType.WATCHED));
-
-        // Hardcoded movie IDs belonging to each list (Account 100)
-        movieList.put(1L, new ArrayList<>(Arrays.asList(1L, 2L))); // Puts movieID 1 and 2 to listID 1 - Ex: Favourites List will now contain two movies
-        movieList.put(2L, new ArrayList<>(Arrays.asList(2L, 3L)));
-        movieList.put(3L, new ArrayList<>(Arrays.asList(1L)));
-
-        // Account 101
-        movieList.put(4L, new ArrayList<>());
-        movieList.put(5L, new ArrayList<>());
-        movieList.put(6L, new ArrayList<>());
-
     }
 
     // Adds a movie to an existing list if the movie is not already included
