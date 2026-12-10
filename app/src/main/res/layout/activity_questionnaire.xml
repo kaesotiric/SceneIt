@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?><!-- the movie taste questionnaire that every new account fills in before using the app -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- a scroll view can only hold one child, so everything sits in this column -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- same header as every screen -->
+        <include layout="@layout/view_header" />
+
+        <TextView
+            style="@style/RowTitle"
+            android:text="@string/your_taste" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/taste_hint" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/genres_liked"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- one checkbox per genre that the user likes, gets added here  -->
+        <LinearLayout
+            android:id="@+id/likedGenres"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/genres_disliked"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- same here, for the genres the user wants to avoid -->
+        <LinearLayout
+            android:id="@+id/dislikedGenres"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/saveTasteButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/save_taste" />
+
+    </LinearLayout>
+</ScrollView>
