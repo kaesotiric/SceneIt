@@ -46,7 +46,6 @@ public class ReviewService {
      */
     public ReviewService(ReviewPersistence reviewPersistence, LikePersistence likePersistence,
                          Clock clock, SessionManager sessionManager) {
-        //need to add like persistence
         this.reviewPersistence = reviewPersistence;
         this.likePersistence = likePersistence;
         this.clock = clock;

@@ -107,4 +107,8 @@ public class UserQuestionnaireService {
     public List<MovieGenre> getAvailableGenres() {
         return Arrays.asList(MovieGenre.values());
     }
+
+    public UserQuestionnairePersistence getPersistence() {
+        return persistence;
+    }
 }
