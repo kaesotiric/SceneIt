@@ -125,4 +125,9 @@
     <string name="sort_newest">Newest</string>
     <string name="sort_most_liked">Most liked</string>
 
+    <!-- For you row on home -->
+    <string name="for_you">For you</string>
+    <string name="change_taste">Edit Preferences</string>
+    <string name="for_you_load_error">Couldn\'t load your picks. Check your connection.</string>
+
 </resources>
