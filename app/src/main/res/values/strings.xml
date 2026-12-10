@@ -125,11 +125,6 @@
     <string name="sort_newest">Newest</string>
     <string name="sort_most_liked">Most liked</string>
 
-    <!-- For you row on home -->
-    <string name="for_you">For you</string>
-    <string name="change_taste">Edit Preferences</string>
-    <string name="for_you_load_error">Couldn\'t load your picks. Check your connection.</string>
-
     <!-- Movie taste questionnaire -->
     <string name="your_taste">Your taste</string>
     <string name="taste_hint">Pick at least 2 genres you like, and any you don\'t. We\'ll use them to recommend movies for you.</string>
@@ -139,4 +134,9 @@
     <string name="taste_need_two">Pick at least 2 genres you like</string>
     <string name="taste_saved">Saved your preferences</string>
     <string name="taste_save_error">Couldn\'t save your preferences.</string>
+
+    <!-- For you row on home -->
+    <string name="for_you">For you</string>
+    <string name="change_taste">Edit preferences ›</string>
+    <string name="for_you_load_error">Couldn\'t load your picks. Check your connection.</string>
 </resources>
