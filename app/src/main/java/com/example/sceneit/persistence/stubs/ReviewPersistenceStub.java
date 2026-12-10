@@ -154,7 +154,6 @@ public class ReviewPersistenceStub implements ReviewPersistence {
     public ReviewLike getLikesByReviewID(Long reviewID, Long accountID) {
         ReviewLike reviewLike = null;
         List<Like> likes = likePersistence.getLikes();
-        List<Account> accounts = accountPersistence.getAccounts();
         for (int i = 0; i < reviews.size(); i++) {
             Review r = reviews.get(i);
             if (Objects.equals(r.getAccountId(), accountID)) {

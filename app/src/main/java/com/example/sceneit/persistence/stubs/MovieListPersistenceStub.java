@@ -5,26 +5,28 @@ import com.example.sceneit.business.domain.entities.UserList;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class MovieListPersistenceStub implements MovieListPersistence {
-    private List<UserList> lists;
-    private Map<Long, List<Long>> movieList; // Will map the movies to a specified list (ListID to a collection of movieID)
-    private long nextListId = 10;
+    private final List<UserList> lists;
+    private final Map<Long, List<Long>> movieList; // Will map the movies to a specified list (ListID to a collection of movieID)
+
+    private int id;
 
     public MovieListPersistenceStub() {
         lists = new ArrayList<>();
         movieList = new HashMap<>();
+        id = 1;
     }
 
     // Adds a movie to an existing list if the movie is not already included
     @Override
     public void addMovieToList(long listId, long movieId) { // Adds movie to list and ensures the movie hasn't already been added
-        if (listExists(listId) && !movieList.get(listId).contains(movieId)) {
-            movieList.get(listId).add(movieId);
+        if (listExists(listId) && !Objects.requireNonNull(movieList.get(listId)).contains(movieId)) {
+            Objects.requireNonNull(movieList.get(listId)).add(movieId);
         }
     }
 
@@ -51,7 +53,7 @@ public class MovieListPersistenceStub implements MovieListPersistence {
     // Adds a new list and initializes an empty collection of movie IDs
     @Override
     public long createList(long userId, String name, ListType listType) { // This will get called after registering an account
-        long listId = nextListId++;
+        long listId = id++;
         UserList list = new UserList(listId, userId, name, listType);
         lists.add(list);
         movieList.put(list.getListId(), new ArrayList<>());
@@ -85,7 +87,7 @@ public class MovieListPersistenceStub implements MovieListPersistence {
     @Override
     public List<Long> getMovieIdsByList(long listId) {
         if (movieList.containsKey(listId)) {
-            return new ArrayList<>(movieList.get(listId));
+            return new ArrayList<>(Objects.requireNonNull(movieList.get(listId)));
         }
 
         return new ArrayList<>();
@@ -95,7 +97,7 @@ public class MovieListPersistenceStub implements MovieListPersistence {
     @Override
     public void removeMovieFromList(long listId, long movieId) {
         if (movieList.containsKey(listId)) {
-            movieList.get(listId).remove(Long.valueOf(movieId));
+            Objects.requireNonNull(movieList.get(listId)).remove(movieId);
         }
     }
 

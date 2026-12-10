@@ -1,6 +1,5 @@
 package com.example.sceneit.persistence.stubs;
 
-import com.example.sceneit.business.domain.entities.Like;
 import com.example.sceneit.business.domain.entities.UserQuestionnaire;
 import com.example.sceneit.persistence.interfaces.UserQuestionnairePersistence;
 
