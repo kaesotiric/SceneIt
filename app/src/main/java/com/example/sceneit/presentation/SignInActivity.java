@@ -41,7 +41,8 @@ public class SignInActivity extends AppCompatActivity {
             try{
                 // the service check the input and the password, and starts the session.
                 Services.getAccountService(getApplicationContext()).login(new LoginRequest(username, password));
-                // signed in, close this screen and go back to the grid
+                // accounts never answered the questionnaire answers it first, then goes back to the grid
+                QuestionnaireActivity.openIfNotAnswered(this);
                 finish();
             } catch (AccountValidationException e){
                 // if a rule was broken, show the message on the box that broke it

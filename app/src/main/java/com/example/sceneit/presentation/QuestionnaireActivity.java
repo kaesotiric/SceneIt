@@ -1,5 +1,7 @@
 package com.example.sceneit.presentation;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -135,6 +137,14 @@ public class QuestionnaireActivity extends AppCompatActivity {
             }
         }
         return ids;
+    }
+
+    // open this screen if the signed-in account hasn't answered yet, used right after signed it and sign up.
+    public static void openIfNotAnswered(Context context) {
+        long accountId = Services.getSessionManager().getCurrentAccount().getId();
+        if (!Services.getQuestionnaireService(context).hasCompletedQuestionnaire(accountId)) {
+            context.startActivity(new Intent(context, QuestionnaireActivity.class));
+        }
     }
 
 
