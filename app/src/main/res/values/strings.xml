@@ -79,7 +79,7 @@
     <string name="list_row">%1$s %2$s</string>
     <string name="icon_favourites">♥</string>
     <string name="icon_wishlist">🔖</string>
-    <string name="icon_watched">✓</string>
+    <string name="icon_watched">👁</string>
     <string name="icon_custom">📁</string>
     <string name="new_list_hint">New list name</string>
     <string name="create_list">Create</string>
@@ -111,5 +111,18 @@
     <string name="favourites">Favourites</string>
     <string name="wishlist">Wishlist</string>
     <string name="watched">Watched</string>
+
+    <!-- my reviews -->
+    <string name="my_posts">Reviews &amp; replies</string>
+    <string name="your_posts">Your posts</string>
+    <string name="my_posts_row">💬 Reviews &amp; replies</string>
+    <string name="no_posts_yet">You haven\'t written any reviews or replies yet.</string>
+    <string name="my_posts_load_error">Couldn\'t load your reviews and replies.</string>
+    <string name="review_heading">🎬 Review · %1$s · %2$d★</string>
+    <string name="reply_heading">💬 Reply · to %1$s</string>
+    <string name="like_count">👍 %1$d</string>
+    <string name="row_arrow">›</string>
+    <string name="sort_newest">Newest</string>
+    <string name="sort_most_liked">Most liked</string>
 
 </resources>

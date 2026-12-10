@@ -118,10 +118,6 @@ public class MoviePersistenceStub implements MoviePersistence {
         return results;
 
     }
-//    @Override
-//    public List<SceneItMovie> getMoviesByDirectorName(String directorName) {
-//        return Collections.emptyList();
-//    }
 
     // Retrieves all directors associated with a specific movie ID
     public List<Director> getDirectorsByMovieId(long movieId) {

@@ -546,6 +546,21 @@ public class ReviewServiceTest {
     }
 
     @Test
+    public void getAllReviewsByAccountId_shouldReturnNullParent_whenPostIsAReview(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        ReviewDetails review = new ReviewDetails(4L, 1L, "author", 2L,
+                clock.instant(), null, ReviewValidators.RATING_MAX, "great movie",
+                0, 0, null, false);
+        when(reviewPersistence.getReviewsByAccountID(anyLong()))
+                .thenReturn(List.of(new ReviewWithParent(review, null)));
+
+        List<ReviewInfoWithParent> result = reviewService.getAllReviewsByAccountId();
+
+        // a normal review has no parent, so the screen can tell it apart from a reply
+        assertNull(result.get(0).getParentReviewInfo());
+    }
+
+    @Test
     public void getAllReviewsByAccountId_shouldRetrieveEmptyList_whenNoDataFound(){
         when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
         when(reviewPersistence.getReviewsByAccountID(anyLong())).thenReturn(List.of());
@@ -562,4 +577,22 @@ public class ReviewServiceTest {
         assertThrows(AuthenticationException.class, () -> reviewService.getAllReviewsByAccountId());
     }
 
+    @Test
+    public void getAllReviewsByAccountIdMostLiked_shouldPutMostLikedFirst(){
+        when(sessionManager.getRequiredCurrentAccount()).thenReturn(accountInfo);
+        ReviewDetails fewLikes = new ReviewDetails(4L, 1L, "author", 2L,
+                clock.instant(), null, ReviewValidators.RATING_MAX, "newer post",
+                1, 0, null, false);
+        ReviewDetails manyLikes = new ReviewDetails(5L, 1L, "author", 3L,
+                clock.instant(), null, ReviewValidators.RATING_MAX, "older post",
+                10, 0, null, false);
+        // persistence gives newest first, so the less liked post comes first here
+        when(reviewPersistence.getReviewsByAccountID(anyLong())).thenReturn(List.of(
+                new ReviewWithParent(fewLikes, null), new ReviewWithParent(manyLikes, null)));
+
+        List<ReviewInfoWithParent> result = reviewService.getAllReviewsByAccountIdMostLiked();
+
+        assertEquals(5L, result.get(0).getReviewInfo().getId());
+        assertEquals(4L, result.get(1).getReviewInfo().getId());
+    }
 }

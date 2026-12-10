@@ -5,12 +5,10 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
-
-//TODO: Redo this when BuildConfig is figured out
-//import com.example.sceneit.BuildConfig;
 import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.services.search.MovieSearchService;
 import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
+import com.example.sceneit.persistence.stubs.TMDBMovieFetcherStub;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
@@ -20,33 +18,17 @@ import org.junit.Test;
 
 import java.util.List;
 
-import uk.co.conoregan.themoviedbapi.TmdbApi;
-import uk.co.conoregan.themoviedbapi.model.movies.MovieDb;
-import uk.co.conoregan.themoviedbapi.tools.TmdbException;
-import com.example.sceneit.BuildConfig;
-
 public class MovieSearchServiceTest {
 
     private MovieSearchService searchService;
-    private MovieDb fightClub;
     public static int PAGE_MAX = 20;
 
     @Before
     public void setup(){
-        String KEY = BuildConfig.TMDB_READ_TOKEN;
-        TmdbMovieFetcher fetcher = new TmdbMovieFetcher(new TmdbApi(KEY));
+        TmdbMovieFetcher fetcher = new TMDBMovieFetcherStub();
         TmdbMovieConverter converter = new TmdbMovieConverter();
         MovieDiscoveryPersistence movieDiscoveryPersistence = new TmdbMovieDiscoveryPersistence(fetcher, converter);
         this.searchService = new MovieSearchService(movieDiscoveryPersistence);
-
-        try
-        {
-            this.fightClub = fetcher.fetchMovieById(550); //Get the movie we are testing
-        }
-        catch (TmdbException e)
-        {
-            e.getMessage();
-        }
     }
 
     @Test
@@ -74,12 +56,12 @@ public class MovieSearchServiceTest {
         assertTrue(results.size() <= 1);
         MoviePreview movie = results.get(0);
 
-        assertEquals(fightClub.getTitle(), movie.getTitle());
-        assertEquals(fightClub.getOverview(), movie.getOverview());
+        assertEquals("Fight Club", movie.getTitle());
+        assertEquals("Movie overview", movie.getOverview());
 
         //Append part of the URL, since it is not included
         //But overall they are the same
-        assertEquals("https://image.tmdb.org/t/p/w500" + fightClub.getPosterPath(), movie.getPosterUrl());
+        assertEquals("https://image.tmdb.org/t/p/w500/poster.jpg", movie.getPosterUrl());
     }
 
     @Test

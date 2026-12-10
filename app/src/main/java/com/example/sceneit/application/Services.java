@@ -22,7 +22,11 @@ import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
-
+import com.example.sceneit.business.services.questionnaire.UserQuestionnaireService;
+import com.example.sceneit.business.services.discovery.DiscoveryQueueService;
+import com.example.sceneit.business.services.discovery.WeightedRecommendationStrategy;
+import com.example.sceneit.persistence.reals.UserQuestionnairePersistenceReal;
+import com.example.sceneit.persistence.tmdbAPI.TmdbMovieRecommendationPersistence;
 import java.time.Clock;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
@@ -120,5 +124,27 @@ public class Services {
         }
         return movieSearchService;
     }
+    // Questionnaire service
+    public static synchronized UserQuestionnaireService getQuestionnaireService(Context context) {
+        if (questionnaireService == null) {
+            questionnaireService = new UserQuestionnaireService(
+                    new UserQuestionnairePersistenceReal(context.getApplicationContext())
+            );
+        }
+        return questionnaireService;
+    }
 
+    // Discovery queue service
+    public static synchronized DiscoveryQueueService getDiscoveryQueueService(Context context) {
+        if (discoveryQueueService == null) {
+            discoveryQueueService = new DiscoveryQueueService(
+                    getQuestionnaireService(context),
+                    getReviewService(context),
+                    getSessionManager(),
+                    new TmdbMovieRecommendationPersistence(createTmdbFetcher(), new TmdbMovieConverter()),
+                    new WeightedRecommendationStrategy()
+            );
+        }
+        return discoveryQueueService;
+    }
 }
