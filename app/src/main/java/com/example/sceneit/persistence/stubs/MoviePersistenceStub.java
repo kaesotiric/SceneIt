@@ -40,12 +40,12 @@ public class MoviePersistenceStub implements MoviePersistence {
 
         // Hardcoded Movies!!
         sceneItMovies.add(new SceneItMovie(
-                1300968, "Hunger Games", 1L, Duration.ofMinutes(169), // Id, Title, Director, duration
+                1300968L, "Hunger Games", 1L, Duration.ofMinutes(169), // Id, Title, Director, duration
                 "Its the hunger games."// PlotSummary
         ));
 
         sceneItMovies.add(new SceneItMovie(
-                502356, "Mario Bros Movie", 1L, Duration.ofMinutes(148),
+                502356L, "Mario Bros Movie", 1L, Duration.ofMinutes(148),
                 "Mario! wahoo!"
         ));
 
@@ -55,10 +55,8 @@ public class MoviePersistenceStub implements MoviePersistence {
          * Lets us get a movie's genres without storing genreList inside Movie
          * This is like MovieTag table in a real database
          */
-        movieTags.put(1L, new ArrayList<>(Arrays.asList(1L, 3L)));// Hunger games - Sci-Fi, Adventure
-        movieTags.put(2L, new ArrayList<>(Arrays.asList(1L, 2L)));// Mario Bros Movie - Sci-Fi, Action
-        movieTags.put(3L, new ArrayList<>(Arrays.asList(7L, 8L)));// Titanic - Romance, Drama
-        movieTags.put(4L, new ArrayList<>(Arrays.asList(4L, 5L)));// Barbie - Comedy, Fantasy
+        movieTags.put(1300968L, new ArrayList<>(Arrays.asList(1L, 3L)));// Hunger games - Sci-Fi, Adventure
+        movieTags.put(502356L, new ArrayList<>(Arrays.asList(1L, 2L)));// Mario Bros Movie - Sci-Fi, Action
 
         /*
          * Connect each movie to actors using another HashMap
@@ -69,12 +67,10 @@ public class MoviePersistenceStub implements MoviePersistence {
          */
 
         // Example:
-        // Movie ID 1 is Interstellar and its list contains three main actors in order (1 - Matthew, 2 - Anne, 3, Jessica)
+        // Movie ID 1300968L is Hunger games and its list contains three main actors in order (1 - Matthew, 2 - Anne, 3, Jessica)
 
-        movieActors.put(1L, new ArrayList<>(Arrays.asList(1L, 2L, 3L))); // Hunger games - Matthew McConaughey, Anne Hathaway, Jessica Chastain
-        movieActors.put(2L, new ArrayList<>(Arrays.asList(4L, 5L, 6L))); // Mario Bros Movie - Leonardo DiCaprio, Joseph Gordon-Levitt, Tom Hardy
-        movieActors.put(3L, new ArrayList<>(Arrays.asList(4L, 7L, 8L))); // Titanic - Leonardo DiCaprio, Kate Winslet, Billy Zane
-        movieActors.put(4L, new ArrayList<>(Arrays.asList(9L, 10L, 11L))); // Barbie - Margot Robbie, Ryan Gosling, America Ferrera
+        movieActors.put(1300968L, new ArrayList<>(Arrays.asList(1L, 2L, 3L))); // Hunger games - Matthew McConaughey, Anne Hathaway, Jessica Chastain
+        movieActors.put(502356L, new ArrayList<>(Arrays.asList(4L, 5L, 6L))); // Mario Bros Movie - Leonardo DiCaprio, Joseph Gordon-Levitt, Tom Hardy
     }
 
     public SceneItMovie getMovieById(long movieId) {
