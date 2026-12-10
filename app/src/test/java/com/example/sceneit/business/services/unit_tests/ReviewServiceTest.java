@@ -197,7 +197,7 @@ public class ReviewServiceTest {
         // check for values returned
         assertEquals(updateRequest.getReviewId(), reviewInfo.getId());
         assertEquals(accountInfo.getNickname(), reviewInfo.getAuthorNickname());
-        assertEquals(Long.valueOf(updated.getMovieId()), reviewInfo.getMovieId());
+        assertEquals(updated.getMovieId(), reviewInfo.getMovieId());
         assertEquals(createdAt, reviewInfo.getCreatedAt());
         assertEquals(clock.instant(), reviewInfo.getUpdatedAt());
         assertEquals(Integer.valueOf(updateRequest.getRating()), reviewInfo.getRating());
@@ -438,7 +438,7 @@ public class ReviewServiceTest {
             assertEquals(orig.getId(), res.getId());
             assertEquals(orig.getAccountId(), res.getAccountId());
             assertEquals(orig.getAuthorNickname(), res.getAuthorNickname());
-            assertEquals(Long.valueOf(orig.getMovieId()), res.getMovieId());
+            assertEquals(orig.getMovieId(), res.getMovieId());
             assertEquals(orig.getCreatedAt(), res.getCreatedAt());
             assertEquals(orig.getUpdatedAt(), res.getUpdatedAt());
             assertEquals(Integer.valueOf(orig.getRating()), res.getRating());
@@ -521,7 +521,7 @@ public class ReviewServiceTest {
         assertEquals(updated.getId(), result.getId());
         assertEquals(updated.getAccountId(), result.getAccountId());
         assertEquals(updated.getAuthorNickname(), result.getAuthorNickname());
-        assertEquals(Long.valueOf(updated.getMovieId()), result.getMovieId());
+        assertEquals(updated.getMovieId(), result.getMovieId());
         assertEquals(updated.getCreatedAt(), result.getCreatedAt());
         assertEquals(updated.getUpdatedAt(), result.getUpdatedAt());
         assertEquals(Integer.valueOf(updated.getRating()), result.getRating());
@@ -575,7 +575,7 @@ public class ReviewServiceTest {
         assertEquals(updated.getId(), result.getId());
         assertEquals(updated.getAccountId(), result.getAccountId());
         assertEquals(updated.getAuthorNickname(), result.getAuthorNickname());
-        assertEquals(Long.valueOf(updated.getMovieId()), result.getMovieId());
+        assertEquals(updated.getMovieId(), result.getMovieId());
         assertEquals(updated.getCreatedAt(), result.getCreatedAt());
         assertEquals(updated.getUpdatedAt(), result.getUpdatedAt());
         assertEquals(Integer.valueOf(updated.getRating()), result.getRating());
@@ -625,7 +625,7 @@ public class ReviewServiceTest {
             ReviewInfo res = result.get(i);
             assertEquals(orig.getId(), res.getId());
             assertEquals(orig.getAccountId(), res.getAccountId());
-            assertEquals(Long.valueOf(orig.getMovieId()), res.getMovieId());
+            assertEquals(orig.getMovieId(), res.getMovieId());
             assertEquals(orig.getCreatedAt(), res.getCreatedAt());
             assertEquals(orig.getUpdatedAt(), res.getUpdatedAt());
             assertEquals(Integer.valueOf(orig.getRating()), res.getRating());
@@ -693,7 +693,7 @@ public class ReviewServiceTest {
             assertEquals(origReview.getId(), resReview.getId());
             assertEquals(origReview.getAccountId(), resReview.getAccountId());
             assertEquals(origReview.getAuthorNickname(), resReview.getAuthorNickname());
-            assertEquals(Long.valueOf(origReview.getMovieId()), resReview.getMovieId());
+            assertEquals(origReview.getMovieId(), resReview.getMovieId());
             assertEquals(origReview.getCreatedAt(), resReview.getCreatedAt());
             assertEquals(origReview.getUpdatedAt(), resReview.getUpdatedAt());
             assertEquals(Integer.valueOf(origReview.getRating()), resReview.getRating());
