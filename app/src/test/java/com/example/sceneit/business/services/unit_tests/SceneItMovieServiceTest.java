@@ -25,14 +25,13 @@ import java.util.List;
 
 public class SceneItMovieServiceTest {
     private MovieService movieService;
-    private MoviePersistence movieDB;
 
     @Before
     public void setUp() { // Initialize MovieDB dependencies so we don't have to keep rewriting it in each test later
         TagPersistence tagDB = new TagPersistenceStub();
         ActorPersistence actorDB = new ActorPersistenceStub();
         DirectorPersistence directorDB = new DirectorPersistenceStub();
-        movieDB = new MoviePersistenceStub(tagDB, actorDB, directorDB);
+        MoviePersistence movieDB = new MoviePersistenceStub(tagDB, actorDB, directorDB);
 
         // Initialize MovieService with its dependencies
         movieService = new MovieService(movieDB);
