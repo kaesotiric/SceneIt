@@ -12,13 +12,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:baselineAligned="false">
 
         <include
             layout="@layout/view_header"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
-
 
         <SearchView
             android:id="@+id/searchView"
@@ -51,6 +51,15 @@
         android:layout_marginTop="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/rollTheFilmButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/roll_the_film"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_dice" />
 
         <!--weight 1 fills the leftover space, which keeps the button on the right -->
         <TextView

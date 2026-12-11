@@ -8,6 +8,7 @@ import com.example.sceneit.BuildConfig;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
@@ -17,6 +18,12 @@ import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 public class TmdbMovieFetcherTest
 {
     private TmdbMovieFetcher fetcher;
+
+    @BeforeClass
+    public static void removeConscryptProvider() {
+        java.security.Security.removeProvider("Conscrypt");
+    }
+
 
     @Before
     public void setup()

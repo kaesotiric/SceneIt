@@ -15,6 +15,7 @@ import com.example.sceneit.persistence.tmdbAPI.InvalidDirectorException;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.util.List;
@@ -30,6 +31,12 @@ public class TmdbMovieConverterTest
 {
     private TmdbMovieFetcher fetcher;
     private TmdbMovieConverter converter;
+
+    @BeforeClass
+    public static void removeConscryptProvider() {
+        java.security.Security.removeProvider("Conscrypt");
+    }
+
 
     @Before
     public void setup() {

@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.SearchView;
 import android.widget.TextView;
@@ -22,9 +23,12 @@ import com.example.sceneit.business.services.questionnaire.QuestionnaireNotFound
 
 
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 // the home/main screen: displays popular, now playing and upcoming movies
 public class MovieGridActivity extends AppCompatActivity {
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private static final int ROW_SIZE = 20; // one full tmdb page per row ( # of movies per row)
 
     //android calls this once, when the screen is first built.
@@ -35,6 +39,29 @@ public class MovieGridActivity extends AppCompatActivity {
         loadRows();
 
         // edit preferences lets the user retake the questionnaire, based on that, for you row follows the new answers.
+        ImageButton rollTheFilmButton = findViewById(R.id.rollTheFilmButton);
+        rollTheFilmButton.setOnClickListener(v -> {
+            // Logged out user shouldnt be able to retrieve a random movie
+            if (Services.getSessionManager().getCurrentAccount() == null) {
+                return;
+            }
+            rollTheFilmButton.setEnabled(false);
+            executor.execute(() -> {
+                try {
+                    MoviePreview randomMovie = Services.getMovieService().getRandomMovie();
+                    runOnUiThread(() -> {
+                        rollTheFilmButton.setEnabled(true);
+                        openDetails(randomMovie);
+                    });
+
+                } catch (Exception e) {
+                    runOnUiThread(() -> {
+                        rollTheFilmButton.setEnabled(true);
+                        Toast.makeText(MovieGridActivity.this, "Unable to load random movie", Toast.LENGTH_SHORT).show();
+                    });
+                }
+            });
+        });
         Button editPreferencesButton = findViewById(R.id.changeTasteButton);
         editPreferencesButton.setOnClickListener(v-> startActivity(new Intent(this, QuestionnaireActivity.class)));
         Services.fillPersistence(this);
@@ -133,7 +160,7 @@ public class MovieGridActivity extends AppCompatActivity {
         row.setAdapter(new MovieRowAdapter(movies, this::openDetails));
     }
 
-    // opens the details screen for the tapped movie, sends the move id and the poster url from the tapped card
+    // opens the details screen for the tapped movie, sends the movie id and the poster url from the tapped card
     private void openDetails(MoviePreview movie){
         Intent intent = new Intent(this, MovieDetailsActivity.class);
         intent.putExtra(MovieDetailsActivity.EXTRA_MOVIE_ID, movie.getMovieId());
@@ -145,9 +172,12 @@ public class MovieGridActivity extends AppCompatActivity {
     private void updateAccountRow() {
         TextView greetingText = findViewById(R.id.greetingText);
         Button accountButton = findViewById(R.id.accountButton);
+        ImageButton rollTheFilmButton = findViewById(R.id.rollTheFilmButton);
         AccountInfo account = Services.getSessionManager().getCurrentAccount();
 
         if (account == null) {
+            // Hides rtf for guest users
+            rollTheFilmButton.setVisibility(View.GONE);
             // the user has not logged in, the sign-in button is displayed.
             // the button opens the sign in screen.
             greetingText.setText("");
@@ -155,6 +185,8 @@ public class MovieGridActivity extends AppCompatActivity {
             accountButton.setOnClickListener(v ->
                     startActivity(new Intent(this, SignInActivity.class)));
         } else {
+            // Shows rtf to logged in users
+            rollTheFilmButton.setVisibility(View.VISIBLE);
             // if the user is logged in, greet them by their nickname, and the button opens their account page.
             greetingText.setText(getString(R.string.greeting, account.getNickname()));
             accountButton.setText(R.string.account);

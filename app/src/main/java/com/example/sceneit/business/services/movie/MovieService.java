@@ -2,6 +2,7 @@ package com.example.sceneit.business.services.movie;
 
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
+import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.services.search.MovieRetrievalServiceException;
@@ -56,6 +57,14 @@ public class MovieService {
             return moviePersistence.getActorsByMovieId(movieId);
         } catch (MovieRetrievalException e) {
             throw new MovieRetrievalServiceException(Field.CAST, "Unable to load movie actors", e);
+        }
+    }
+
+    public MoviePreview getRandomMovie() {
+        try {
+            return moviePersistence.getRandomMovie();
+        } catch (MovieRetrievalException e) {
+            throw new MovieRetrievalServiceException(Field.MOVIE_DETAILS, "Unable to load movie details", e);
         }
     }
 }
