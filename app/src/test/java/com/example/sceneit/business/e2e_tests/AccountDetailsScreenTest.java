@@ -97,9 +97,4 @@ public class AccountDetailsScreenTest
 
         onView(withId(R.id.listsView)).check(matches(isDisplayed()));
     }
-
-    @Test
-    public void accountActivity_shouldShowReviewHistory(){
-
-    }
 }

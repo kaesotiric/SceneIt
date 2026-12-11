@@ -14,6 +14,7 @@ import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static org.mockito.Mockito.when;
 
 import static com.example.sceneit.presentation.CreateReviewActivity.EXTRA_MOVIE_ID;
+import static com.example.sceneit.presentation.MovieDetailsActivity.EXTRA_POSTER_URL;
 import static org.junit.Assert.fail;
 import static org.mockito.Mockito.mock;
 
@@ -50,6 +51,8 @@ import static org.mockito.Mockito.verify;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 
 import com.example.sceneit.business.domain.entities.Review;
+import com.example.sceneit.presentation.SignInActivity;
+
 import org.hamcrest.Description;
 import org.hamcrest.Matcher;
 import org.junit.After;
@@ -70,6 +73,7 @@ public class ReviewOperationsTest
 {
     private ReviewService reviewService;
     private Context context;
+    private SessionManager manager;
 
     @Before
     public void setup(){
@@ -80,7 +84,7 @@ public class ReviewOperationsTest
         LikePersistence likePersistence = mock(LikePersistence.class);
         Clock clock = Clock.systemUTC();
 
-        SessionManager manager = new SessionManager();
+        manager = new SessionManager();
         Services.setSessionManager(manager);
         manager.startSession(new AccountInfo(1L, "test", "testman2"));
 
@@ -212,7 +216,24 @@ public class ReviewOperationsTest
 
     @Test
     public void createReviewActivity_notSignedIn_shouldBringToSignin(){
+        manager.endSession(); //Log the user out manually
 
+        //Enter details activity where we would attempt to write a review
+        Intent intent = new Intent(getApplicationContext(), MovieDetailsActivity.class);
+        intent.putExtra(EXTRA_MOVIE_ID, 550L);
+        intent.putExtra(EXTRA_POSTER_URL, "example.url");
+
+        try (ActivityScenario<MovieDetailsActivity> scenario = ActivityScenario.launch(intent))
+        {
+            //Is the buttonwe seek there?
+            onView(withId(R.id.createReview)).check(matches(isDisplayed()));
+
+            //Click on it
+            onView(withId(R.id.createReview)).perform(click());
+
+            //Should now be in sign in
+            intended(hasComponent(SignInActivity.class.getName()));
+        }
     }
 
     //Needed to change the rating from testing
