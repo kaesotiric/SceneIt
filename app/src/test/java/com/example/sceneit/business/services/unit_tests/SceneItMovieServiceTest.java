@@ -38,11 +38,11 @@ public class SceneItMovieServiceTest {
     @Test
     public void getMovieById_shouldReturnMatchingMovie() {
         // Retrieves the movie with ID 1
-        SceneItMovie sceneItMovie = movieService.getMovieById(1L);
+        SceneItMovie sceneItMovie = movieService.getMovieById(1300968L);
 
         assertNotNull(sceneItMovie);
-        assertEquals(1L, sceneItMovie.getMovieId());
-        assertEquals("Interstellar", sceneItMovie.getTitle());
+        assertEquals(1300968L, sceneItMovie.getMovieId());
+        assertEquals("Hunger Games", sceneItMovie.getTitle());
     }
 
     @Test
@@ -57,7 +57,7 @@ public class SceneItMovieServiceTest {
     @Test
     public void getGenreByMovieId_shouldReturnAssociatedGenres() {
         // Checks that Interstellar has Sci-Fi and Adventure genres
-        List<MovieTag> genres = movieService.getGenreByMovieId(1L);
+        List<MovieTag> genres = movieService.getGenreByMovieId(1300968L);
 
         assertNotNull(genres);
         assertEquals(2, genres.size());
@@ -77,7 +77,7 @@ public class SceneItMovieServiceTest {
     @Test
     public void getDirectorsByMovieId_shouldReturnAssociatedDirector() {
         // Interstellar directed by Christopher Nolan
-        List<Director> directors = movieService.getDirectorsByMovieId(1L);
+        List<Director> directors = movieService.getDirectorsByMovieId(1300968L);
 
         assertNotNull(directors);
         assertEquals(1, directors.size());

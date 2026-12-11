@@ -1,7 +1,6 @@
 package com.example.sceneit.persistence.stubs;
 
 import com.example.sceneit.business.domain.entities.Account;
-import com.example.sceneit.business.security.PasswordEncoder;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 
 import java.util.ArrayList;
@@ -12,11 +11,9 @@ public class AccountPersistenceStub implements AccountPersistence {
 
     private Long id;
 
-    public AccountPersistenceStub(PasswordEncoder passwordEncoder) {
-        id = 2L; //accounts for the 2 added accounts
+    public AccountPersistenceStub() {
+        id = 0L;
         this.accounts = new ArrayList<>();
-        accounts.add(new Account(1L, "DrRobotnik", "Eggman", passwordEncoder.encode("abcde123")));
-        accounts.add(new Account(2L, "Tony", "TheTiger", passwordEncoder.encode("password")));
     }
 
     @Override
@@ -47,4 +44,7 @@ public class AccountPersistenceStub implements AccountPersistence {
         return null;
     }
 
+    public List<Account> getAccounts() {
+        return accounts;
+    }
 }

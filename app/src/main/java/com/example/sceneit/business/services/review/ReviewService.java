@@ -46,7 +46,6 @@ public class ReviewService {
      */
     public ReviewService(ReviewPersistence reviewPersistence, LikePersistence likePersistence,
                          Clock clock, SessionManager sessionManager) {
-        //need to add like persistence
         this.reviewPersistence = reviewPersistence;
         this.likePersistence = likePersistence;
         this.clock = clock;
@@ -87,7 +86,7 @@ public class ReviewService {
      * @throws com.example.sceneit.business.exceptions.AuthenticationException if user not logged in
      * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
-    public void createComment(CreateCommentRequest createCommentRequest){
+    public ReviewInfo createComment(CreateCommentRequest createCommentRequest){
 
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
@@ -98,10 +97,13 @@ public class ReviewService {
         Review review = new Review(null, currentAccount.getId(), createCommentRequest.getReviewId(),
                 null, createdAt, null, null,
                 createCommentRequest.getContent());
-        reviewPersistence.addReview(review);
+        long reviewId = reviewPersistence.addReview(review);
 
         // likes/dislikes 0 as comment was just created
         // also, there shouldn't be any comments when comment was just created
+        return new ReviewInfo(reviewId, currentAccount.getId(), currentAccount.getNickname(),
+                review.getMovieId(), review.getCreatedAt(), review.getUpdatedAt(),
+                null, review.getContent(), 0, 0, null, false);
     }
 
     /**
@@ -157,7 +159,7 @@ public class ReviewService {
      * @throws AuthorizationException if current user is not the author to the comment
      * @throws com.example.sceneit.business.domain.ReviewValidationException if input invalid
      */
-    public void updateComment(UpdateRequest updateRequest){
+    public ReviewInfo updateComment(UpdateRequest updateRequest){
 
         // get current user logged in, require that there must be a user logged in
         AccountInfo currentAccount = sessionManager.getRequiredCurrentAccount();
@@ -177,7 +179,7 @@ public class ReviewService {
 
         Instant updatedAt = clock.instant(); // get current instant
         if(updatedAt.isBefore(comment.getCreatedAt())){
-            throw new InvalidReviewTimestampException("Review update time cannot be before its creation time");
+            throw new InvalidReviewTimestampException("Comment update time cannot be before its creation time");
         }
 
         Review updated = new Review(updateRequest.getReviewId(), currentAccount.getId(), null, comment.getMovieId(),
@@ -190,8 +192,10 @@ public class ReviewService {
         ReviewDetails result = reviewPersistence.getReviewByID(updateRequest.getReviewId(), currentAccount.getId());
 
         if(result == null){
-            throw new ReviewNotFoundException("The updated review cannot be found");
+            throw new ReviewNotFoundException("The updated comment cannot be found");
         }
+
+        return convertReviewDetailsToReviewInfo(result);
     }
 
     /**
@@ -335,6 +339,7 @@ public class ReviewService {
     public ReviewPersistence getReviewPersistence() {
         return reviewPersistence;
     }
+    public LikePersistence getLikePersistence() {return likePersistence;}
 
     // =================================== Private Helper Methods ===================================
 

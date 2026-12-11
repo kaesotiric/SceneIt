@@ -40,24 +40,13 @@ public class MoviePersistenceStub implements MoviePersistence {
 
         // Hardcoded Movies!!
         sceneItMovies.add(new SceneItMovie(
-                1L, "Interstellar", 1L, Duration.ofMinutes(169), // Id, Title, Director, duration
-                "A group of astronauts travels through a wormhole to find a new home for humanity."// PlotSummary
+                1300968L, "Hunger Games", 1L, Duration.ofMinutes(169), // Id, Title, Director, duration
+                "Its the hunger games."// PlotSummary
         ));
 
         sceneItMovies.add(new SceneItMovie(
-                2L, "Inception", 1L, Duration.ofMinutes(148),
-                "A thief enters people's dreams to steal secrets."
-        ));
-
-        sceneItMovies.add(new SceneItMovie(
-                3L, "Titanic", 2L,  Duration.ofMinutes(195),
-                "Two passengers from different social classes fall in love aboard the Titanic."
-
-        ));
-
-        sceneItMovies.add(new SceneItMovie(
-                4L, "Barbie", 3L, Duration.ofMinutes(114),
-                "Barbie leaves Barbieland and discovers the real world."
+                502356L, "Mario Bros Movie", 1L, Duration.ofMinutes(148),
+                "Mario! wahoo!"
         ));
 
         /*
@@ -66,10 +55,8 @@ public class MoviePersistenceStub implements MoviePersistence {
          * Lets us get a movie's genres without storing genreList inside Movie
          * This is like MovieTag table in a real database
          */
-        movieTags.put(1L, new ArrayList<>(Arrays.asList(1L, 3L)));// Interstellar - Sci-Fi, Adventure
-        movieTags.put(2L, new ArrayList<>(Arrays.asList(1L, 2L)));// Inception - Sci-Fi, Action
-        movieTags.put(3L, new ArrayList<>(Arrays.asList(7L, 8L)));// Titanic - Romance, Drama
-        movieTags.put(4L, new ArrayList<>(Arrays.asList(4L, 5L)));// Barbie - Comedy, Fantasy
+        movieTags.put(1300968L, new ArrayList<>(Arrays.asList(1L, 3L)));// Hunger games - Sci-Fi, Adventure
+        movieTags.put(502356L, new ArrayList<>(Arrays.asList(1L, 2L)));// Mario Bros Movie - Sci-Fi, Action
 
         /*
          * Connect each movie to actors using another HashMap
@@ -80,12 +67,10 @@ public class MoviePersistenceStub implements MoviePersistence {
          */
 
         // Example:
-        // Movie ID 1 is Interstellar and its list contains three main actors in order (1 - Matthew, 2 - Anne, 3, Jessica)
+        // Movie ID 1300968L is Hunger games and its list contains three main actors in order (1 - Matthew, 2 - Anne, 3, Jessica)
 
-        movieActors.put(1L, new ArrayList<>(Arrays.asList(1L, 2L, 3L))); // Interstellar - Matthew McConaughey, Anne Hathaway, Jessica Chastain
-        movieActors.put(2L, new ArrayList<>(Arrays.asList(4L, 5L, 6L))); // Inception - Leonardo DiCaprio, Joseph Gordon-Levitt, Tom Hardy
-        movieActors.put(3L, new ArrayList<>(Arrays.asList(4L, 7L, 8L))); // Titanic - Leonardo DiCaprio, Kate Winslet, Billy Zane
-        movieActors.put(4L, new ArrayList<>(Arrays.asList(9L, 10L, 11L))); // Barbie - Margot Robbie, Ryan Gosling, America Ferrera
+        movieActors.put(1300968L, new ArrayList<>(Arrays.asList(1L, 2L, 3L))); // Hunger games - Matthew McConaughey, Anne Hathaway, Jessica Chastain
+        movieActors.put(502356L, new ArrayList<>(Arrays.asList(4L, 5L, 6L))); // Mario Bros Movie - Leonardo DiCaprio, Joseph Gordon-Levitt, Tom Hardy
     }
 
     public SceneItMovie getMovieById(long movieId) {
@@ -113,6 +98,7 @@ public class MoviePersistenceStub implements MoviePersistence {
         return results;
 
     }
+
     public List<Actor> getActorsByMovieId(long movieId) {
         List<Actor> results = new ArrayList<>();
         List<Long> actorIds = movieActors.get(movieId); // Gets the list of actor IDs associated with given movieID
