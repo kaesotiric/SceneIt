@@ -5,9 +5,11 @@ import static org.junit.Assert.*;
 
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
+import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.business.services.movie.MovieService;
+import com.example.sceneit.business.services.search.MovieRetrievalServiceException;
 import com.example.sceneit.persistence.stubs.ActorPersistenceStub;
 import com.example.sceneit.persistence.stubs.DirectorPersistenceStub;
 import com.example.sceneit.persistence.stubs.MoviePersistenceStub;
@@ -16,6 +18,7 @@ import com.example.sceneit.persistence.interfaces.ActorPersistence;
 import com.example.sceneit.persistence.interfaces.DirectorPersistence;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 import com.example.sceneit.persistence.interfaces.TagPersistence;
+import com.example.sceneit.persistence.tmdbAPI.MovieRetrievalException;
 
 import java.util.List;
 
@@ -53,6 +56,19 @@ public class SceneItMovieServiceTest {
         assertNull(sceneItMovie);
     }
 
+    @Test
+    public void getMovieById_shouldThrowServiceException_whenPersistenceFails() {
+        MovieService failingService = createFailingMovieService();
+
+        MovieRetrievalServiceException exception = assertThrows(
+                MovieRetrievalServiceException.class,
+                () -> failingService.getMovieById(1300968L)
+        );
+
+        assertEquals(MovieRetrievalServiceException.Field.MOVIE_DETAILS, exception.getField());
+        assertEquals("Unable to load movie details", exception.getMessage());
+    }
+
 
     @Test
     public void getGenreByMovieId_shouldReturnAssociatedGenres() {
@@ -75,6 +91,19 @@ public class SceneItMovieServiceTest {
     }
 
     @Test
+    public void getGenreByMovieId_shouldThrowServiceException_whenPersistenceFails() {
+        MovieService failingService = createFailingMovieService();
+
+        MovieRetrievalServiceException exception = assertThrows(
+                MovieRetrievalServiceException.class,
+                () -> failingService.getGenreByMovieId(1300968L)
+        );
+
+        assertEquals(MovieRetrievalServiceException.Field.GENRES, exception.getField());
+        assertEquals("Unable to load movie genres", exception.getMessage());
+    }
+
+    @Test
     public void getDirectorsByMovieId_shouldReturnAssociatedDirector() {
         // Interstellar directed by Christopher Nolan
         List<Director> directors = movieService.getDirectorsByMovieId(1300968L);
@@ -94,6 +123,19 @@ public class SceneItMovieServiceTest {
     }
 
     @Test
+    public void getDirectorsByMovieId_shouldThrowServiceException_whenPersistenceFails() {
+        MovieService failingService = createFailingMovieService();
+
+        MovieRetrievalServiceException exception = assertThrows(
+                MovieRetrievalServiceException.class,
+                () -> failingService.getDirectorsByMovieId(1300968L)
+        );
+
+        assertEquals(MovieRetrievalServiceException.Field.DIRECTORS, exception.getField());
+        assertEquals("Unable to load movie directors", exception.getMessage());
+    }
+
+    @Test
     public void getActorsByMovieId_shouldReturnEmptyList_whenMovieNotFound() {
         // Checks that an invalid movie ID returns no actors
         List<Actor> actors = movieService.getActorsByMovieId(99L);
@@ -101,7 +143,41 @@ public class SceneItMovieServiceTest {
         assertTrue(actors.isEmpty());
     }
 
+    @Test
+    public void getActorsByMovieId_shouldThrowServiceException_whenPersistenceFails() {
+        MovieService failingService = createFailingMovieService();
 
+        MovieRetrievalServiceException exception = assertThrows(
+                MovieRetrievalServiceException.class,
+                () -> failingService.getActorsByMovieId(1300968L)
+        );
+
+        assertEquals(MovieRetrievalServiceException.Field.CAST, exception.getField());
+        assertEquals("Unable to load movie actors", exception.getMessage());
+    }
+
+    @Test
+    public void getRandomMovie_shouldReturnMoviePreview() {
+        // Retrieves a random movie preview from the stub database
+        MoviePreview movie = movieService.getRandomMovie();
+
+        assertNotNull(movie);
+        assertTrue(movie.getMovieId() > 0);
+        assertNotNull(movie.getTitle());
+    }
+
+    @Test
+    public void getRandomMovie_shouldThrowServiceException_whenPersistenceFails() {
+        MovieService failingService = createFailingMovieService();
+
+        MovieRetrievalServiceException exception = assertThrows(
+                MovieRetrievalServiceException.class,
+                failingService::getRandomMovie
+        );
+
+        assertEquals(MovieRetrievalServiceException.Field.MOVIE_DETAILS, exception.getField());
+        assertEquals("Unable to load movie details", exception.getMessage());
+    }
 
     // Checks whether a genre exists in the returned list
     private boolean containsGenre(List<MovieTag> genres, String genreName) {
@@ -114,5 +190,39 @@ public class SceneItMovieServiceTest {
             }
         }
         return found;
+    }
+
+    private MovieService createFailingMovieService() {
+        MoviePersistence failingDB = new MoviePersistenceStub(
+                new TagPersistenceStub(),
+                new ActorPersistenceStub(),
+                new DirectorPersistenceStub()
+        ) {
+            @Override
+            public SceneItMovie getMovieById(long movieId) throws MovieRetrievalException {
+                throw new MovieRetrievalException("Simulated DB failure");
+            }
+
+            @Override
+            public List<MovieTag> getGenreByMovieId(long movieId) throws MovieRetrievalException {
+                throw new MovieRetrievalException("Simulated DB failure");
+            }
+
+            @Override
+            public List<Director> getDirectorsByMovieId(long movieId) throws MovieRetrievalException {
+                throw new MovieRetrievalException("Simulated DB failure");
+            }
+
+            @Override
+            public List<Actor> getActorsByMovieId(long movieId) throws MovieRetrievalException {
+                throw new MovieRetrievalException("Simulated DB failure");
+            }
+
+            @Override
+            public MoviePreview getRandomMovie() throws MovieRetrievalException {
+                throw new MovieRetrievalException("Simulated DB failure");
+            }
+        };
+        return new MovieService(failingDB);
     }
 }
