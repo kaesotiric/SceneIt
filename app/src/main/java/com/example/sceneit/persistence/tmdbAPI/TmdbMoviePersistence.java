@@ -6,10 +6,12 @@ import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.persistence.interfaces.MoviePersistence;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
+import uk.co.conoregan.themoviedbapi.model.core.Movie;
 import uk.co.conoregan.themoviedbapi.model.movies.MovieDb;
 import uk.co.conoregan.themoviedbapi.tools.TmdbException;
 
@@ -58,21 +60,18 @@ public class TmdbMoviePersistence implements MoviePersistence{
 
     @Override
     public MoviePreview getRandomMovie() {
-        int maxAttempts = 15;
-        int maxTmdbId = 1000000;
-
-        for (int attempt = 0; attempt < maxAttempts; attempt++) {
-            int randomMovieId = ThreadLocalRandom.current().nextInt(1, maxTmdbId);
-
-            try {
-                MovieDb tmdbMovie = getTmdbMovie(randomMovieId);
-                // Pass the already-fetched object directly to the converter
-                return converter.convertDBToMoviePrev(tmdbMovie);
-            } catch (Exception e) {
-                // If the movie doesn't exist and throws an error, ignore and retry
-            }
+        List<Movie> movies = new ArrayList<>();
+        try {
+            movies.addAll(fetcher.fetchPopularMovies(1));
+            movies.addAll(fetcher.fetchPopularMovies(2));
+            movies.addAll(fetcher.fetchPopularMovies(3));
+            movies.addAll(fetcher.fetchPopularMovies(4));
+            movies.addAll(fetcher.fetchPopularMovies(5));
+        } catch (TmdbException e) {
+            throw new MovieRetrievalException("Couldn't get a movie from the api");
         }
-        throw new MovieRetrievalException("Failed to find a valid random movie after " + maxAttempts + " attempts.");
+        int randomPage = ThreadLocalRandom.current().nextInt(1, movies.size());
+        return converter.convertToMoviePrev(movies.get(randomPage));
     }
 
 
