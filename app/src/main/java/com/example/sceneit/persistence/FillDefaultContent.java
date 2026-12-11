@@ -60,8 +60,8 @@ public class FillDefaultContent {
         likePersistence.addUpdateLike(new Like(commentId2, accountId1, LikeType.LIKE));
         likePersistence.addUpdateLike(new Like(commentId2, accountId2, LikeType.DISLIKE));
 
-        userQuestionnairePersistence.saveQuestionnaire(new UserQuestionnaire(accountId1, new ArrayList<>(List.of(1L, 2L, 3L)), new ArrayList<>(List.of(1L, 2L, 3L)), new ArrayList<>(List.of(1L, 2L, 3L)), new ArrayList<>(List.of(1L, 2L, 3L)), new ArrayList<>(List.of(1L, 2L, 3L))));
-        userQuestionnairePersistence.saveQuestionnaire(new UserQuestionnaire(accountId2, new ArrayList<>(List.of(4L, 5L, 6L)), new ArrayList<>(List.of(4L, 5L, 6L)), new ArrayList<>(List.of(4L, 5L, 6L)), new ArrayList<>(List.of(4L, 5L, 6L)), new ArrayList<>(List.of(4L, 5L, 6L))));
+        userQuestionnairePersistence.saveQuestionnaire(new UserQuestionnaire(accountId1, new ArrayList<>(List.of(1300968L, 27L)), new ArrayList<>(List.of(28L, 12L)), new ArrayList<>(List.of()), new ArrayList<>(List.of()), new ArrayList<>(List.of())));
+        userQuestionnairePersistence.saveQuestionnaire(new UserQuestionnaire(accountId2, new ArrayList<>(List.of(502356L, 10402L)), new ArrayList<>(List.of(12L, 16L)), new ArrayList<>(List.of()), new ArrayList<>(List.of()), new ArrayList<>(List.of())));
     }
 }
 
