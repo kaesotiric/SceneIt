@@ -43,18 +43,16 @@ public class LikePersistenceReal implements LikePersistence {
 
     @Override
     public void addUpdateLike(Like like) {
-        String insertSQL = "INSERT INTO likes " +
+        String insertSQL = "INSERT OR REPLACE INTO likes " +
                 "(accountID, reviewID, likeType) " +
-                "VALUES (?, ?, ?) " +
-                "ON CONFLICT (accountID, reviewID) " +
-                "DO UPDATE SET likeType = ?;";
+                "VALUES (?, ?, ?);";
+
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(insertSQL)) {
             pstmt.setLong(1, like.getAccountId());
             pstmt.setLong(2, like.getReviewId());
             pstmt.setString(3, like.getLikeType().toString());
-            pstmt.setString(4, like.getLikeType().toString());
             pstmt.executeUpdate();
 
         } catch (SQLException e) {
