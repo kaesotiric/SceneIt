@@ -186,7 +186,6 @@ public class Services {
         discoveryPersistence = null;
         movieSearchService = null;
         listService = null;
-        likePersistence = null;
         questionnaireService = null;
         discoveryQueueService = null;
     }

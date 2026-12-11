@@ -45,6 +45,27 @@ public class TmdbMovieConverter {
         );
     }
 
+    // Converts a db movie to our own movie object
+    public MoviePreview convertDBToMoviePrev(MovieDb dbMovie) {
+        Objects.requireNonNull(dbMovie);
+
+        String posterPath = dbMovie.getPosterPath(); // Gets the poster path from TMDB
+        String posterUrl = null; // URL for movie poster
+
+        if (posterPath != null && !posterPath.isEmpty()) {
+            posterUrl = POSTER_BASE_URL + posterPath;
+        }
+
+        // Create our own MoviePreview object
+        return new MoviePreview(
+                dbMovie.getId(),
+                dbMovie.getTitle(),
+                dbMovie.getOverview(),
+                posterUrl,
+                dbMovie.getVoteAverage()
+        );
+    }
+
     // Converts detailed tmdb movie info into our own SceneItMovie entity
     public SceneItMovie convertToMovie(MovieDb tmdbMovie, long directorId) {
         Objects.requireNonNull(tmdbMovie);

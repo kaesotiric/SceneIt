@@ -7,6 +7,7 @@
     <string name="greeting">Hi, %1$s!</string>
     <string name="sign_in">Sign in</string>
     <string name="log_out">Log out</string>
+    <string name="roll_the_film">Roll the Film</string>string>
 
     <!-- account screens -->
     <string name="username_hint">Username</string>

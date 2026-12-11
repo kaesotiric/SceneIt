@@ -2,6 +2,7 @@ package com.example.sceneit.persistence.stubs;
 
 import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
+import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.domain.entities.SceneItMovie;
 import com.example.sceneit.business.domain.entities.MovieTag;
 import com.example.sceneit.persistence.interfaces.ActorPersistence;
@@ -16,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Random;
 
 public class MoviePersistenceStub implements MoviePersistence {
     private final List<SceneItMovie> sceneItMovies;
@@ -135,5 +137,17 @@ public class MoviePersistenceStub implements MoviePersistence {
         return results; // Returns the directors associated with the movie
     }
 
+    @Override
+    public MoviePreview getRandomMovie() {
+        if (sceneItMovies == null || sceneItMovies.isEmpty()) {
+            return null;
+        }
+
+        Random random = new Random();
+        int randomIndex = random.nextInt(sceneItMovies.size());
+        SceneItMovie movie = sceneItMovies.get(randomIndex);
+        return new MoviePreview(movie.getMovieId(), movie.getTitle(), movie.getPlotSummary(), "no poster", 4D);
+        //poster and rating don't exist out of api so using placeholders here
+    }
 }
 
