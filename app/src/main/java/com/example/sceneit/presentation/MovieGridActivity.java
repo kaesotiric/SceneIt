@@ -41,6 +41,10 @@ public class MovieGridActivity extends AppCompatActivity {
         // edit preferences lets the user retake the questionnaire, based on that, for you row follows the new answers.
         ImageButton rollTheFilmButton = findViewById(R.id.rollTheFilmButton);
         rollTheFilmButton.setOnClickListener(v -> {
+            // Logged out user shouldnt be able to retrieve a random movie
+            if (Services.getSessionManager().getCurrentAccount() == null) {
+                return;
+            }
             rollTheFilmButton.setEnabled(false);
             executor.execute(() -> {
                 try {
@@ -168,9 +172,12 @@ public class MovieGridActivity extends AppCompatActivity {
     private void updateAccountRow() {
         TextView greetingText = findViewById(R.id.greetingText);
         Button accountButton = findViewById(R.id.accountButton);
+        ImageButton rollTheFilmButton = findViewById(R.id.rollTheFilmButton);
         AccountInfo account = Services.getSessionManager().getCurrentAccount();
 
         if (account == null) {
+            // Hides rtf for guest users
+            rollTheFilmButton.setVisibility(View.GONE);
             // the user has not logged in, the sign-in button is displayed.
             // the button opens the sign in screen.
             greetingText.setText("");
@@ -178,6 +185,8 @@ public class MovieGridActivity extends AppCompatActivity {
             accountButton.setOnClickListener(v ->
                     startActivity(new Intent(this, SignInActivity.class)));
         } else {
+            // Shows rtf to logged in users
+            rollTheFilmButton.setVisibility(View.VISIBLE);
             // if the user is logged in, greet them by their nickname, and the button opens their account page.
             greetingText.setText(getString(R.string.greeting, account.getNickname()));
             accountButton.setText(R.string.account);
