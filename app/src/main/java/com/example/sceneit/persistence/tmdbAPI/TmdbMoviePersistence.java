@@ -66,13 +66,6 @@ public class TmdbMoviePersistence implements MoviePersistence{
 
             try {
                 MovieDb tmdbMovie = getTmdbMovie(randomMovieId);
-                if (tmdbMovie == null
-                        || tmdbMovie.getRuntime() == null
-                        || tmdbMovie.getRuntime() == 0
-                        || tmdbMovie.getTitle() == null
-                        || tmdbMovie.getPosterPath() == null) {
-                    continue;
-                }
                 // Pass the already-fetched object directly to the converter
                 return converter.convertDBToMoviePrev(tmdbMovie);
             } catch (Exception e) {

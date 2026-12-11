@@ -13,8 +13,6 @@ import com.example.sceneit.persistence.interfaces.MoviePersistence;
 import java.util.List;
 import java.util.Objects;
 
-import uk.co.conoregan.themoviedbapi.model.core.Movie;
-
 /* Handles the business logic */
 
 public class MovieService {
