@@ -2,7 +2,9 @@ package com.example.sceneit.presentation;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.SearchView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -13,15 +15,16 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.sceneit.R;
 import com.example.sceneit.application.Services;
 import com.example.sceneit.business.domain.entities.MoviePreview;
+import com.example.sceneit.business.services.discovery.DiscoveryQueueService;
 import com.example.sceneit.business.services.movie.HomeDiscoveryService;
 import com.example.sceneit.business.dto.AccountInfo;
+import com.example.sceneit.business.services.questionnaire.QuestionnaireNotFoundException;
 import com.example.sceneit.persistence.FillDefaultContent;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
 import java.util.List;
-
 
 // the home/main screen: displays popular, now playing and upcoming movies
 public class MovieGridActivity extends AppCompatActivity {
@@ -33,6 +36,10 @@ public class MovieGridActivity extends AppCompatActivity {
         setContentView(R.layout.activity_movie_grid); // loading the activity_movie_grid.xml layout
         setupSearch();
         loadRows();
+
+        // edit preferences lets the user retake the questionnaire, based on that, for you row follows the new answers.
+        Button editPreferencesButton = findViewById(R.id.changeTasteButton);
+        editPreferencesButton.setOnClickListener(v-> startActivity(new Intent(this, QuestionnaireActivity.class)));
 
         AccountPersistence accountPersistence = Services.getAccountService(this).getAccountPersistence();
         MovieListPersistence movieListPersistence = Services.getListService(this).getMovieListPersistence();
@@ -70,6 +77,7 @@ public class MovieGridActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         updateAccountRow();
+        loadForYou();
     }
 
     // fetches Popular, nowPlaying, upcoming rows on a background thread, since android doesn't
@@ -96,6 +104,35 @@ public class MovieGridActivity extends AppCompatActivity {
             }
         }).start();
     }
+
+    // the for you row is personal, so only signed-in users see it. it reloads every time home screen comes back.
+    // so a new review or a retaken questionnaire, changes the picks right away.
+    private void loadForYou(){
+        LinearLayout forYouSection = findViewById(R.id.forYouSection);
+        if (Services.getSessionManager().getCurrentAccount() == null){
+            forYouSection.setVisibility(View.GONE);
+            return;
+        }
+        forYouSection.setVisibility(View.VISIBLE);
+
+        // picking movies takes many tmdb calls, so it runs in a background thread like other rows
+        DiscoveryQueueService queueService = Services.getDiscoveryQueueService(this);
+        new Thread(() -> {
+            try {
+                List<MoviePreview> picks = queueService.generateQueue(ROW_SIZE);
+                runOnUiThread(() -> showRow(R.id.forYouRow, picks));
+            } catch(QuestionnaireNotFoundException e){
+                // no answers yet, so there's nothing personal to show
+                runOnUiThread(()-> forYouSection.setVisibility(View.GONE));
+            } catch (RuntimeException e){
+                // no internet or a bad token. tells the user instead of crashing the app.
+                runOnUiThread(() ->
+                        Toast.makeText(this, R.string.for_you_load_error, Toast.LENGTH_LONG).show());
+            }
+        }).start();
+    }
+
+
 
     // gives one row its movies. tapping a poster opens that movie's details
     private void showRow(int rowId, List<MoviePreview> movies){

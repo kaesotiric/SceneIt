@@ -11,9 +11,10 @@ import com.example.sceneit.business.services.movie.MovieService;
 import com.example.sceneit.business.services.review.ReviewService;
 import com.example.sceneit.business.services.search.MovieSearchService;
 import com.example.sceneit.business.session.SessionManager;
+import com.example.sceneit.persistence.interfaces.LikePersistence;
 import com.example.sceneit.persistence.interfaces.MovieDiscoveryPersistence;
-import com.example.sceneit.persistence.interfaces.MoviePersistence;
 import com.example.sceneit.persistence.reals.AccountPersistenceReal;
+import com.example.sceneit.persistence.reals.LikePersistenceReal;
 import com.example.sceneit.persistence.reals.MovieListPersistenceReal;
 import com.example.sceneit.persistence.reals.ReviewPersistenceReal;
 import com.example.sceneit.persistence.tmdbAPI.TmdbAndroidHttpClient;
@@ -21,6 +22,11 @@ import com.example.sceneit.persistence.tmdbAPI.TmdbMovieConverter;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieDiscoveryPersistence;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieFetcher;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMoviePersistence;
+import com.example.sceneit.business.services.questionnaire.UserQuestionnaireService;
+import com.example.sceneit.business.services.discovery.DiscoveryQueueService;
+import com.example.sceneit.business.services.discovery.WeightedRecommendationStrategy;
+import com.example.sceneit.persistence.reals.UserQuestionnairePersistenceReal;
+import com.example.sceneit.persistence.tmdbAPI.TmdbMovieRecommendationPersistence;
 
 import org.jetbrains.annotations.TestOnly;
 
@@ -38,6 +44,9 @@ public class Services {
     private static MovieDiscoveryPersistence discoveryPersistence = null;
     private static MovieSearchService movieSearchService = null;
     private static ListService listService = null;
+    private static LikePersistence likePersistence = null;
+    private static UserQuestionnaireService questionnaireService;
+    private static DiscoveryQueueService discoveryQueueService;
 
     // Creates the service the first time, then hands it to every screen the same one
     public static synchronized MovieService getMovieService() {
@@ -90,7 +99,9 @@ public class Services {
     public static synchronized ReviewService getReviewService(Context context) {
         if (reviewService == null) {
             getAccountService(context);
-            reviewService = new ReviewService(new ReviewPersistenceReal(context.getApplicationContext()), Clock.systemDefaultZone(), getSessionManager());
+            reviewService = new ReviewService(new ReviewPersistenceReal(context.getApplicationContext()),
+                    new LikePersistenceReal(context.getApplicationContext()),
+                    Clock.systemDefaultZone(), getSessionManager());
         }
         return reviewService;
     }
@@ -110,14 +121,35 @@ public class Services {
         }
         return movieSearchService;
     }
+    // Questionnaire service
+    public static synchronized UserQuestionnaireService getQuestionnaireService(Context context) {
+        if (questionnaireService == null) {
+            questionnaireService = new UserQuestionnaireService(
+                    new UserQuestionnairePersistenceReal(context.getApplicationContext())
+            );
+        }
+        return questionnaireService;
+    }
 
+    // Discovery queue service
+    public static synchronized DiscoveryQueueService getDiscoveryQueueService(Context context) {
+        if (discoveryQueueService == null) {
+            discoveryQueueService = new DiscoveryQueueService(
+                    getQuestionnaireService(context),
+                    getReviewService(context),
+                    getSessionManager(),
+                    new TmdbMovieRecommendationPersistence(createTmdbFetcher(), new TmdbMovieConverter()),
+                    new WeightedRecommendationStrategy()
+            );
+        }
+        return discoveryQueueService;
+    }
     //Special method(s) for testing (AND ONLY TESTING)
     //Needed to inject objects for UI tests
     @TestOnly
     public static void setSessionManager(SessionManager newManager){
         sessionManager = newManager;
     }
-
     @TestOnly
     public static void setListService(ListService service){
         listService = service;

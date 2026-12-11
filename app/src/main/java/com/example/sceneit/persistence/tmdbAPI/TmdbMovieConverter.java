@@ -5,6 +5,7 @@ import com.example.sceneit.business.domain.entities.Actor;
 import com.example.sceneit.business.domain.entities.Director;
 import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.domain.entities.MovieTag;
+import com.example.sceneit.business.dto.RecommendationCandidate;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import uk.co.conoregan.themoviedbapi.model.movies.Cast;
 import uk.co.conoregan.themoviedbapi.model.movies.Credits;
 import uk.co.conoregan.themoviedbapi.model.movies.Crew;
 import uk.co.conoregan.themoviedbapi.model.movies.MovieDb;
+import uk.co.conoregan.themoviedbapi.model.people.credits.MovieCrew;
 
 /*This class will take the tmdb objects and then convert it to usable Movie class objects */
 public class TmdbMovieConverter {
@@ -138,5 +140,67 @@ public class TmdbMovieConverter {
         }
 
         return actors;
+    }
+    // Converts a tmdb movie into a recommendation candidate
+    public RecommendationCandidate convertToRecommendationCandidate(Movie movie) {
+        Objects.requireNonNull(movie);
+
+        return new RecommendationCandidate(
+                convertToMoviePrev(movie),
+                convertGenreIds(movie.getGenreIds())
+        );
+    }
+
+    // Converts a list of tmdb movies into recommendation candidates
+    public List<RecommendationCandidate> convertToRecommendationCandidates(List<Movie> movies) {
+        Objects.requireNonNull(movies);
+        List<RecommendationCandidate> candidates = new ArrayList<>();
+
+        for (Movie movie: movies) {
+            candidates.add(convertToRecommendationCandidate(movie));
+        }
+
+        return candidates;
+    }
+
+    // Converts directed movies into recommendation candidates
+    public List<RecommendationCandidate> convertDirectorMovies(List<MovieCrew> movies) {
+        Objects.requireNonNull(movies);
+        List<RecommendationCandidate> candidates = new ArrayList<>();
+
+        for (MovieCrew movie: movies) {
+            String posterUrl = null;
+            String posterPath = movie.getPosterPath();
+
+            if (posterPath != null && !posterPath.isEmpty()) {
+                posterUrl = POSTER_BASE_URL + posterPath;
+            }
+
+            MoviePreview preview = new MoviePreview(
+                    movie.getId(),
+                    movie.getTitle(),
+                    movie.getOverview(),
+                    posterUrl,
+                    movie.getVoteAverage()
+            );
+
+            candidates.add(new RecommendationCandidate(
+                    preview,
+                    convertGenreIds(movie.getGenreIds())
+            ));
+        }
+        return candidates;
+    }
+
+    // Converts tmdb genre ids into our Long id format
+    private List<Long> convertGenreIds(List<Integer> genreIds) {
+        List<Long> convertedIds = new ArrayList<>();
+
+        if (genreIds != null) {
+            for (Integer id: genreIds) {
+                convertedIds.add(id.longValue());
+            }
+        }
+        return convertedIds;
     }
 }

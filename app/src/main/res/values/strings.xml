@@ -40,15 +40,30 @@
     <string name="review_delete_error">Something went wrong deleting the review.</string>
     <string name="review_sign_in">Sign in to make a review!</string>
     <string name="review_load_error">Couldn\'t load reviews. Check your connection.</string>
+    <string name="like">Like</string>
+    <string name="dislike">Dislike</string>
+    <string name="like_text">Sign in to like or dislike!</string>
+    <string name="comment_button">Add a comment!</string>
+    <string name="comment_sign_in">Sign in to make a comment!</string>
+    <string name="show_comment_button">Show comments</string>
+    <string name="hide_comment_button">Hide comments</string>
+    <string name="comment_deleted">Comment deleted!</string>
+    <string name="comment_delete_error">Something went wrong deleting the comment.</string>
+    <string name="like_load_error">Couldn\'t load likes. Check your connection.</string>
+
 
     <!-- sceneItMovie create review -->
     <string name="write_review_title">Write a Review</string>
+    <string name="write_comment">Write a comment</string>
     <string name="rating_label">Your Rating</string>
     <string name="review_content_hint">Share your thoughts about the movie…</string>
+    <string name="comment_content_hint">Share a comment…</string>
     <string name="submit_review">Post Review</string>
     <string name="save_changes_button">save changes</string>
     <string name="review_error">Something went wrong with the review.</string>
     <string name="review_submit_error">Couldn\'t save your review. Check your connection.</string>
+    <string name="comment_submit_error">Couldn\'t save your comment. Check your connection.</string>
+    <string name="submit_comment">Post Comment</string>
 
     <!-- Movie search -->
     <string name="search_results_title">Results for: %1$s</string>
@@ -64,7 +79,7 @@
     <string name="list_row">%1$s %2$s</string>
     <string name="icon_favourites">♥</string>
     <string name="icon_wishlist">🔖</string>
-    <string name="icon_watched">✓</string>
+    <string name="icon_watched">👁</string>
     <string name="icon_custom">📁</string>
     <string name="new_list_hint">New list name</string>
     <string name="create_list">Create</string>
@@ -88,7 +103,7 @@
 
     <!-- save buttons on movie details -->
     <string name="in_list">✓ %1$s</string>
-    <string name="add_to_custom_list">Add to list...</string>
+    <string name="add_to_custom_list">Add to list…</string>
     <string name="sign_in_to_save">Sign in to save movies to your lists</string>
     <string name="no_custom_lists">Create a list on your account page first</string>
     <string name="added_to_list">Added to %1$s</string>
@@ -97,4 +112,31 @@
     <string name="wishlist">Wishlist</string>
     <string name="watched">Watched</string>
 
+    <!-- my reviews -->
+    <string name="my_posts">Reviews &amp; replies</string>
+    <string name="your_posts">Your posts</string>
+    <string name="my_posts_row">💬 Reviews &amp; replies</string>
+    <string name="no_posts_yet">You haven\'t written any reviews or replies yet.</string>
+    <string name="my_posts_load_error">Couldn\'t load your reviews and replies.</string>
+    <string name="review_heading">🎬 Review · %1$s · %2$d★</string>
+    <string name="reply_heading">💬 Reply · to %1$s</string>
+    <string name="like_count">👍 %1$d</string>
+    <string name="row_arrow">›</string>
+    <string name="sort_newest">Newest</string>
+    <string name="sort_most_liked">Most liked</string>
+
+    <!-- Movie taste questionnaire -->
+    <string name="your_taste">Your taste</string>
+    <string name="taste_hint">Pick at least 2 genres you like, and any you don\'t. We\'ll use them to recommend movies for you.</string>
+    <string name="genres_liked">Genres you like</string>
+    <string name="genres_disliked">Genres you don\'t like</string>
+    <string name="save_taste">Save</string>
+    <string name="taste_need_two">Pick at least 2 genres you like</string>
+    <string name="taste_saved">Saved your preferences</string>
+    <string name="taste_save_error">Couldn\'t save your preferences.</string>
+
+    <!-- For you row on home -->
+    <string name="for_you">For you</string>
+    <string name="change_taste">Edit preferences ›</string>
+    <string name="for_you_load_error">Couldn\'t load your picks. Check your connection.</string>
 </resources>
