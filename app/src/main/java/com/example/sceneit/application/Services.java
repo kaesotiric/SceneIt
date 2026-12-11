@@ -27,6 +27,9 @@ import com.example.sceneit.business.services.discovery.DiscoveryQueueService;
 import com.example.sceneit.business.services.discovery.WeightedRecommendationStrategy;
 import com.example.sceneit.persistence.reals.UserQuestionnairePersistenceReal;
 import com.example.sceneit.persistence.tmdbAPI.TmdbMovieRecommendationPersistence;
+
+import org.jetbrains.annotations.TestOnly;
+
 import java.time.Clock;
 
 import uk.co.conoregan.themoviedbapi.TmdbApi;
@@ -140,5 +143,42 @@ public class Services {
             );
         }
         return discoveryQueueService;
+    }
+    //Special method(s) for testing (AND ONLY TESTING)
+    //Needed to inject objects for UI tests
+    @TestOnly
+    public static void setSessionManager(SessionManager newManager){
+        sessionManager = newManager;
+    }
+    @TestOnly
+    public static void setListService(ListService service){
+        listService = service;
+    }
+    @TestOnly
+    public static void setReviewService(ReviewService service){reviewService = service;}
+    @TestOnly
+    public static void setHomeDiscoveryService(HomeDiscoveryService discoveryService){homeDiscoveryService = discoveryService;}
+    @TestOnly
+    public static void setMovieService(MovieService service){
+        movieService = service;
+    }
+    @TestOnly
+    public static void setDiscoveryQueueService(DiscoveryQueueService service){
+        discoveryQueueService = service;
+    }
+    // Resets cached services between tests
+    @TestOnly
+    public static synchronized void resetServices(){
+        movieService = null;
+        sessionManager = null;
+        accountService = null;
+        homeDiscoveryService = null;
+        reviewService = null;
+        discoveryPersistence = null;
+        movieSearchService = null;
+        listService = null;
+        likePersistence = null;
+        questionnaireService = null;
+        discoveryQueueService = null;
     }
 }

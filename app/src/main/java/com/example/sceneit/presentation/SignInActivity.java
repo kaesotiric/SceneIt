@@ -65,5 +65,4 @@ public class SignInActivity extends AppCompatActivity {
             //Goes back to screen user was on
             finish();});
     }
-
 }

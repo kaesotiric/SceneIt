@@ -24,7 +24,7 @@ public class WeightedRecommendationStrategy implements RecommendationStrategy {
 
     // To calc review weights
     private static final int MIN_RATING = ReviewValidators.RATING_MIN;
-    private static final int MAX_RATING = ReviewValidators.RATING_MAX;;
+    private static final int MAX_RATING = ReviewValidators.RATING_MAX;
     private static final int NEUTRAL_RATING = (MIN_RATING+MAX_RATING)/2;
     private static final int REVIEW_MULTIPLIER = 2;
 

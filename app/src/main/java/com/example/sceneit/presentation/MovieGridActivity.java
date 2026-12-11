@@ -18,12 +18,12 @@ import com.example.sceneit.business.domain.entities.MoviePreview;
 import com.example.sceneit.business.services.discovery.DiscoveryQueueService;
 import com.example.sceneit.business.services.movie.HomeDiscoveryService;
 import com.example.sceneit.business.dto.AccountInfo;
-import com.example.sceneit.business.services.questionnaire.QuestionnaireAlrdyExistException;
 import com.example.sceneit.business.services.questionnaire.QuestionnaireNotFoundException;
 import com.example.sceneit.persistence.FillDefaultContent;
 import com.example.sceneit.persistence.interfaces.AccountPersistence;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
+
 
 import java.util.List;
 

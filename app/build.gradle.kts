@@ -1,3 +1,4 @@
+import org.gradle.kotlin.dsl.androidTestImplementation
 import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
@@ -49,7 +50,6 @@ android {
         }
     }
 
-    //Added specifically for Robolectric
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -57,6 +57,7 @@ android {
         unitTests.all {
             it.jvmArgs("-noverify") //Needed to run with coverage because of Robolectric (Known bug)
         }
+        animationsDisabled = true
     }
 }
 
@@ -66,6 +67,9 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.espresso.contrib)
+    implementation(libs.androidx.espresso.core)
+    implementation(libs.androidx.espresso.intents)
     implementation(libs.androidx.junit)
     implementation(libs.material)
     implementation(libs.sqlite.jdbc)
@@ -77,4 +81,12 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1") //Needed to test Context in real DB
     testImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1") //Espresso testing for E2E
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:rules:1.6.1")
+    implementation("androidx.test.espresso:espresso-idling-resource:3.7.0")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
+    androidTestImplementation("androidx.test.espresso:espresso-contrib:3.6.1")
 }

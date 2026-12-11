@@ -8,7 +8,6 @@ public class ListNameValidators {
     public static final String[] ILLEGAL_CHARS = {"\n", "\r", "\t", "\\"}; // different from the one for username, I think we should allow more special characters
 
     public static final int MAX_LIST_NAME_LENGTH = 100; // set it to 100 for now, see if we have more ideas
-
     public static void validateCustomListName(String listName){
         if(listName == null || listName.isBlank())
             throw new ListNameValidationException("List's name cannot be empty, but is empty");
