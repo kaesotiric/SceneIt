@@ -162,4 +162,23 @@ public class Services {
     public static void setMovieService(MovieService service){
         movieService = service;
     }
+    @TestOnly
+    public static void setDiscoveryQueueService(DiscoveryQueueService service){
+        discoveryQueueService = service;
+    }
+    // Resets cached services between tests
+    @TestOnly
+    public static synchronized void resetServices(){
+        movieService = null;
+        sessionManager = null;
+        accountService = null;
+        homeDiscoveryService = null;
+        reviewService = null;
+        discoveryPersistence = null;
+        movieSearchService = null;
+        listService = null;
+        likePersistence = null;
+        questionnaireService = null;
+        discoveryQueueService = null;
+    }
 }

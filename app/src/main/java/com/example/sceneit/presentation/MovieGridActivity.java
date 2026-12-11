@@ -24,6 +24,7 @@ import com.example.sceneit.persistence.interfaces.AccountPersistence;
 import com.example.sceneit.persistence.interfaces.MovieListPersistence;
 import com.example.sceneit.persistence.interfaces.ReviewPersistence;
 
+
 import java.util.List;
 
 // the home/main screen: displays popular, now playing and upcoming movies
