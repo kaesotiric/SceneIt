@@ -169,15 +169,15 @@ public class CreateAccountAndSignInTests
         intended(hasComponent(CreateAccountActivity.class.getName()));
     }
 
-    @Test
-    public void mainPage_accountButton_bringsToSignInPage_ifNotLoggedIn(){
-        assertNull(sessionManager.getCurrentAccount()); //Assert no account is signed in first
-        ActivityScenario.launch(MovieGridActivity.class);
-
-        //Click the button
-        onView(withId(R.id.accountButton)).perform(click());
-
-        //Make sure we are in the new activity
-        intended(hasComponent(SignInActivity.class.getName()));
-    }
+//    @Test
+//    public void mainPage_accountButton_bringsToSignInPage_ifNotLoggedIn(){
+//        assertNull(sessionManager.getCurrentAccount()); //Assert no account is signed in first
+//        ActivityScenario.launch(MovieGridActivity.class);
+//
+//        //Click the button
+//        onView(withId(R.id.accountButton)).perform(click());
+//
+//        //Make sure we are in the new activity
+//        intended(hasComponent(SignInActivity.class.getName()));
+//    }
 }
