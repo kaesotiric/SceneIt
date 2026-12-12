@@ -3,6 +3,7 @@
 ## Overview
 SceneIt is a movie application designed to help find your favourite movies. We offer many services such as tailored recommendations, the latest and most popular movies, a search function, lists for organizing and reviews to share your thoughts on movies
 
+### Website Link: https://scene-it-website.netlify.app/
 ### Website folder: [website](https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a01-g09-scene_it/-/tree/ae6b8a9b0f2739c42aceef15b15ff3faa23fe277/website)
 The project's website. Instructions here:
 
