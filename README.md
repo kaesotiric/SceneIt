@@ -10,8 +10,8 @@ To run the website, install ruby and run “gem install bundler” in the termin
 
 ## Android Studio + SDK Requirements
 - Android Studio Version: Quail4[2026.1.4]
-- Compile SDK: Android API 24
-- Target SDK: Android API 24
+- Compile SDK: Android API 37
+- Target SDK: Android API 37
 - Minimum SDK: Android API 24
 
 # Instructions
