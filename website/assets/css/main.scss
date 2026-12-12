@@ -1,0 +1,18 @@
+---
+---
+
+@charset "utf-8";
+
+/* Custom Cool Blue Palette (must stay ABOVE @import) */
+$background-color: #c5d6e8; // Soft cool blue-gray page background
+$primary-color: #1e6091;    // Deep ocean blue for links, buttons, and highlights
+$text-color: #1b263b;       // Dark navy-slate text for crisp readability
+$border-color: #c5d6e8;     // Subtle blue-tinted borders
+
+@import "minimal-mistakes/skins/{{ site.minimal_mistakes_skin | default: 'aqua' }}";
+@import "minimal-mistakes";
+
+.site-logo img {
+  max-height: 5rem;
+  width: auto;
+}
