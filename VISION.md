@@ -5,10 +5,6 @@ Vihara Thewmika Wijesingha Wijesingha Mudiyanselage
 Norbert Siemens Harder  
 Ruijie Lin  
 
-## SUMMARY
-Scene-It is a system designed to keep track of movies that users have already watched, as well as to provide a more efficient way to find new movies that users are interested in. Users will be able to browse movies, rate them, search by title or a variety of categories such as genre, year, actors/directors, awards the movies obtained and more .
-
-
 ## VISION STATEMENT
 
 Scene-It is a sceneItMovie review, tracking, and discovery system that helps sceneItMovie lovers decide what movies to watch.
@@ -23,20 +19,6 @@ Scene-It is designed to solve a key issue in personal entertainment: When you wa
 
 
 Our project success will be measured by network traffic and account creation, with the goal of 1000 active accounts each month. This would demonstrate that the   that the user interface is functional enough to navigate and that they are finding value in the app. Additionally, a user satisfaction of 80% or higher will indicate that our feautures are genuinely solving customer's goals and problems.
-
-## API KEY SETUP IF USING THE APK
-
-1. Ensure device have internet.
-2. Install and run the APK. No API key required since TMDB API token is already included in the compiled APK.
-
-## API KEY SETUP IF CLONING FROM GITLAB
-
-1. Create a file named .env in the project root directory.
-2. Add the following line in the file:
-    `TMDB_READ_TOKEN=INSERT_TMDB_READ_ACCESS_TOKEN`
-3. Replace INSERT_TMDB_READ_ACCESS_TOKEN with our REAL access token that is provided privately.
-4. Sync the Gradle project and run the application in Android Studio.
-5. The application automatically loads the token through BuildConfig.TMDB_READ_TOKEN.
 
 
 
