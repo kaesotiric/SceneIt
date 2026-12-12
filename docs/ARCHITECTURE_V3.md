@@ -1,0 +1,239 @@
+Scene It Architecture Overview
+=======
+
+Scene It uses a 3-tier software architecture:
+    - Presentation
+    - Business (Logic)
+    - Persistence
+
+  Additionally, we have the Application layer as a middle layer
+
+- Presentation: 
+  - AccountActivity.java
+    - The account details screen, showing things like lists and other user information. Requires that the user is logged in
+  - CommentActionHandler.java
+    - Helps with creating and updating review comments
+  - CreateAccountActivity.java
+    - Visual activity that lets the user create a new account
+  - CreateReviewActivity.java
+    - Visual activity that lets the user creates a new reviews. Will prompt the user to log in if they are not already when attempting to access this activity
+  - ListIcons.java
+    - List icons for the buttons used in MovieDetailsLists and AccountActivity
+  - ListMoviesActivity.java
+    - Holds and displays a single lists' movies
+  - MovieDetailsActivity.java
+    - Display more details about a movie once clicked on, including cast, director, genre(s) and more
+  - MovieDetailsLists.java
+    - Displays the list operation buttons inside a Movie Details Activity
+  - MovieDetailsReviews.java
+    - Diplays reviews and comments inside a Movie Details ActivityMovieDetailsActivity
+  - MovieGridActivty.java
+    - Visually displays the movies in our system, specifically the poster and title of the movie
+  - MovieRowAdapter.java
+    - Turns each movie preview into one poster card in a home screen row for our new and improved way to show movies to the user
+  - MovieSearchActivity.java
+    - The search bar, which allows users to manually search for a particular movie
+  - MyPostsActivity.java
+    - Shows the user a history of their comments and reviews
+  - QuestionnaireActivity.java
+    - Shows the Movie Questionnaire to a user, or lets them update it
+  - ReviewActionHandler.java
+    - Handles all actions involving reviews, such as create, edit and delete, so that the user can attempt these actions
+  - ReviewAdapter.java
+    - Converts each individual review into a view of all reviews under the MovieDetailsReviews.java activity
+  - SignInActivity.java
+    - Visual activity that lets a user sign-in to their account
+  - TextRowAdapter.java
+    - One line of text per row, used for list names on the account page and movie titles in a list.
+
+- Application Layer
+  - Services.java
+    - Creates the services and selects between real and stub DBs
+
+- Business Layer
+  - domain (subfolder)
+    - entities (subfolder)
+      - [All of our DTOs; Listed later]
+    - validators (subfolder)
+      - AccountValidators.java
+        - Handles all validation in fetching and account creation
+        - Includes handling empty/invalid input, too few characters and our decided illegal characters as input
+      - ReviewValidators.java
+        - Handles all validation in fetching and review creation
+        - Includes handling empty/invalid descriptions, invalid ratings, etc.
+      - ListNameValidators.java
+        - Ensures that when creating a new list, the name provided is valid
+    - [ReviewValidationException.java, AccountValidationException.java, ListNameValidationException.java and UnknownListType.java live here]
+  - dto (subfolder)
+    - AccountInfo.java
+      - Holds the username, nickname and id of a given account. Passed into things like SessionManager.java
+    - RecommendationsCandidate.java
+      - Holds info and the preview for a movie we may recommend to a user in the DiscoveryQueue
+  - exceptions (subfolder)
+    - AuthenticationException.java (see later)
+    - AuthorizationException.java (see later)
+  - security (subfolder)
+    - PasswordEncoder.java
+        - Encodes/hashes the user's password using PBKDF2 with HMAC-SHA-256 before storage
+  - services (subfolder)
+    - account (subfolder)
+      - dto (subfolder)
+        - CreateAccountRequest.java
+            - Holds the information to be sent when creating a new account
+        - LoginRequest.java
+            - Holds the information to be sent when signing into an existing account
+      - AccountService.java
+        - Handles all account related operations, including creation, fetching, login, etc.
+      - AccountNotFoundException lives here too
+    - discovery (subfolder)
+      - DiscoveryQueueService.java
+        - Handles the Discovery Queue operations, a service that dynamically updates itself based on user interactions
+      - RecommendationStrategy.java
+        - An interface for the strategy pattern, to be able to choose what type of dynamic stategy to use in the Discovery Queue
+      - WeightedRecommendationStrategy.java
+        - Implements RecommendationStrategy.java, dictates what is changed in the queue based off a weighted function
+      - ScoredMovie.java
+        - DTO that uses RecommendationCandidate and gives it a weighted score
+      - DiscoveryQueueRetrievalException.java also lives here
+    - lists (subfolder)
+      - ListService.java
+        - Handles all list related operations, such as creating and deleting lists.
+      - (ListNotFoundException.java and DuplicateMovieInSameListException.java live here.)
+    - movie (subfolder)
+      - MovieService.java
+        - Handles all movie related operations, including creation, fetching, etc.
+      - HomeDiscoveryService.java
+        - Handles operations involving the movies found on the homepage (popular, now playing and upcoming movies, for example)
+    - questionnaire (subfolder)
+      - UserQuestionnaireService.java
+        - Handles operations involving the Movie Questionnaire that users can fill out
+      - The custom exceptions InvalidQuestionnaireException, QuestionnaireAlrdyExistException and QuestionnaireNotFoundException.java live here too
+    - review (subfolder)
+      - dto (subfolder)
+        - CreateReviewRequest.java
+          - Holds the information to make a request to create a review in our system
+        - ParentReviewInfo.java
+          - Parent review of a given comment chain
+        - ReviewInfo.java
+          - Holds the information of a particular review. Used in classes like ReviewService.java
+        - ReviewInfoWithParent.java
+          - Reviews that may have a parent; I.e., are comments
+        - UpdateRequest.java
+          - Holds the information to make a request to update a review in our system
+      - ReviewService.java
+        - Handles all review operations, such as creating, updating and deleting reviews
+      - (InvalidReviewInteraction, InvalidReviewTimestampException.java and ReviewNotFoundException.java live here)
+    - search (subfolder)
+      - MovieSearchService.java
+        - Handles the search bar operations
+      - MovieRetrievalServiceException.java lives here too. See later
+  - session (subfolder)
+    - SessionManager.java
+        - Manages the user's login session
+
+- Persistence
+  - dto (subfolder)
+    - ParentReviewSummary.java
+      - Summary of a comment's parent information
+    - ReviewDetails.java
+      - Details of a given review, like the rating and description
+    - ReviewLike.java
+      - Stored likes on a review, associated with a given review
+    - ReviewWithParent.java
+      - Information of any reviews that *may* have a parent
+  - interfaces (subfolder)
+    - Interfaces for the required stub and real databases for each DTO/concept we need one for
+    - The following have a ______Persistence.java interface class:
+      - Account
+      - Actor
+      - Director
+      - Like
+      - MovieDiscovery
+      - MovieList
+      - Movie
+      - Review
+      - Tag
+      - UserQuestionnaire
+  - reals (subfolder)
+    - The real databases for the following DTOs live here, under ____PersistenceReal.java:
+      - Account
+      - Like
+      - MovieList
+      - Review
+      - UserQuestionnaire
+    - As well as QuestionnaireEnum.java, which stores the relevant info about the results of a questionnaire like genres or actors
+  - stubs (subfolder)
+    - The fake, in-memory databases for the following DTOs live here under _____PersistenceStub.java:
+      - Account
+      - Actor
+      - Director
+      - MovieList
+      - Movie
+      - Review
+      - Tag
+    - And the TMDBMovieFetcherStub.java class, which makes a fake version of the TmdbMovieFetcher.java class so that we can test without the API
+  - tmdpAPI (subfolder)
+    - TmdbAndroidHttpClient.java
+      - Used for some UI operations that were not supported by the API
+    - TmdbMovieConverter.java
+      - Turns specific movie objects from the API into ones recognized in our domain
+    - TmdbMovieDiscoveryPersistence.java
+      - Stores the movies currently under the popular, now playing and upcmoing categories from our APU
+    - TmdbMovieFetcher.java
+      - Gets movie information from the API
+    - TmdbMoviePersistence.java
+      - Holds and gets movies from the API
+    - TmdbMovieRecommendationPersistence.java
+      - Handles recommendation requests using the API
+    - (InvalidDirectorException.java and MovieRetrievalException.java live here)
+  - FillDefaultContent.java
+    - Automatically populates our app with a small amount of data like reviews and accounts, so that it is not fully empty
+  - (PersistenceException.java lives here)
+
+- Finally, we have the following entities...
+  - Account.java
+  - Actor.java
+  - Director.java
+  - Like.java
+  - LikeType.java (as an enum, either a like or dislike)
+  - ListType.java (as an enum, stores the type of list a MovieList is)
+  - MovieGenre.java (as an enum, stores the various genres in our app)
+  - MoviePreview.java
+  - MovieTag.java
+  - Review.java
+  - SceneItMovie.java
+  - UserList.java
+  - UserQuestionnaire.java
+
+- ...And the following Custom Exceptions. The names are relatively self-explanatory
+  - AccountValidationException.java
+  - ReviewValidationException.java
+  - AuthenticationException.java
+  - ListNameValdiationException.java
+  - UnknownListTypeException.java
+  - AuthenticationException.java
+  - AuthorizationException.java
+  - AccountNotFoundException.java
+  - ListNotFoundException.java
+  - DuplicateMovieInSameListException.java
+  - InvalidReviewTimestampException.java
+  - ReviewNotFoundException.java
+  - MovieRetrievalServiceException.java
+  - InvalidDirectorException.java
+  - MovieRetrievalException.java
+  - PersistenceException.java
+  - AccountNotFoundException.java
+  - DiscoveryQueueRetrievalException.java
+  - InvalidQuestionnaireException.java
+  - QuestionnaireAlrdyExistException.java
+  - QuestionnaireNotFoundException.java
+  - InvalidReviewInteractionException.java
+  
+<br> 
+
+Architecture Diagram
+=======
+
+Below is the diagram depicting the architecture of our application. This includes all layers, the associated DTOs and the custom exceptions. This is the current scope, both what was completed in iteration 1 and 2, and what was changed and added in the events of iteration 3. Note that I excluded the DTOs and Exceptions from this one because it skewed the model's dimensions and size way to much and reduced readability, and they are not used in the diagram in any way.
+
+![Iteration3ArchitectureDiagram.jpg](Iteration3ArchitectureDiagram.jpg)
