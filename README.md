@@ -7,7 +7,10 @@ SceneIt is a movie application designed to help find your favourite movies. We o
 ### Website folder: [website](https://code.cs.umanitoba.ca/3350/comp3350-fall2026/a01-g09-scene_it/-/tree/ae6b8a9b0f2739c42aceef15b15ff3faa23fe277/website)
 The project's website. Instructions here:
 
-To run the website, install ruby and run “gem install bundler” in the terminal, download the website folder and open it in a terminal. Then run “bundle install” and “bundle exec jekyll serve”. Then click the given link. (Website was created through the static website generator jekyll).
+To run the website:
+- Install Ruby and run `gem install bundler` in the terminal
+- Download the website folder and open it in a terminal. Then run `bundle install` and `bundle exec jekyll serve`.
+- Then click the provided link in the terminal. (Website was created through the static website generator jekyll).
 
 ## Android Studio + SDK Requirements
 - Android Studio Version: Quail4[2026.1.4]
